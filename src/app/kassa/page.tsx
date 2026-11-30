@@ -118,7 +118,7 @@ function CheckoutContent() {
   if (done) return (
     <div style={{ maxWidth: 560, margin: '0 auto', padding: '120px 20px 80px', textAlign: 'center' }}>
       <CheckCircle size={56} color="#4CAF7D" strokeWidth={1.5} style={{ margin: '0 auto 18px', display: 'block' }} />
-      <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 34, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 10px' }}>Tack för din beställning!</h1>
+      <h1 style={{ fontFamily: 'var(--shop-heading)', fontSize: 34, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 10px' }}>Tack för din beställning!</h1>
       <p style={{ fontSize: 15, color: 'var(--shop-text)', margin: '0 0 6px' }}>Order <strong>#{done.order_nr}</strong> har tagits emot.</p>
       <p style={{ fontSize: 14, color: 'var(--shop-text2)', margin: '0 0 28px', lineHeight: 1.6 }}>
         Vi bekräftar ordern och skickar fakturan till {done.email}. Totalt {fmt(done.total)} kr inkl. moms{!isPrivate && ` (${fmt(done.subtotal)} kr exkl. moms)`}.
@@ -134,7 +134,7 @@ function CheckoutContent() {
   if (!cart.canShop) return (
     <div style={{ maxWidth: 560, margin: '0 auto', padding: '140px 20px 100px', textAlign: 'center' }}>
       <Lock size={44} color="#8A8A85" strokeWidth={1.5} style={{ margin: '0 auto 16px', display: 'block' }} />
-      <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 30, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 10px' }}>
+      <h1 style={{ fontFamily: 'var(--shop-heading)', fontSize: 30, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 10px' }}>
         {cart.authUser ? 'Kassan är för kundkonton' : 'Logga in för att handla'}
       </h1>
       <p style={{ fontSize: 14, color: 'var(--shop-text2)', margin: '0 0 24px', lineHeight: 1.6 }}>
@@ -152,7 +152,7 @@ function CheckoutContent() {
   if (cart.items.length === 0) return (
     <div style={{ maxWidth: 560, margin: '0 auto', padding: '140px 20px 100px', textAlign: 'center' }}>
       <Package size={48} color="#8A8A85" strokeWidth={1} style={{ margin: '0 auto 16px', display: 'block' }} />
-      <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 30, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 10px' }}>Varukorgen är tom</h1>
+      <h1 style={{ fontFamily: 'var(--shop-heading)', fontSize: 30, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 10px' }}>Varukorgen är tom</h1>
       <p style={{ fontSize: 14, color: 'var(--shop-text2)', margin: '0 0 24px' }}>Lägg till produkter för att gå till kassan.</p>
       <Link href="/produkter" style={{ display: 'inline-block', padding: '13px 28px', borderRadius: 9, background: '#E8B84B', color: '#111', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
         Se produkter
@@ -176,7 +176,7 @@ function CheckoutContent() {
       <Link href="/produkter" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--shop-text2)', textDecoration: 'none', marginBottom: 14 }}>
         <ArrowLeft size={14} /> Fortsätt handla
       </Link>
-      <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 36, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 22px' }}>Kassa</h1>
+      <h1 style={{ fontFamily: 'var(--shop-heading)', fontSize: 36, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 22px' }}>Kassa</h1>
 
       <form onSubmit={placeOrder} className="kassa-grid" noValidate>
         <div aria-hidden="true" style={{ position: 'absolute', left: -10000, top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>

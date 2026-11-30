@@ -379,7 +379,7 @@ const HERO_TEXT = [
   { label: 'Fälg & Exteriör', heading: 'Rena fälgar.\nKlara resultat.', sub: 'Starka rengöringsmedel formulerade för professionella biltvättar och detailingföretag.' },
 ]
 
-function HeroSlider({ openLogin, loggedIn, heroImages, heroText, paused = false }: { openLogin: () => void; loggedIn?: boolean; heroImages: string[]; heroText: typeof HERO_TEXT; paused?: boolean }) {
+function HeroSlider({ openLogin, loggedIn, heroImages, heroText, paused = false, featured = [] }: { openLogin: () => void; loggedIn?: boolean; heroImages: string[]; heroText: typeof HERO_TEXT; paused?: boolean; featured?: any[] }) {
   const [current, setCurrent] = useState(0)
   const slides = heroImages.length >= 3 ? heroImages.slice(0, 3) : heroImages.length > 0 ? [heroImages[0], heroImages[0], heroImages[0]] : []
   const total = heroText.length
@@ -413,6 +413,11 @@ function HeroSlider({ openLogin, loggedIn, heroImages, heroText, paused = false 
 
       <div className="hero-inner">
         <div key={current} style={{ animation: 'fadeUp .5s ease', maxWidth: 760 }}>
+          {!loggedIn && (
+            <button type="button" onClick={() => openLogin()} className="hero-offer">
+              <span className="hero-offer-tag">Företag</span> Upp till 40 % rabatt för företagskunder <span className="hero-offer-cta">Registrera dig <ArrowRight size={14} /></span>
+            </button>
+          )}
           <p className="hero-label"><EditableText doc="home" path={`hero.${current}.label`} value={slide.label} /></p>
           <h1 className="hero-title"><EditableText doc="home" path={`hero.${current}.heading`} value={slide.heading} multiline /></h1>
           <p className="hero-sub"><EditableText doc="home" path={`hero.${current}.sub`} value={slide.sub} multiline /></p>
@@ -427,6 +432,23 @@ function HeroSlider({ openLogin, loggedIn, heroImages, heroText, paused = false 
           </div>
         </div>
       </div>
+
+      {featured.length > 0 && (
+        <div className="hero-showcase" aria-label="Utvalda produkter">
+          <div className="hero-showcase-title">Populärt just nu</div>
+          {featured.slice(0, 3).map((p, i) => (
+            <Link key={p.id} href={`/produkter/${p.id}`} className="hero-prod" style={{ animationDelay: `${300 + i * 120}ms` }}>
+              <span className="hero-prod-img">{p.image_url ? <img src={p.image_url} alt="" /> : <Package size={28} color="#8A8A85" />}</span>
+              <span className="hero-prod-text">
+                <small>{p.badge === 'sale' ? 'Kampanj' : p.badge === 'new' ? 'Nyhet' : p.badge === 'top' ? 'Storsäljare' : (p.brand || 'ProLux Shine')}</small>
+                <strong>{p.name}</strong>
+              </span>
+              <ArrowRight size={16} className="hero-prod-arrow" />
+            </Link>
+          ))}
+          <Link href="/produkter" className="hero-showcase-all">Se hela sortimentet <ArrowRight size={14} /></Link>
+        </div>
+      )}
 
       {total > 1 && (
         <div className="hero-progress" role="tablist" aria-label="Bilder">
@@ -856,7 +878,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
   return (
     <>
       {/* ── HERO — image slider ── */}
-      <HeroSlider openLogin={openLogin} loggedIn={!!authUser} heroImages={siteHome.hero.map(h => h.image_url)} heroText={siteHome.hero} paused={editingSite} />
+      <HeroSlider openLogin={openLogin} loggedIn={!!authUser} heroImages={siteHome.hero.map(h => h.image_url)} heroText={siteHome.hero} paused={editingSite} featured={bestsellers} />
 
       {/* ── USP ROW ── */}
       <section className="usp-band">
@@ -887,7 +909,12 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         <div className="marquee-track">
           {Array.from({ length: 2 }).map((_, k) => (
             <span key={k}>
-              {['Frescura', 'Virtus', 'Professionell bilvård', 'Tillverkat i Italien', 'pH-balanserat', 'För proffs & entusiaster'].map(w => <span key={w}><b>{w}</b><i>✦</i></span>)}
+              <span><Image src="/brands/frescura.svg" alt="" width={260} height={24} className="marquee-logo" style={{ height: 'clamp(20px, 2.6vw, 34px)', width: 'auto' }} /><i>✦</i></span>
+              <span><b>Professionell bilvård</b><i>✦</i></span>
+              <span><Image src="/brands/virtus.svg" alt="" width={60} height={62} className="marquee-logo" style={{ height: 'clamp(40px, 5vw, 64px)', width: 'auto' }} /><i>✦</i></span>
+              <span><b>Tillverkat i Italien</b><i>✦</i></span>
+              <span><b>pH-balanserat</b><i>✦</i></span>
+              <span><b>För proffs & entusiaster</b><i>✦</i></span>
             </span>
           ))}
         </div>
@@ -986,7 +1013,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
 
       {/* ── STATEMENT ── */}
       <section className="statement">
-        <img src={siteHome.hero[1]?.image_url || STOCK.foamBlackCar} alt="" loading="lazy" />
+        <img src={STOCK.pressureWash} alt="" loading="lazy" />
         <div className="statement-inner">
           <p className="eyebrow">Frescura · Virtus · ProLux Shine</p>
           <h2 className="statement-title">Glans som <span className="gold-text">håller.</span></h2>
@@ -1039,7 +1066,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           <Reveal>
             <div style={{ padding: '48px 40px 48px 48px' }}>
               <p style={{ margin: '0 0 8px', fontSize: 11, fontWeight: 700, color: '#C9971A', textTransform: 'uppercase', letterSpacing: '.22em' }}><EditableText doc="home" path={'proCenter.eyebrow'} value={siteHome.proCenter.eyebrow} /></p>
-              <h2 style={{ margin: '0 0 12px', fontFamily: 'var(--font-sans)', fontSize: 'clamp(28px,3.4vw,46px)', fontWeight: 800, letterSpacing: '-.03em', color: '#F0EDE8', lineHeight: 1.1 }}>
+              <h2 style={{ margin: '0 0 12px', fontFamily: 'var(--shop-heading)', fontSize: 'clamp(28px,3.4vw,46px)', fontWeight: 800, letterSpacing: '-.03em', color: '#F0EDE8', lineHeight: 1.1 }}>
                 <EditableText doc="home" path={'proCenter.heading'} value={siteHome.proCenter.heading} />
               </h2>
               <p style={{ margin: '0 0 24px', fontSize: 14, color: 'rgba(240,237,232,.55)', lineHeight: 1.7, maxWidth: 480 }}>
@@ -1083,7 +1110,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           <Reveal delay={100}>
             <div>
               <p style={{ fontSize: 11, fontWeight: 700, color: '#C9971A', textTransform: 'uppercase', letterSpacing: '.14em', marginBottom: 14 }}><EditableText doc="home" path={'brandStory.eyebrow'} value={siteHome.brandStory.eyebrow} /></p>
-              <h2 style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(28px,3.6vw,48px)', fontWeight: 800, letterSpacing: '-.03em', color: 'var(--shop-text)', margin: '0 0 18px', lineHeight: 1.15 }}>
+              <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(28px,3.6vw,48px)', fontWeight: 800, letterSpacing: '-.03em', color: 'var(--shop-text)', margin: '0 0 18px', lineHeight: 1.15 }}>
                 <EditableText doc="home" path={'brandStory.heading'} value={siteHome.brandStory.heading} />
               </h2>
               {siteHome.brandStory.paragraphs.map((p, i) => (
@@ -1143,7 +1170,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         <section id="om-prolux" style={{ background: 'transparent', padding: '72px 24px' }}>
           <Reveal>
             <div style={{ maxWidth: 600, margin: '0 auto', textAlign: 'center' }}>
-              <h2 style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(32px,5vw,60px)', fontWeight: 900, letterSpacing: '-.04em', color: 'var(--shop-text)', margin: '0 0 12px', lineHeight: 1.1 }}>
+              <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(32px,5vw,60px)', fontWeight: 900, letterSpacing: '-.04em', color: 'var(--shop-text)', margin: '0 0 12px', lineHeight: 1.1 }}>
                 Redo att beställa?
               </h2>
               <p style={{ fontSize: 15, color: 'var(--shop-text2)', margin: '0 0 28px', lineHeight: 1.7 }}>
@@ -1189,7 +1216,9 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .marquee-track > span { display: flex; }
         .marquee b { font-size: clamp(22px, 3vw, 40px); font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px rgba(237,237,234,.35); white-space: nowrap; padding: 0 22px; }
         .marquee b:nth-of-type(odd) { }
-        .marquee span > span:nth-child(3n+1) b { color: #EDEDEA; -webkit-text-stroke: 0; }
+        .marquee span > span:nth-child(4n+2) b { color: #EDEDEA; -webkit-text-stroke: 0; }
+        .marquee-track > span > span { display: flex; align-items: center; }
+        .marquee-logo { display: block; margin: 0 26px; }
         .marquee i { color: #E8B84B; font-style: normal; font-size: clamp(16px, 2vw, 24px); align-self: center; }
         @keyframes marquee { to { transform: translateX(-50%); } }
         .cat-num { position: absolute; top: 16px; left: 18px; font-size: 13px; font-weight: 800; letter-spacing: .1em; color: #E8B84B; background: rgba(0,0,0,.45); padding: 4px 9px; border-radius: 999px; backdrop-filter: blur(6px); }
@@ -1212,10 +1241,26 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           .hero-kb, .marquee-track, .hero-scroll i { animation: none !important; }
           .hero-bar span.is-run { animation: none; width: 100%; }
         }
-        .hero { position: relative; height: clamp(500px, 74vh, 780px); overflow: hidden; background: #0D0D0F; }
-        .hero-inner { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+        .hero-offer { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; padding: 6px 8px 6px 6px; border-radius: 999px; background: rgba(9,9,11,.55); border: 1px solid rgba(232,184,75,.45); color: #EDEDEA; font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); text-align: left; }
+        .hero-offer:hover { border-color: #E8B84B; }
+        .hero-offer-tag { padding: 4px 10px; border-radius: 999px; background: #E8B84B; color: #111; font-size: 12px; font-weight: 800; }
+        .hero-offer-cta { display: inline-flex; align-items: center; gap: 4px; color: #E8B84B; font-weight: 700; }
+        .hero-showcase { position: absolute; z-index: 4; right: max(24px, calc((100vw - 1320px) / 2 + 24px)); top: 50%; transform: translateY(-50%); width: 330px; padding: 16px; border-radius: 16px; background: rgba(13,13,15,.62); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 30px 60px rgba(0,0,0,.45); }
+        .hero-showcase-title { font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #E8B84B; margin: 2px 4px 10px; }
+        .hero-prod { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 10px; text-decoration: none; color: #EDEDEA; animation: fadeUp .5s ease both; }
+        .hero-prod:hover { background: rgba(255,255,255,.07); }
+        .hero-prod-img { width: 58px; height: 58px; border-radius: 8px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+        .hero-prod-img img { width: 86%; height: 86%; object-fit: contain; }
+        .hero-prod-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .hero-prod-text small { font-size: 11px; font-weight: 700; color: #A8A8A3; text-transform: uppercase; letter-spacing: .08em; }
+        .hero-prod-text strong { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .hero-prod-arrow { color: #E8B84B; flex-shrink: 0; }
+        .hero-showcase-all { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; padding: 11px; border-radius: 9px; background: #E8B84B; color: #111; font-size: 14px; font-weight: 800; text-decoration: none; }
+        @media (max-width: 1150px) { .hero-showcase { display: none; } }
+        .hero { position: relative; min-height: clamp(560px, 82vh, 840px); display: flex; overflow: hidden; background: #0D0D0F; }
+        .hero-inner { position: relative; z-index: 3; display: flex; align-items: center; width: 100%; max-width: 1320px; margin: 0 auto; padding: 64px 24px 104px; box-sizing: border-box; }
         .hero-label { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: #E8B84B; text-transform: uppercase; letter-spacing: .2em; }
-        .hero-title { margin: 0 0 18px; font-family: var(--font-sans); font-size: clamp(44px, 7.4vw, 112px); font-weight: 900; line-height: .95; letter-spacing: -.035em; color: #fff; white-space: pre-line; }
+        .hero-title { margin: 0 0 18px; font-family: var(--shop-heading); font-size: clamp(42px, 6.4vw, 100px); font-weight: 900; line-height: .95; letter-spacing: -.035em; color: #fff; white-space: pre-line; }
         .hero-sub { margin: 0 0 32px; max-width: 560px; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.55; color: rgba(237,237,234,.88); }
         .hero-dots { position: absolute; bottom: 32px; right: 32px; z-index: 4; display: flex; gap: 8px; }
         .btn-white { display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border-radius: 4px; background: #fff; color: #111; font-size: 16px; font-weight: 700; text-decoration: none; }
@@ -1231,7 +1276,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .home-sec { max-width: 1320px; margin: 0 auto; padding: 72px 24px 0; }
         .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
         .sec-head-split { align-items: flex-end; margin-bottom: 36px; }
-        .sec-title { margin: 0; font-family: var(--font-sans); font-size: clamp(30px, 4vw, 52px); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; color: var(--shop-text); }
+        .sec-title { margin: 0; font-family: var(--shop-heading); font-size: clamp(30px, 4vw, 52px); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; color: var(--shop-text); }
         .sec-title-xl { font-size: clamp(36px, 5vw, 64px); }
         .sec-lead { margin: 0; max-width: 460px; font-size: 16px; line-height: 1.65; color: var(--shop-text2); }
         .sec-link { font-size: 15px; color: var(--shop-text); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
@@ -1283,7 +1328,9 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           .sec-head-split { flex-direction: column; align-items: flex-start; }
           .cat-row { grid-auto-columns: 46%; }
           .home-sec { padding-top: 52px; }
-          .hero-inner { align-items: flex-end; padding-bottom: 64px; }
+          .hero-inner { align-items: flex-end; padding: 36px 18px 72px; }
+          .hero-offer { font-size: 13px; }
+          .hero-offer-cta { display: none; }
         }
         @media (max-width: 480px) { .usp-grid { grid-template-columns: 1fr !important; } .usp { padding: 14px 4px; } .cat-row { grid-auto-columns: 72%; } }
         .cat-grid          { grid-template-columns: repeat(4,1fr); }

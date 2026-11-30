@@ -98,9 +98,9 @@ export const DEFAULT_HOME: HomeContent = {
   promo: DEFAULT_PROMO,
   team: DEFAULT_TEAM,
   hero: [
-    { image_url: 'https://fopshubqliboxgokbhnr.supabase.co/storage/v1/object/public/hero-images/hero-1.png', label: 'Kvalitetsgaranti från Italien', heading: 'Prolux Shine', sub: 'Premiumleverantör av italienska bilvårdsprodukter — skapade för proffs och entusiaster.' },
-    { image_url: 'https://fopshubqliboxgokbhnr.supabase.co/storage/v1/object/public/hero-images/hero-2.png', label: 'Professionell bilvård', heading: 'Rätt teknik.\nRätt produkter.', sub: 'Komplett sortiment för handtvätt, maskinpolering och lackskydd.' },
-    { image_url: 'https://fopshubqliboxgokbhnr.supabase.co/storage/v1/object/public/hero-images/hero-3.png', label: 'Fälg & Exteriör', heading: 'Rena fälgar.\nKlara resultat.', sub: 'Starka rengöringsmedel formulerade för professionella biltvättar och detailingföretag.' },
+    { image_url: STOCK.heroDarkCar, label: 'Kvalitetsgaranti från Italien', heading: 'Glans på\nproffsnivå', sub: 'Premiumleverantör av italienska bilvårdsprodukter — skapade för proffs och entusiaster.' },
+    { image_url: STOCK.heroFoam, label: 'Professionell bilvård', heading: 'Rätt teknik.\nRätt produkter.', sub: 'Komplett sortiment för handtvätt, maskinpolering och lackskydd.' },
+    { image_url: STOCK.heroRedCar, label: 'Lackskydd & polering', heading: 'Djup glans.\nSkydd som håller.', sub: 'Polermedel och keramiskt lackskydd från Virtus – för en finish som stannar kvar.' },
   ],
   categories: [
     { name: 'Exteriör',       img: 'https://fopshubqliboxgokbhnr.supabase.co/storage/v1/object/public/category-images/category-exterior.png' },

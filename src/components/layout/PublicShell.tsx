@@ -7,6 +7,8 @@ import { Menu, X, ChevronRight, ShoppingCart, User, LogOut, Package, ChevronDown
 import { createClient } from '@/lib/supabase/client'
 import { fmt } from '@/lib/utils'
 import { DEFAULT_CONTACT, ContactContent } from '@/lib/site-content'
+import { STOCK } from '@/lib/stock-images'
+import { DEFAULT_THEME, SiteTheme, fontById, googleFontsHref } from '@/lib/site-fonts'
 import { SiteEditProvider, useSiteContent, EditableText } from '@/components/site-edit/SiteEdit'
 import type { User as SupaUser } from '@supabase/supabase-js'
 import { userRole } from '@/lib/roles'
@@ -57,12 +59,16 @@ const S = {
   } as React.CSSProperties,
 }
 
-// Secondary pages, under "Mer" in the menu.
+// The site's pages, in the main menu after Produkter and Kampanj.
 const NAV_MORE = [
+  { href: '/guider',         label: 'Guider' },
   { href: '/aterforsaljare', label: 'Bli återförsäljare' },
-  { href: '/guider',         label: 'Utbildning & guider' },
   { href: '/om-oss',         label: 'Om oss' },
   { href: '/om-oss#kontakta-oss', label: 'Kontakt' },
+]
+const BRANDS = [
+  { q: 'Frescura', logo: '/brands/frescura.svg', w: 150, h: 14, text: 'Rengöring och tvätt – biologiskt nedbrytbart, pH-balanserat.' },
+  { q: 'Virtus',   logo: '/brands/virtus.svg',   w: 40,  h: 42, text: 'Polermedel och lackskydd med nanoteknologi sedan 1957.' },
 ]
 
 // The shop's colours. "dark" is the webshop look (start page, products);
@@ -103,8 +109,18 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   const [regError, setRegError] = useState('')
   const [regDone, setRegDone] = useState(false)
   const contact = useSiteContent<ContactContent>('contact', DEFAULT_CONTACT)
+  // Fonts chosen under Redigera sida → Typsnitt.
+  const theme = useSiteContent<SiteTheme>('theme', DEFAULT_THEME)
+  const headingFont = fontById(theme.heading), bodyFont = fontById(theme.body)
   const [navCats, setNavCats] = useState<{ id: string; name: string }[]>([])
   const [moreOpen, setMoreOpen] = useState(false)
+  // The big menu under "Produkter" / "Varumärken" (opens on hover and on tap).
+  const [mega, setMega] = useState<'products' | 'brands' | null>(null)
+  const megaTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const openMega = (m: 'products' | 'brands') => { if (megaTimer.current) clearTimeout(megaTimer.current); setMega(m) }
+  const closeMegaSoon = () => { if (megaTimer.current) clearTimeout(megaTimer.current); megaTimer.current = setTimeout(() => setMega(null), 160) }
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { setMega(null) }, [pathname])
   const [query, setQuery] = useState('')
   // The chosen category, marked in the menu (read after load: the address is not known on the server).
   const [activeCat, setActiveCat] = useState<string | null>(null)
@@ -358,7 +374,10 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
 
   return (
     <CartContext.Provider value={cartCtx}>
-    <div style={{ minHeight: '100vh', background: 'var(--shop-bg)', display: 'flex', flexDirection: 'column', color: 'var(--shop-text)', position: 'relative', ...(TONES[tone] as unknown as React.CSSProperties) }}>
+    <div style={{ minHeight: '100vh', background: 'var(--shop-bg)', display: 'flex', flexDirection: 'column', color: 'var(--shop-text)', position: 'relative', ...(TONES[tone] as unknown as React.CSSProperties),
+      ['--shop-heading' as string]: headingFont.family, ['--font-sans' as string]: bodyFont.family, fontFamily: bodyFont.family }}>
+      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+      {(headingFont.id !== 'inter' || bodyFont.id !== 'inter') && <link rel="stylesheet" href={googleFontsHref([headingFont.id, bodyFont.id])} />}
 
       {/* ── Polygon background (light pages) ───────────────── */}
       {!dark && (
@@ -414,27 +433,66 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
               </div>
             </div>
 
-            {/* Category menu */}
-            <nav className="pub-cats" aria-label="Kategorier">
-              <Link href="/produkter" onClick={() => setActiveCat('')} className={`pub-cat${activeCat === '' ? ' is-active' : ''}`}>Alla produkter</Link>
-              {navCats.map(c => (
-                <Link key={c.id} href={`/produkter?kategori=${c.id}`} onClick={() => setActiveCat(c.id)} className={`pub-cat${activeCat === c.id ? ' is-active' : ''}`}>{c.name}</Link>
+            {/* Main menu: Produkter and Varumärken open a big menu */}
+            <nav className="pub-cats" aria-label="Huvudmeny" onMouseLeave={closeMegaSoon}>
+              <button className={`pub-cat pub-cat-btn${mega === 'products' || pathname.startsWith('/produkter') ? ' is-active' : ''}`} aria-expanded={mega === 'products'}
+                onMouseEnter={() => openMega('products')} onClick={() => setMega(m => m === 'products' ? null : 'products')}>
+                Produkter <ChevronDown size={15} className="pub-chev" />
+              </button>
+              <Link href="/produkter?kampanj=1" className="pub-cat pub-cat-sale" onMouseEnter={closeMegaSoon}><i /> Kampanj</Link>
+              <button className={`pub-cat pub-cat-btn${mega === 'brands' ? ' is-active' : ''}`} aria-expanded={mega === 'brands'}
+                onMouseEnter={() => openMega('brands')} onClick={() => setMega(m => m === 'brands' ? null : 'brands')}>
+                Varumärken <ChevronDown size={15} className="pub-chev" />
+              </button>
+              {NAV_MORE.map(n => (
+                <Link key={n.href} href={n.href} onMouseEnter={closeMegaSoon}
+                  className={`pub-cat${!n.href.includes('#') && pathname.startsWith(n.href) ? ' is-active' : ''}`}>{n.label}</Link>
               ))}
-              <div style={{ position: 'relative' }}>
-                <button className="pub-pill" onClick={() => setMoreOpen(o => !o)} aria-expanded={moreOpen}>Varumärken & mer <ChevronDown size={14} /></button>
-                {moreOpen && (
-                  <div className="pub-drop" style={{ left: 0, width: 240 }}>
-                    <Link href="/produkter?q=Frescura" className="pub-drop-item" onClick={() => setMoreOpen(false)}>Frescura</Link>
-                    <Link href="/produkter?q=Virtus" className="pub-drop-item" onClick={() => setMoreOpen(false)}>Virtus</Link>
-                    <div style={{ borderTop: '1px solid rgba(255,255,255,.08)' }} />
-                    {NAV_MORE.map(n => <Link key={n.href} href={n.href} className="pub-drop-item" onClick={() => setMoreOpen(false)}>{n.label}</Link>)}
-                  </div>
-                )}
-              </div>
-              <Link href="/produkter?kampanj=1" className="pub-pill pub-pill-sale"><i /> Kampanj</Link>
+              <a href={phoneHref} className="pub-cat pub-cat-phone"><Phone size={15} /> Ring oss</a>
             </nav>
           </div>
         </div>
+        {mega && (
+          <div className="pub-mega" onMouseEnter={() => openMega(mega)} onMouseLeave={closeMegaSoon}>
+            {mega === 'products' ? (
+              <div className="pub-mega-inner">
+                <div className="pub-mega-side">
+                  <div className="pub-mega-title">Handla</div>
+                  <Link href="/produkter" className="pub-mega-big">Alla produkter <ArrowRight size={16} /></Link>
+                  <Link href="/produkter?kampanj=1" className="pub-mega-big" style={{ color: '#FF6B76' }}>Kampanjer <ArrowRight size={16} /></Link>
+                  <Link href="/aterforsaljare" className="pub-mega-big">Företagspriser <ArrowRight size={16} /></Link>
+                </div>
+                <div className="pub-mega-cats">
+                  <div className="pub-mega-title">Kategorier</div>
+                  <div className="pub-mega-grid">
+                    {navCats.map(c => (
+                      <Link key={c.id} href={`/produkter?kategori=${c.id}`} onClick={() => setActiveCat(c.id)} className="pub-mega-link">{c.name}</Link>
+                    ))}
+                  </div>
+                </div>
+                <Link href="/guider" className="pub-mega-card">
+                  <img src={STOCK.polishBlack} alt="" />
+                  <span className="pub-mega-card-text"><small>Osäker på vad du behöver?</small><strong>Läs våra guider</strong></span>
+                </Link>
+              </div>
+            ) : (
+              <div className="pub-mega-inner pub-mega-brands">
+                {BRANDS.map(b => (
+                  <Link key={b.q} href={`/produkter?q=${b.q}`} className="pub-brand-card">
+                    <Image src={b.logo} alt={b.q} width={b.w * 2} height={b.h * 2} style={{ height: b.h * 1.6, width: 'auto' }} />
+                    <span>{b.text}</span>
+                    <span className="pub-brand-more">Se alla {b.q}-produkter <ArrowRight size={14} /></span>
+                  </Link>
+                ))}
+                <Link href="/om-oss" className="pub-brand-card">
+                  <Image src="/logo.svg" alt="ProLux Shine" width={166} height={30} style={{ height: 28, width: 'auto' }} />
+                  <span>Officiell distributör i Norden – personlig service och snabba leveranser.</span>
+                  <span className="pub-brand-more">Om ProLux Shine <ArrowRight size={14} /></span>
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
       </header>
 
       {/* Mobile menu */}
@@ -448,6 +506,8 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
           <Link href="/produkter" onClick={() => setMenuOpen(false)} className="pub-mm-link">Alla produkter <ChevronRight size={16} /></Link>
           {navCats.map(c => <Link key={c.id} href={`/produkter?kategori=${c.id}`} onClick={() => setMenuOpen(false)} className="pub-mm-link">{c.name} <ChevronRight size={16} /></Link>)}
           <Link href="/produkter?kampanj=1" onClick={() => setMenuOpen(false)} className="pub-mm-link" style={{ color: '#FF6B76' }}>Kampanj <ChevronRight size={16} /></Link>
+          <div className="pub-mm-title">Varumärken</div>
+          {BRANDS.map(b => <Link key={b.q} href={`/produkter?q=${b.q}`} onClick={() => setMenuOpen(false)} className="pub-mm-link">{b.q} <ChevronRight size={16} /></Link>)}
           <div className="pub-mm-title">ProLux Shine</div>
           {NAV_MORE.map(n => <Link key={n.href} href={n.href} onClick={() => setMenuOpen(false)} className="pub-mm-link">{n.label} <ChevronRight size={16} /></Link>)}
           <a href={phoneHref} className="pub-mm-link"><span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Phone size={15} /> {contact.phone}</span></a>
@@ -741,6 +801,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
       <style>{`
         /* The closed cart drawer and decorative shapes sit off-screen; never let them scroll the page sideways. */
         html, body { overflow-x: clip; }
+        .pub-main h1, .pub-main h2, .pub-main h3 { font-family: var(--shop-heading); }
         .pub-header { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: rgba(9,9,11,.94); backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px); border-bottom: 1px solid rgba(255,255,255,.08); transition: box-shadow .2s; }
         .pub-header.is-scrolled { box-shadow: 0 6px 24px rgba(0,0,0,.45); }
         .pub-header-inner { max-width: 1320px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 28px; min-height: 112px; }
@@ -764,6 +825,37 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-cat { padding: 8px 12px; border-radius: 8px; font-size: 15px; font-weight: 500; color: #EDEDEA; text-decoration: none; white-space: nowrap; }
         .pub-cat:hover { background: rgba(255,255,255,.07); }
         .pub-cat.is-active { color: #E8B84B; }
+        .pub-cats { gap: 2px; }
+        .pub-cat-btn { display: inline-flex; align-items: center; gap: 6px; background: none; border: none; cursor: pointer; font-family: inherit; }
+        .pub-chev { transition: transform .2s; opacity: .7; }
+        .pub-cat-btn[aria-expanded="true"] .pub-chev { transform: rotate(180deg); }
+        .pub-cat { position: relative; }
+        .pub-cat.is-active::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 2px; border-radius: 2px; background: #E8B84B; }
+        .pub-cat.is-active { color: #EDEDEA !important; }
+        .pub-cat-sale { display: inline-flex; align-items: center; gap: 8px; color: #FF8A94 !important; }
+        .pub-cat-sale i { width: 8px; height: 8px; border-radius: 50%; background: #FF4D5E; box-shadow: 0 0 10px #FF4D5E; display: inline-block; }
+        .pub-cat-phone { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; color: #E8B84B !important; font-weight: 600 !important; }
+        .pub-mega { position: absolute; left: 0; right: 0; top: 100%; background: #0F0F12; border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.08); box-shadow: 0 30px 60px rgba(0,0,0,.55); animation: fadeIn .15s ease; }
+        .pub-mega-inner { max-width: 1320px; margin: 0 auto; padding: 30px 24px 34px; display: grid; grid-template-columns: 220px 1fr 300px; gap: 40px; }
+        .pub-mega-title { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8A8A85; margin-bottom: 14px; }
+        .pub-mega-side { display: flex; flex-direction: column; }
+        .pub-mega-big { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; font-size: 18px; font-weight: 700; color: #EDEDEA; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.07); }
+        .pub-mega-big:hover { color: #E8B84B; }
+        .pub-mega-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 24px; }
+        .pub-mega-link { padding: 9px 0; font-size: 15px; color: #C9C9C4; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.05); }
+        .pub-mega-link:hover { color: #fff; padding-left: 4px; transition: padding .15s; }
+        .pub-mega-card { position: relative; display: block; border-radius: 8px; overflow: hidden; min-height: 200px; text-decoration: none; }
+        .pub-mega-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
+        .pub-mega-card:hover img { transform: scale(1.05); }
+        .pub-mega-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.85), rgba(0,0,0,.1) 65%); }
+        .pub-mega-card-text { position: absolute; left: 18px; right: 18px; bottom: 16px; z-index: 1; display: flex; flex-direction: column; gap: 2px; color: #fff; }
+        .pub-mega-card-text small { font-size: 12px; color: #E8B84B; font-weight: 700; }
+        .pub-mega-card-text strong { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
+        .pub-mega-brands { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .pub-brand-card { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px; border-radius: 10px; background: #18181B; border: 1px solid rgba(255,255,255,.08); text-decoration: none; color: #A8A8A3; font-size: 14px; line-height: 1.55; min-height: 150px; }
+        .pub-brand-card:hover { border-color: rgba(232,184,75,.45); }
+        .pub-brand-more { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; color: #E8B84B; font-weight: 700; font-size: 13px; }
+        @media (max-width: 1180px) { .pub-cat-phone { display: none; } .pub-mega-inner { grid-template-columns: 200px 1fr; } .pub-mega-card { display: none; } }
         .pub-pill { display: inline-flex; align-items: center; gap: 7px; margin-left: 8px; padding: 7px 16px; border-radius: 999px; background: linear-gradient(#2A2A2F, #1B1B1F); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); color: #EDEDEA; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; font-family: inherit; }
         .pub-pill:hover { border-color: rgba(255,255,255,.3); }
         .pub-pill-sale { margin-left: auto; }

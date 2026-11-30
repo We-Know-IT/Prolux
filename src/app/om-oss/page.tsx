@@ -66,7 +66,7 @@ function OmOssContent() {
             <span>Om Prolux</span>
           </div>
           <p style={{ margin: '0 0 16px', fontSize: 11, fontWeight: 700, color: '#E8B84B', textTransform: 'uppercase', letterSpacing: '.22em' }}><EditableText doc="om_oss" path={'hero.label'} value={content.hero.label} /></p>
-          <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(40px,6vw,76px)', fontWeight: 900, letterSpacing: '-.04em', color: '#F0EDE8', margin: '0 0 20px', lineHeight: 1, whiteSpace: 'pre-line' }}>
+          <h1 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(40px,6vw,76px)', fontWeight: 900, letterSpacing: '-.04em', color: '#F0EDE8', margin: '0 0 20px', lineHeight: 1, whiteSpace: 'pre-line' }}>
             <EditableText doc="om_oss" path={'hero.heading'} value={content.hero.heading} multiline />
           </h1>
           <p style={{ fontSize: 16, color: 'rgba(240,237,232,.6)', lineHeight: 1.75, margin: 0, maxWidth: 520, marginInline: 'auto' }}>
@@ -81,7 +81,7 @@ function OmOssContent() {
           <Reveal>
             <div>
               <p style={{ margin: '0 0 12px', fontSize: 11, fontWeight: 700, color: '#E8B84B', textTransform: 'uppercase', letterSpacing: '.18em' }}>Vår historia</p>
-              <h2 style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(30px,4vw,52px)', fontWeight: 800, letterSpacing: '-.03em', color: 'var(--shop-text)', margin: '0 0 20px', lineHeight: 1.05, whiteSpace: 'pre-line' }}>
+              <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(30px,4vw,52px)', fontWeight: 800, letterSpacing: '-.03em', color: 'var(--shop-text)', margin: '0 0 20px', lineHeight: 1.05, whiteSpace: 'pre-line' }}>
                 <EditableText doc="om_oss" path={'historia.heading'} value={content.historia.heading} multiline />
               </h2>
               {content.historia.paragraphs.map((p, i) => (
@@ -122,7 +122,7 @@ function OmOssContent() {
           <Reveal>
             <div style={{ textAlign: 'center', marginBottom: 48 }}>
               <p style={{ margin: '0 0 10px', fontSize: 11, fontWeight: 700, color: '#E8B84B', textTransform: 'uppercase', letterSpacing: '.18em' }}>Våra varumärken</p>
-              <h2 style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(30px,4vw,52px)', fontWeight: 800, letterSpacing: '-.03em', color: 'var(--shop-text)', margin: 0 }}>Italiensk precision</h2>
+              <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(30px,4vw,52px)', fontWeight: 800, letterSpacing: '-.03em', color: 'var(--shop-text)', margin: 0 }}>Italiensk precision</h2>
             </div>
           </Reveal>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }} className="brand-grid">
@@ -168,7 +168,7 @@ function OmOssContent() {
           <Reveal>
             <div>
               <p style={{ margin: '0 0 12px', fontSize: 11, fontWeight: 700, color: '#E8B84B', textTransform: 'uppercase', letterSpacing: '.18em' }}>Kontakt</p>
-              <h2 style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(30px,4vw,52px)', fontWeight: 800, letterSpacing: '-.03em', color: 'var(--shop-text)', margin: '0 0 20px', lineHeight: 1.05 }}>
+              <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(30px,4vw,52px)', fontWeight: 800, letterSpacing: '-.03em', color: 'var(--shop-text)', margin: '0 0 20px', lineHeight: 1.05 }}>
                 Prata med oss
               </h2>
               <p style={{ fontSize: 15, color: 'var(--shop-text2)', lineHeight: 1.8, margin: '0 0 32px' }}>
@@ -208,7 +208,7 @@ function OmOssContent() {
       <section style={{ background: '#0D0F13', padding: '64px 24px' }}>
         <Reveal>
           <div style={{ maxWidth: 600, margin: '0 auto', textAlign: 'center' }}>
-            <h2 style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(30px,4vw,52px)', fontWeight: 800, letterSpacing: '-.03em', color: '#F0EDE8', margin: '0 0 14px', lineHeight: 1.1 }}>
+            <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(30px,4vw,52px)', fontWeight: 800, letterSpacing: '-.03em', color: '#F0EDE8', margin: '0 0 14px', lineHeight: 1.1 }}>
               <EditableText doc="om_oss" path={'cta.heading'} value={content.cta.heading} />
             </h2>
             <p style={{ fontSize: 15, color: 'rgba(240,237,232,.55)', margin: '0 0 32px', lineHeight: 1.7 }}>

@@ -128,7 +128,7 @@ function PortalContent({ user }: { user: SupaUser }) {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20, flexWrap: 'wrap', marginBottom: 20 }}>
             <div>
               <p style={{ margin: '0 0 2px', fontSize: 13, color: 'var(--shop-text2)' }}>Välkommen tillbaka</p>
-              <h1 style={{ margin: 0, fontFamily: 'var(--font-sans)', fontSize: 28, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)' }}>
+              <h1 style={{ margin: 0, fontFamily: 'var(--shop-heading)', fontSize: 28, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)' }}>
                 {customer?.company || user.email?.split('@')[0]}
               </h1>
               {pl !== 'Standard' && (
@@ -288,7 +288,7 @@ function PortalContent({ user }: { user: SupaUser }) {
         {/* ── ORDERS ── */}
         {tab === 'orders' && (
           <div>
-            <h2 style={{ fontFamily: 'var(--font-sans)', fontSize: 24, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', marginBottom: 20 }}>Orderhistorik</h2>
+            <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 24, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', marginBottom: 20 }}>Orderhistorik</h2>
             {orders.length === 0 ? (
               <div style={{ padding: '60px 24px', textAlign: 'center', background: 'var(--shop-surface)', borderRadius: 14, border: '1px solid var(--shop-line)' }}>
                 <Package size={40} style={{ display: 'block', margin: '0 auto 14px', color: '#ddd' }} />

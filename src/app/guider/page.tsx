@@ -48,7 +48,7 @@ function GuiderContent() {
           <p style={{ color: '#E8B84B', fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 16 }}>
             Kunskap & Inspiration
           </p>
-          <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(40px, 6vw, 72px)', fontWeight: 900, letterSpacing: '-.04em', color: '#F0EDE8', marginBottom: 16, lineHeight: 1.15 }}>
+          <h1 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(40px, 6vw, 72px)', fontWeight: 900, letterSpacing: '-.04em', color: '#F0EDE8', marginBottom: 16, lineHeight: 1.15 }}>
             Guider & Tips
           </h1>
           <p style={{ color: '#9BA0AB', fontSize: 16, lineHeight: 1.7, marginBottom: 36 }}>
@@ -144,7 +144,7 @@ function GuiderContent() {
           {/* CTA */}
           <div style={{ marginTop: 80, background: '#161920', border: '1px solid #1E2128', borderRadius: 16, padding: '48px 40px', textAlign: 'center' }}>
             <p style={{ color: '#E8B84B', fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>B2B-partner</p>
-            <h2 style={{ fontFamily: 'var(--font-sans)', fontSize: 32, fontWeight: 800, letterSpacing: '-.03em', color: '#F0EDE8', marginBottom: 12 }}>
+            <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 32, fontWeight: 800, letterSpacing: '-.03em', color: '#F0EDE8', marginBottom: 12 }}>
               Köp professionella produkter till grossistpris
             </h2>
             <p style={{ color: '#9BA0AB', fontSize: 15, marginBottom: 28, maxWidth: 480, margin: '0 auto 28px' }}>

@@ -3,7 +3,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { createClient } from '@/lib/supabase/client'
 import { getSiteContent, saveSiteContent } from '@/lib/site-content'
 import { userRole } from '@/lib/roles'
-import { Pencil, Check, Undo2, X, ImageUp } from 'lucide-react'
+import { Pencil, Check, Undo2, X, ImageUp, Type, Images } from 'lucide-react'
+import { FONT_OPTIONS, DEFAULT_THEME, googleFontsHref, type SiteTheme } from '@/lib/site-fonts'
+import { STOCK_LIBRARY } from '@/lib/stock-images'
 
 // Inline editing of the webshop for admins ("Redigera sida").
 // Content is the same site_content rows that Admin > Innehåll edits; pages
@@ -51,6 +53,7 @@ export function SiteEditProvider({ children }: { children: ReactNode }) {
   const [saving, setSaving]   = useState(false)
   const [message, setMessage] = useState('')
   const loading = useRef(new Set<string>())
+  const [fontsOpen, setFontsOpen] = useState(false)
 
   useEffect(() => {
     const sb = createClient()
@@ -129,11 +132,15 @@ export function SiteEditProvider({ children }: { children: ReactNode }) {
                   <button onClick={save} disabled={saving} style={btn('#E8B84B', '#111')}><Check size={14} /> {saving ? 'Sparar…' : 'Spara'}</button>
                 </>
               )}
+              <button onClick={() => { load('theme', DEFAULT_THEME); setFontsOpen(o => !o) }} aria-expanded={fontsOpen} style={btn(fontsOpen ? '#2A2F3A' : 'transparent', '#F0EDE8', true)}><Type size={14} /> Typsnitt</button>
               <button onClick={() => { if (!dirty.length) setEditing(false); else flash('Spara eller ångra först') }}
                 aria-label="Avsluta redigering" style={btn('transparent', '#F0EDE8', true)}><X size={14} /> Avsluta</button>
             </>
           )}
         </div>
+      )}
+      {isAdmin && editing && fontsOpen && (
+        <FontPanel theme={(docs.theme as SiteTheme) ?? DEFAULT_THEME} onChange={(k, v) => update('theme', k, v)} onClose={() => setFontsOpen(false)} />
       )}
       {isAdmin && editing && (
         <style>{`
@@ -245,6 +252,7 @@ export function EditableImage({ doc, path, bucket, top = 10 }: { doc: string; pa
   const ctx = useSiteEdit()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [library, setLibrary] = useState(false)
   const input = useRef<HTMLInputElement>(null)
   if (!ctx?.editing) return null
 
@@ -265,6 +273,31 @@ export function EditableImage({ doc, path, bucket, top = 10 }: { doc: string; pa
         style={{ ...btn('#111418', '#F0EDE8', true), boxShadow: '0 4px 14px rgba(0,0,0,.35)' }}>
         <ImageUp size={14} /> {busy ? 'Laddar upp…' : 'Byt bild'}
       </button>
+      <button type="button" onClick={() => setLibrary(true)}
+        style={{ ...btn('#111418', '#F0EDE8', true), boxShadow: '0 4px 14px rgba(0,0,0,.35)' }}>
+        <Images size={14} /> Bildbank
+      </button>
+      {library && (
+        <div role="dialog" aria-label="Bildbank" onClick={() => setLibrary(false)}
+          style={{ position: 'fixed', inset: 0, zIndex: 3000, background: 'rgba(0,0,0,.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <div onClick={e => e.stopPropagation()} style={{ width: 'min(920px, 100%)', maxHeight: '86vh', overflowY: 'auto', background: '#111418', color: '#F0EDE8', borderRadius: 14, border: '1px solid rgba(255,255,255,.12)', padding: 18, fontFamily: 'system-ui, sans-serif' }}>
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 12 }}>
+              <strong style={{ fontSize: 16 }}>Bildbank</strong>
+              <span style={{ fontSize: 12, color: 'rgba(240,237,232,.6)', marginLeft: 10 }}>Fria bilder från Pexels – klicka för att välja, tryck sedan Spara</span>
+              <button onClick={() => setLibrary(false)} aria-label="Stäng" style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#F0EDE8', cursor: 'pointer', display: 'flex' }}><X size={18} /></button>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 10 }}>
+              {STOCK_LIBRARY.map(img => (
+                <button key={img.url} onClick={() => { ctx!.update(doc, path, img.url); setLibrary(false) }}
+                  style={{ padding: 0, border: '1px solid rgba(255,255,255,.1)', borderRadius: 10, overflow: 'hidden', background: '#000', cursor: 'pointer', textAlign: 'left', color: '#F0EDE8' }}>
+                  <img src={img.thumb} alt="" style={{ display: 'block', width: '100%', aspectRatio: '16 / 10', objectFit: 'cover' }} />
+                  <span style={{ display: 'block', padding: '7px 9px', fontSize: 12 }}>{img.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       {error && <span style={{ background: '#111418', color: '#FF8A8A', fontSize: 12, padding: '3px 8px', borderRadius: 6 }}>{error}</span>}
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden
         onChange={e => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = '' }} />
@@ -275,4 +308,44 @@ export function EditableImage({ doc, path, bucket, top = 10 }: { doc: string; pa
 // True while an admin has "Redigera sida" on (e.g. to pause the hero slider).
 export function useIsEditingSite() {
   return !!useSiteEdit()?.editing
+}
+
+
+// Redigera sida → Typsnitt: pick the font for headings and for text. The
+// change shows on the page at once and is saved with "Spara" like the texts.
+function FontPanel({ theme, onChange, onClose }: { theme: SiteTheme; onChange: (key: 'heading' | 'body', id: string) => void; onClose: () => void }) {
+  const col = (key: 'heading' | 'body', title: string) => (
+    <div style={{ minWidth: 0 }}>
+      <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '.14em', textTransform: 'uppercase', color: 'rgba(240,237,232,.6)', marginBottom: 8 }}>{title}</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: '46vh', overflowY: 'auto', paddingRight: 4 }}>
+        {FONT_OPTIONS.filter(f => key === 'heading' || !/bara rubriker|– rubriker/.test(f.note)).map(f => {
+          const on = (theme[key] || 'inter') === f.id
+          return (
+            <button key={f.id} onClick={() => onChange(key, f.id)} aria-pressed={on}
+              style={{ textAlign: 'left', padding: '9px 12px', borderRadius: 9, cursor: 'pointer', background: on ? 'rgba(232,184,75,.16)' : 'rgba(255,255,255,.03)', border: `1px solid ${on ? '#E8B84B' : 'rgba(255,255,255,.08)'}`, color: '#F0EDE8' }}>
+              <span style={{ display: 'block', fontFamily: f.family, fontSize: key === 'heading' ? 22 : 16, fontWeight: key === 'heading' ? 800 : 400, lineHeight: 1.2 }}>{key === 'heading' ? 'Glans som håller' : 'Proffsprodukter för bilvård'}</span>
+              <span style={{ display: 'block', fontSize: 11, color: 'rgba(240,237,232,.6)', marginTop: 3 }}>{f.label} · {f.note}</span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+  return (
+    <div role="dialog" aria-label="Typsnitt"
+      style={{ position: 'fixed', left: '50%', bottom: 'calc(76px + env(safe-area-inset-bottom, 0px))', transform: 'translateX(-50%)', zIndex: 2001, width: 'min(640px, calc(100vw - 24px))',
+        background: '#111418', color: '#F0EDE8', border: '1px solid rgba(255,255,255,.12)', borderRadius: 14, padding: 16, boxShadow: '0 16px 40px rgba(0,0,0,.5)', fontFamily: 'system-ui, sans-serif' }}>
+      {/* All choices shown in their own font */}
+      <link rel="stylesheet" href={googleFontsHref(FONT_OPTIONS.map(f => f.id))} />
+      <div style={{ display: 'flex', alignItems: 'center', marginBottom: 12 }}>
+        <strong style={{ fontSize: 15 }}>Typsnitt</strong>
+        <span style={{ fontSize: 12, color: 'rgba(240,237,232,.6)', marginLeft: 10 }}>Syns direkt på sidan – tryck Spara för att behålla</span>
+        <button onClick={onClose} aria-label="Stäng" style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#F0EDE8', cursor: 'pointer', padding: 4, display: 'flex' }}><X size={16} /></button>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        {col('heading', 'Rubriker')}
+        {col('body', 'Brödtext')}
+      </div>
+    </div>
+  )
 }
