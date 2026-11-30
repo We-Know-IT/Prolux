@@ -398,8 +398,8 @@ function HeroSlider({ openLogin, loggedIn, heroImages, heroText, paused = false 
     <section className="hero">
       {/* Background images — smooth crossfade, all always mounted */}
       {slides.map((src, i) => (
-        <div key={i} style={{ position: 'absolute', inset: 0, opacity: i === current ? 1 : 0, transition: 'opacity 1.2s ease-in-out', zIndex: i === current ? 1 : 0 }}>
-          <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'right center', display: 'block' }} />
+        <div key={i} style={{ position: 'absolute', inset: 0, opacity: i === current ? 1 : 0, transition: 'opacity 1.2s ease-in-out', zIndex: i === current ? 1 : 0, overflow: 'hidden' }}>
+          <img src={src} alt="" className={i === current ? 'hero-kb' : undefined} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'right center', display: 'block' }} />
         </div>
       ))}
 
@@ -420,17 +420,24 @@ function HeroSlider({ openLogin, loggedIn, heroImages, heroText, paused = false 
             <Link href="/produkter" className="btn-white">Se alla produkter <ArrowRight size={17} /></Link>
             {!loggedIn && <Link href="/aterforsaljare" className="btn-ghost">Bli återförsäljare</Link>}
           </div>
+          <div className="hero-stats">
+            <div><strong>1957</strong><span>Italiensk kemi sedan</span></div>
+            <div><strong>1–2 dgr</strong><span>Leverans i Sverige</span></div>
+            <div><strong>2</strong><span>Premiumvarumärken</span></div>
+          </div>
         </div>
       </div>
 
       {total > 1 && (
-        <div className="hero-dots">
+        <div className="hero-progress" role="tablist" aria-label="Bilder">
           {Array.from({ length: total }).map((_, i) => (
-            <button key={i} onClick={() => setCurrent(i)} aria-label={`Bild ${i + 1}`}
-              style={{ width: i === current ? 28 : 8, height: 8, borderRadius: 4, background: i === current ? '#E8B84B' : 'rgba(255,255,255,.35)', border: 'none', cursor: 'pointer', padding: 0, transition: 'all .3s ease' }} />
+            <button key={i} role="tab" aria-selected={i === current} onClick={() => setCurrent(i)} aria-label={`Bild ${i + 1}`} className="hero-bar">
+              <span key={`${i}-${current}`} className={i === current && !paused ? 'is-run' : i < current ? 'is-done' : ''} />
+            </button>
           ))}
         </div>
       )}
+      <span className="hero-scroll" aria-hidden><i /></span>
     </section>
   )
 }
@@ -875,11 +882,22 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         <span className="brand-strip-label">Italiensk kvalitet sedan 1957</span>
       </section>
 
+      {/* ── MARQUEE ── */}
+      <div className="marquee" aria-hidden>
+        <div className="marquee-track">
+          {Array.from({ length: 2 }).map((_, k) => (
+            <span key={k}>
+              {['Frescura', 'Virtus', 'Professionell bilvård', 'Tillverkat i Italien', 'pH-balanserat', 'För proffs & entusiaster'].map(w => <span key={w}><b>{w}</b><i>✦</i></span>)}
+            </span>
+          ))}
+        </div>
+      </div>
+
       {/* ── NEWEST PRODUCTS ── */}
       {(newest.length > 0 || editingSite) && (
         <section className="home-sec">
           <div className="sec-head">
-            <h2 className="sec-title">Senast inkommet</h2>
+            <div><p className="eyebrow">Nyheter</p><h2 className="sec-title">Senast inkommet</h2></div>
             <Link href="/produkter" className="sec-link">Se alla produkter</Link>
           </div>
           <div className="pcard-row">
@@ -911,7 +929,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
       {/* ── CATEGORIES: from dirty to showroom ── */}
       <section className="home-sec">
         <div className="sec-head sec-head-split">
-          <h2 className="sec-title sec-title-xl">Från smutsig<br />till showroom</h2>
+          <div><p className="eyebrow">Steg för steg</p><h2 className="sec-title sec-title-xl">Från smutsig<br />till <span className="gold-text">showroom</span></h2></div>
           <p className="sec-lead">Välj var du vill börja. Vi har produkterna för varje steg – från förtvätt och avfettning till polering och lackskydd.</p>
         </div>
         <div className="cat-row">
@@ -919,6 +937,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
             <Link key={i} href={`/produkter?kat=${encodeURIComponent(cat.name)}`} className="cat-tile">
               <img src={cat.img} alt="" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '118%', objectFit: 'cover', objectPosition: 'top' }} />
               <span className="cat-shade" />
+              <span className="cat-num">{String(i + 1).padStart(2, '0')}</span>
               <span className="cat-name">{cat.name} <ArrowRight size={18} /></span>
               <EditableImage doc="home" path={`categories.${i}.img`} bucket="category-images" />
             </Link>
@@ -930,7 +949,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
       {bestsellers.length > 0 && (
         <section className="home-sec">
           <div className="sec-head">
-            <h2 className="sec-title">Bästsäljare</h2>
+            <div><p className="eyebrow">Mest köpta</p><h2 className="sec-title">Bästsäljare</h2></div>
             <Link href="/produkter" className="sec-link">Se alla produkter</Link>
           </div>
           <div className="pcard-row">
@@ -943,7 +962,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
       {guides.length > 0 && (
         <section className="home-sec">
           <div className="sec-head">
-            <h2 className="sec-title">Bilvårdstips</h2>
+            <div><p className="eyebrow">Lär dig mer</p><h2 className="sec-title">Bilvårdstips</h2></div>
             <Link href="/guider" className="sec-link">Alla guider</Link>
           </div>
           <div className="guide-row">
@@ -965,10 +984,21 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         </section>
       )}
 
+      {/* ── STATEMENT ── */}
+      <section className="statement">
+        <img src={siteHome.hero[1]?.image_url || STOCK.foamBlackCar} alt="" loading="lazy" />
+        <div className="statement-inner">
+          <p className="eyebrow">Frescura · Virtus · ProLux Shine</p>
+          <h2 className="statement-title">Glans som <span className="gold-text">håller.</span></h2>
+          <p className="statement-sub">Samma produkter som Europas bilvårdare och biltvättar använder varje dag – nu direkt till din verkstad.</p>
+          <Link href="/produkter" className="btn-white">Hitta dina produkter <ArrowRight size={17} /></Link>
+        </div>
+      </section>
+
       {/* ── TEAM ── */}
       <section className="home-sec">
         <div className="sec-head sec-head-split">
-          <h2 className="sec-title"><EditableText doc="home" path="team.heading" value={team.heading} /></h2>
+          <div><p className="eyebrow">Personlig service</p><h2 className="sec-title"><EditableText doc="home" path="team.heading" value={team.heading} /></h2></div>
           <p className="sec-lead"><EditableText doc="home" path="team.sub" value={team.sub} multiline /></p>
         </div>
         <div className="team-row">
@@ -1009,7 +1039,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           <Reveal>
             <div style={{ padding: '48px 40px 48px 48px' }}>
               <p style={{ margin: '0 0 8px', fontSize: 11, fontWeight: 700, color: '#C9971A', textTransform: 'uppercase', letterSpacing: '.22em' }}><EditableText doc="home" path={'proCenter.eyebrow'} value={siteHome.proCenter.eyebrow} /></p>
-              <h2 style={{ margin: '0 0 12px', fontFamily: 'var(--font-serif)', fontSize: 'clamp(24px,3vw,38px)', fontWeight: 700, color: '#F0EDE8', lineHeight: 1.1 }}>
+              <h2 style={{ margin: '0 0 12px', fontFamily: 'var(--font-sans)', fontSize: 'clamp(28px,3.4vw,46px)', fontWeight: 800, letterSpacing: '-.03em', color: '#F0EDE8', lineHeight: 1.1 }}>
                 <EditableText doc="home" path={'proCenter.heading'} value={siteHome.proCenter.heading} />
               </h2>
               <p style={{ margin: '0 0 24px', fontSize: 14, color: 'rgba(240,237,232,.55)', lineHeight: 1.7, maxWidth: 480 }}>
@@ -1053,7 +1083,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           <Reveal delay={100}>
             <div>
               <p style={{ fontSize: 11, fontWeight: 700, color: '#C9971A', textTransform: 'uppercase', letterSpacing: '.14em', marginBottom: 14 }}><EditableText doc="home" path={'brandStory.eyebrow'} value={siteHome.brandStory.eyebrow} /></p>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(24px,3.5vw,40px)', fontWeight: 700, color: 'var(--shop-text)', margin: '0 0 18px', lineHeight: 1.15 }}>
+              <h2 style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(28px,3.6vw,48px)', fontWeight: 800, letterSpacing: '-.03em', color: 'var(--shop-text)', margin: '0 0 18px', lineHeight: 1.15 }}>
                 <EditableText doc="home" path={'brandStory.heading'} value={siteHome.brandStory.heading} />
               </h2>
               {siteHome.brandStory.paragraphs.map((p, i) => (
@@ -1081,7 +1111,8 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
       {/* ── WHY PROLUX — feature grid ── */}
       <section style={{ padding: '64px 24px' }}>
         <div style={{ maxWidth: 1160, margin: '0 auto' }}>
-          <h2 className="sec-title" style={{ marginBottom: 36 }}>
+          <p className="eyebrow" style={{ textAlign: 'center' }}>Kvalitet i varje droppe</p>
+          <h2 className="sec-title" style={{ marginBottom: 36, textAlign: 'center' }}>
             <EditableText doc="home" path={'why.heading'} value={siteHome.why.heading} />
           </h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 28 }} className="features-grid">
@@ -1102,24 +1133,6 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         </div>
       </section>
 
-      {/* ── B2B CTA banner ── */}
-      <section style={{ background: '#141417', borderTop: '1px solid rgba(255,255,255,.06)', padding: '44px 24px' }}>
-        <div style={{ maxWidth: 1160, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 20 }}>
-          <div>
-            <p style={{ fontSize: 11, fontWeight: 700, color: '#C9971A', textTransform: 'uppercase', letterSpacing: '.14em', marginBottom: 8 }}>Partner &amp; Distributör</p>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(20px,2.5vw,30px)', fontWeight: 700, color: '#F0EDE8', margin: '0 0 8px' }}>
-              Bli auktoriserad återförsäljare
-            </h2>
-            <p style={{ fontSize: 14, color: 'rgba(240,237,232,.5)', maxWidth: 520, lineHeight: 1.6, margin: 0 }}>
-              Driver du bilvårdsföretag, reparerar eller budgetar? Få tillgång till exklusiva inköpspriser av Virtus och Frescura samt teknisk support och produktutbildning.
-            </p>
-          </div>
-          <button onClick={openLogin} style={{ padding: '14px 32px', background: '#C9971A', color: '#0F1115', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: 15, cursor: 'pointer', whiteSpace: 'nowrap', letterSpacing: '.04em', textTransform: 'uppercase' }}>
-            Skicka ansökan
-          </button>
-        </div>
-      </section>
-
       {/* ── CUSTOMER PORTAL SECTION (logged in only) ── */}
       {authUser && userRole(authUser) === 'portal' && (
         <CustomerPortalSection customer={customer} authUser={authUser} openLogin={openLogin} />
@@ -1130,7 +1143,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         <section id="om-prolux" style={{ background: 'transparent', padding: '72px 24px' }}>
           <Reveal>
             <div style={{ maxWidth: 600, margin: '0 auto', textAlign: 'center' }}>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(26px,4vw,44px)', fontWeight: 700, color: 'var(--shop-text)', margin: '0 0 12px', lineHeight: 1.1 }}>
+              <h2 style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(32px,5vw,60px)', fontWeight: 900, letterSpacing: '-.04em', color: 'var(--shop-text)', margin: '0 0 12px', lineHeight: 1.1 }}>
                 Redo att beställa?
               </h2>
               <p style={{ fontSize: 15, color: 'var(--shop-text2)', margin: '0 0 28px', lineHeight: 1.7 }}>
@@ -1153,6 +1166,52 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         @keyframes fadeUp  { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
         @keyframes slideIn { from{opacity:0;transform:scale(1.04)} to{opacity:1;transform:scale(1)} }
         @keyframes pulse   { 0%,100%{opacity:1} 50%{opacity:.4} }
+        .eyebrow { margin: 0 0 12px; font-size: 12px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: #E8B84B; display: flex; align-items: center; gap: 10px; }
+        .eyebrow::before { content: ''; width: 22px; height: 2px; background: #E8B84B; display: inline-block; }
+        .gold-text { background: linear-gradient(100deg, #F7D98B 0%, #E8B84B 45%, #B8862A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .hero-kb { animation: kenburns 9s ease-out forwards; transform-origin: 70% 50%; }
+        @keyframes kenburns { from { transform: scale(1.12); } to { transform: scale(1); } }
+        .hero-stats { display: flex; gap: clamp(20px, 4vw, 48px); margin-top: 40px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.14); max-width: 560px; }
+        .hero-stats strong { display: block; font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; letter-spacing: -.02em; color: #fff; }
+        .hero-stats span { font-size: 12.5px; color: rgba(237,237,234,.7); }
+        .hero-progress { position: absolute; left: 50%; transform: translateX(-50%); bottom: 30px; z-index: 4; display: flex; gap: 8px; width: min(360px, 60vw); }
+        .hero-bar { flex: 1; height: 3px; padding: 8px 0; background: none; border: none; cursor: pointer; position: relative; }
+        .hero-bar::before { content: ''; position: absolute; left: 0; right: 0; top: 8px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.25); }
+        .hero-bar span { position: absolute; left: 0; top: 8px; height: 3px; border-radius: 2px; background: #E8B84B; width: 0; }
+        .hero-bar span.is-run { animation: barfill 6.5s linear forwards; }
+        .hero-bar span.is-done { width: 100%; }
+        @keyframes barfill { to { width: 100%; } }
+        .hero-scroll { position: absolute; right: 32px; bottom: 26px; z-index: 4; width: 24px; height: 38px; border: 2px solid rgba(255,255,255,.45); border-radius: 14px; }
+        .hero-scroll i { position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #E8B84B; animation: scrollcue 1.8s ease-in-out infinite; }
+        @keyframes scrollcue { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
+        .marquee { overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.07); background: #0B0B0D; padding: 18px 0; }
+        .marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+        .marquee-track > span { display: flex; }
+        .marquee b { font-size: clamp(22px, 3vw, 40px); font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px rgba(237,237,234,.35); white-space: nowrap; padding: 0 22px; }
+        .marquee b:nth-of-type(odd) { }
+        .marquee span > span:nth-child(3n+1) b { color: #EDEDEA; -webkit-text-stroke: 0; }
+        .marquee i { color: #E8B84B; font-style: normal; font-size: clamp(16px, 2vw, 24px); align-self: center; }
+        @keyframes marquee { to { transform: translateX(-50%); } }
+        .cat-num { position: absolute; top: 16px; left: 18px; font-size: 13px; font-weight: 800; letter-spacing: .1em; color: #E8B84B; background: rgba(0,0,0,.45); padding: 4px 9px; border-radius: 999px; backdrop-filter: blur(6px); }
+        .cat-tile::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #E8B84B; transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }
+        .cat-tile:hover::after { transform: scaleX(1); }
+        .statement { position: relative; margin-top: 88px; min-height: clamp(420px, 60vh, 620px); display: flex; align-items: center; overflow: hidden; }
+        .statement > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .statement::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(9,9,11,.92) 0%, rgba(9,9,11,.6) 50%, rgba(9,9,11,.25) 100%); }
+        .statement-inner { position: relative; z-index: 2; max-width: 1320px; width: 100%; margin: 0 auto; padding: 0 24px; }
+        .statement-title { margin: 0 0 18px; font-size: clamp(48px, 8vw, 124px); font-weight: 900; letter-spacing: -.045em; line-height: .92; color: #fff; }
+        .statement-sub { margin: 0 0 30px; max-width: 520px; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.6; color: rgba(237,237,234,.85); }
+        .pcard-row { mask-image: linear-gradient(90deg, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); }
+        @media (max-width: 860px) {
+          .hero-stats { margin-top: 28px; }
+          .hero-scroll { display: none; }
+          .statement { margin-top: 60px; }
+          .pcard-row { mask-image: none; -webkit-mask-image: none; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .hero-kb, .marquee-track, .hero-scroll i { animation: none !important; }
+          .hero-bar span.is-run { animation: none; width: 100%; }
+        }
         .hero { position: relative; height: clamp(500px, 74vh, 780px); overflow: hidden; background: #0D0D0F; }
         .hero-inner { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; max-width: 1320px; margin: 0 auto; padding: 0 24px; }
         .hero-label { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: #E8B84B; text-transform: uppercase; letter-spacing: .2em; }
