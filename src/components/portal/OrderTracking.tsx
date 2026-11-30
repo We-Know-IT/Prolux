@@ -7,7 +7,7 @@ export default function OrderTracking({ order }: { order: { status?: string; car
   if (!order.transport_order_id || !['shipped', 'delivered'].includes(order.status || '')) return null
   const url = trackingUrl(order.carrier, order.transport_order_id)
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '10px 0 12px', padding: '9px 12px', background: 'rgba(74,143,212,.08)', borderRadius: 8, fontSize: 12, color: '#333' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', margin: '10px 0 12px', padding: '9px 12px', background: 'rgba(74,143,212,.08)', borderRadius: 8, fontSize: 12, color: 'var(--shop-text)' }}>
       <Truck size={14} color="#4A8FD4" />
       <span>{order.carrier ? `Skickad med ${order.carrier}` : 'Skickad'} · <span style={{ fontFamily: 'var(--font-mono, monospace)' }}>{order.transport_order_id}</span></span>
       {url && (

@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { Check } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 
-const INPUT_STYLE: React.CSSProperties = { width: '100%', padding: '10px 13px', background: '#fff', border: '1.5px solid rgba(0,0,0,.1)', borderRadius: 8, fontSize: 14, color: '#111', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit' }
-const LABEL_STYLE: React.CSSProperties = { display: 'block', fontSize: 11, fontWeight: 700, color: '#666', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 5 }
+const INPUT_STYLE: React.CSSProperties = { width: '100%', padding: '10px 13px', background: 'var(--shop-surface)', border: '1.5px solid var(--shop-line)', borderRadius: 8, fontSize: 14, color: 'var(--shop-text)', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit' }
+const LABEL_STYLE: React.CSSProperties = { display: 'block', fontSize: 11, fontWeight: 700, color: 'var(--shop-text2)', textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 5 }
 const EMPTY_LEAD = { name: '', company: '', email: '', phone: '', message: '', website: '' }
 
 // "Intresserad av B2B-avtal?" — lands in the CRM as a prospect, a Prospekt
@@ -25,12 +25,12 @@ export default function B2BLeadForm() {
   }
 
   if (state === 'sent') return (
-    <div role="status" style={{ background: '#fff', borderRadius: 12, padding: '28px 24px', textAlign: 'center', border: '1.5px solid rgba(76,175,125,.35)' }}>
+    <div role="status" style={{ background: 'var(--shop-surface)', borderRadius: 12, padding: '28px 24px', textAlign: 'center', border: '1.5px solid rgba(76,175,125,.35)' }}>
       <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(76,175,125,.12)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
         <Check size={22} color="#2E8B57" strokeWidth={2.5} />
       </div>
-      <div style={{ fontSize: 16, fontWeight: 700, color: '#111', marginBottom: 6 }}>Tack för din förfrågan!</div>
-      <p style={{ fontSize: 14, color: '#666', margin: '0 0 16px', lineHeight: 1.6 }}>En säljare kontaktar dig inom en arbetsdag.</p>
+      <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--shop-text)', marginBottom: 6 }}>Tack för din förfrågan!</div>
+      <p style={{ fontSize: 14, color: 'var(--shop-text2)', margin: '0 0 16px', lineHeight: 1.6 }}>En säljare kontaktar dig inom en arbetsdag.</p>
       <button type="button" onClick={() => setState('idle')} style={{ background: 'none', border: 'none', color: '#8A6510', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>Skicka en till</button>
     </div>
   )
@@ -58,7 +58,7 @@ export default function B2BLeadForm() {
         <label>Webbplats <input tabIndex={-1} autoComplete="off" value={lead.website} onChange={set('website')} /></label>
       </div>
       {error && <p role="alert" style={{ margin: '0 0 14px', fontSize: 13, color: '#C0392B', fontWeight: 600 }}>{error}</p>}
-      <button type="submit" disabled={state === 'sending'} style={{ width: '100%', padding: '13px', background: '#111', color: '#fff', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: state === 'sending' ? 'wait' : 'pointer', opacity: state === 'sending' ? .7 : 1, textTransform: 'uppercase', letterSpacing: '.06em' }}>
+      <button type="submit" disabled={state === 'sending'} style={{ width: '100%', padding: '13px', background: '#E8B84B', color: '#111', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: state === 'sending' ? 'wait' : 'pointer', opacity: state === 'sending' ? .7 : 1, textTransform: 'uppercase', letterSpacing: '.06em' }}>
         {state === 'sending' ? 'Skickar…' : 'Skicka förfrågan'}
       </button>
     </form>

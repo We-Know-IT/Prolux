@@ -102,12 +102,12 @@ function Content() {
       </section>
 
       <style>{`
-        .rs { color: #111; }
+        .rs { color: var(--shop-text); }
         .rs-wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
         .rs-hero { background: radial-gradient(120% 140% at 85% 20%, #2a2210 0%, #0D0F13 55%); color: #F0EDE8; padding: 88px 0 80px; }
         .rs-hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 56px; align-items: center; }
         .rs-eyebrow { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #E8B84B; }
-        .rs-h1 { font-family: var(--font-serif); font-size: clamp(34px, 4.6vw, 58px); line-height: 1.08; font-weight: 700; margin: 0 0 18px; letter-spacing: -.01em; }
+        .rs-h1 { font-family: var(--font-sans); font-weight: 900; letter-spacing: -.04em; font-size: clamp(34px, 4.6vw, 58px); line-height: 1.08; font-weight: 700; margin: 0 0 18px; letter-spacing: -.01em; }
         .rs-lead { font-size: 17px; line-height: 1.7; color: rgba(240,237,232,.82); margin: 0 0 32px; max-width: 580px; }
         .rs-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
         .rs-btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 26px; border-radius: 40px; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; border: none; }
@@ -117,23 +117,23 @@ function Content() {
           background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); }
         .rs-brands-label { font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(240,237,232,.7); }
         .rs-section { padding-top: 72px; }
-        .rs-h2 { font-family: var(--font-serif); font-size: clamp(26px, 3vw, 38px); font-weight: 700; margin: 0 0 28px; text-align: center; }
+        .rs-h2 { font-family: var(--font-sans); letter-spacing: -.03em; font-size: clamp(26px, 3vw, 38px); font-weight: 700; margin: 0 0 28px; text-align: center; }
         .rs-benefits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
-        .rs-card { background: #fff; border: 1px solid rgba(17,17,17,.07); border-radius: 16px; padding: 24px 22px; }
+        .rs-card { background: var(--shop-surface); border: 1px solid var(--shop-line); border-radius: 16px; padding: 24px 22px; }
         .rs-card h3, .rs-step h3 { font-size: 16px; font-weight: 700; margin: 14px 0 6px; }
-        .rs-card p, .rs-step p { font-size: 14px; line-height: 1.6; color: #555; margin: 0; }
-        .rs-icon { display: inline-flex; width: 42px; height: 42px; border-radius: 12px; align-items: center; justify-content: center; background: #111; color: #E8B84B; }
+        .rs-card p, .rs-step p { font-size: 14px; line-height: 1.6; color: var(--shop-text2); margin: 0; }
+        .rs-icon { display: inline-flex; width: 42px; height: 42px; border-radius: 12px; align-items: center; justify-content: center; background: rgba(232,184,75,.12); color: #E8B84B; }
         .rs-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; counter-reset: s; }
-        .rs-step { position: relative; background: rgba(255,255,255,.75); border: 1px solid rgba(17,17,17,.07); border-radius: 16px; padding: 26px 22px 24px; }
-        .rs-step-nr { position: absolute; top: 18px; right: 20px; font-family: var(--font-serif); font-size: 34px; font-weight: 700; color: rgba(17,17,17,.12); }
-        .rs-step-icon { color: #8A6510; }
+        .rs-step { position: relative; background: var(--shop-surface); border: 1px solid var(--shop-line); border-radius: 16px; padding: 26px 22px 24px; }
+        .rs-step-nr { position: absolute; top: 18px; right: 20px; font-family: var(--font-sans); font-weight: 900; font-size: 34px; font-weight: 700; color: rgba(232,184,75,.25); }
+        .rs-step-icon { color: #E8B84B; }
         .rs-form-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: start; padding-bottom: 88px; }
-        .rs-muted { font-size: 15px; line-height: 1.7; color: #555; margin: 0; }
-        .rs-muted a { color: #8A6510; font-weight: 600; }
+        .rs-muted { font-size: 15px; line-height: 1.7; color: var(--shop-text2); margin: 0; }
+        .rs-muted a { color: #E8B84B; font-weight: 600; }
         .rs-list { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; }
-        .rs-list li { display: flex; align-items: center; gap: 10px; font-size: 15px; color: #222; }
-        .rs-list svg { color: #2E8B57; }
-        .rs-form-card { background: #fff; border: 1px solid rgba(17,17,17,.08); border-radius: 18px; padding: 28px; box-shadow: 0 10px 30px rgba(17,17,17,.06); }
+        .rs-list li { display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--shop-text); }
+        .rs-list svg { color: #5EC49A; }
+        .rs-form-card { background: var(--shop-surface); border: 1px solid var(--shop-line); border-radius: 18px; padding: 28px; box-shadow: none; }
         @media (max-width: 960px) {
           .rs-hero-grid, .rs-form-grid { grid-template-columns: 1fr; }
           .rs-benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); }

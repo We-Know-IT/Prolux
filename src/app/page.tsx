@@ -109,7 +109,7 @@ function PortalHome({ user, products }: { user: SupaUser; products: any[] }) {
     else { setPwMsg('Lösenordet har bytts!'); setPwCurrent(''); setPwNew('') }
   }
 
-  const inp: React.CSSProperties = { width: '100%', padding: '11px 14px', background: '#fff', border: '1.5px solid rgba(0,0,0,.12)', borderRadius: 8, color: '#111', fontSize: 14, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }
+  const inp: React.CSSProperties = { width: '100%', padding: '11px 14px', background: 'var(--shop-surface)', border: '1.5px solid var(--shop-line)', borderRadius: 8, color: 'var(--shop-text)', fontSize: 14, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }
   const TABS = [
     { id: 'overview', label: 'Översikt' },
     { id: 'orders',   label: 'Mina ordrar' },
@@ -127,7 +127,7 @@ function PortalHome({ user, products }: { user: SupaUser; products: any[] }) {
           </div>
           <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 32, fontWeight: 400, color: '#111', margin: '0 0 8px' }}>Välkommen, {name}</h1>
           <p style={{ fontSize: 15, color: '#888', margin: '0 0 32px' }}>Du är inloggad som {role === 'admin' ? 'administratör' : 'säljare'}.</p>
-          <Link href={href} style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '14px 32px', borderRadius: 10, background: '#111', color: '#fff', fontSize: 15, fontWeight: 700, textDecoration: 'none' }}>
+          <Link href={href} style={{ display: 'inline-flex', alignItems: 'center', gap: 10, padding: '14px 32px', borderRadius: 10, background: '#E8B84B', color: '#111', fontSize: 15, fontWeight: 700, textDecoration: 'none' }}>
             Öppna {role === 'admin' ? 'Admin' : 'CRM'} <ExternalLink size={16} />
           </Link>
         </div>
@@ -227,7 +227,7 @@ function PortalHome({ user, products }: { user: SupaUser; products: any[] }) {
                     onMouseLeave={e => { const el = e.currentTarget as HTMLDivElement; el.style.borderColor = 'rgba(0,0,0,.08)'; el.style.transform = 'none'; el.style.boxShadow = 'none' }}
                   >
                     <div style={{ height: 160, background: '#F5F2ED', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                      {p.image_url ? <img src={p.image_url} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Package size={40} color="#ccc" strokeWidth={1} />}
+                      {p.image_url ? <img src={p.image_url} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Package size={40} color="#8A8A85" strokeWidth={1} />}
                     </div>
                     <div style={{ padding: '12px 14px 16px', flex: 1, display: 'flex', flexDirection: 'column' }}>
                       <div style={{ fontSize: 10, color: '#bbb', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 3 }}>{p.brand}</div>
@@ -236,7 +236,7 @@ function PortalHome({ user, products }: { user: SupaUser; products: any[] }) {
                         <div>
                           <Price listPrice={p.list_price} showListPrice />
                         </div>
-                        <Link href="/produkter" style={{ padding: '7px 14px', borderRadius: 7, background: '#111', color: '#fff', fontSize: 11, fontWeight: 700, textDecoration: 'none' }}>Beställ</Link>
+                        <Link href="/produkter" style={{ padding: '7px 14px', borderRadius: 7, background: '#E8B84B', color: '#111', fontSize: 11, fontWeight: 700, textDecoration: 'none' }}>Beställ</Link>
                       </div>
                     </div>
                   </div>
@@ -349,7 +349,7 @@ function PortalHome({ user, products }: { user: SupaUser; products: any[] }) {
                     {pwMsg}
                   </div>
                 )}
-                <button type="submit" disabled={pwSaving} style={{ padding: '12px', borderRadius: 8, background: '#111', color: '#fff', fontSize: 14, fontWeight: 700, border: 'none', cursor: 'pointer' }}>
+                <button type="submit" disabled={pwSaving} style={{ padding: '12px', borderRadius: 8, background: '#E8B84B', color: '#111', fontSize: 14, fontWeight: 700, border: 'none', cursor: 'pointer' }}>
                   {pwSaving ? 'Sparar…' : 'Byt lösenord'}
                 </button>
               </form>
@@ -542,17 +542,17 @@ function CustomerPortalSection({ customer, authUser, openLogin }: { customer: an
   }
 
   return (
-    <section id="min-portal" style={{ background: '#FAFAF8', borderTop: '3px solid #C9971A', padding: '56px 24px 80px' }}>
+    <section id="min-portal" style={{ background: 'var(--shop-surface)', borderTop: '3px solid #C9971A', padding: '56px 24px 80px' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
 
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 32, flexWrap: 'wrap', gap: 20 }}>
           <div>
-            <p style={{ margin: '0 0 6px', fontSize: 11, fontWeight: 700, color: '#C9971A', textTransform: 'uppercase', letterSpacing: '.15em' }}>Min portal</p>
-            <h2 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 'clamp(24px, 3vw, 36px)', fontWeight: 400, color: '#111', lineHeight: 1.1 }}>
+            <p style={{ margin: '0 0 6px', fontSize: 11, fontWeight: 700, color: '#E8B84B', textTransform: 'uppercase', letterSpacing: '.15em' }}>Min portal</p>
+            <h2 style={{ margin: 0, fontFamily: 'var(--font-serif)', fontSize: 'clamp(24px, 3vw, 36px)', fontWeight: 400, color: 'var(--shop-text)', lineHeight: 1.1 }}>
               Välkommen, {customer?.contact_name?.split(' ')[0] || authUser?.email?.split('@')[0] || 'kund'}
             </h2>
-            <p style={{ margin: '5px 0 0', fontSize: 14, color: '#888' }}>{customer?.company || authUser?.email}</p>
+            <p style={{ margin: '5px 0 0', fontSize: 14, color: 'var(--shop-text2)' }}>{customer?.company || authUser?.email}</p>
           </div>
           {customer && (
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -562,8 +562,8 @@ function CustomerPortalSection({ customer, authUser, openLogin }: { customer: an
                 { label: 'Antal ordrar', value: String(orders.length), accent: false },
                 { label: 'Totalt köpt', value: `${fmt(totalSpend)} kr`, accent: false },
               ].map(({ label, value, accent }) => (
-                <div key={label} style={{ textAlign: 'center', padding: '12px 18px', background: '#fff', borderRadius: 10, border: `1px solid ${accent ? 'rgba(201,151,26,.3)' : 'rgba(0,0,0,.07)'}`, boxShadow: '0 1px 4px rgba(0,0,0,.04)' }}>
-                  <div style={{ fontSize: 10, color: '#aaa', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 4 }}>{label}</div>
+                <div key={label} style={{ textAlign: 'center', padding: '12px 18px', background: 'var(--shop-surface)', borderRadius: 10, border: `1px solid ${accent ? 'rgba(201,151,26,.3)' : 'rgba(0,0,0,.07)'}`, boxShadow: 'none' }}>
+                  <div style={{ fontSize: 10, color: 'var(--shop-text2)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 4 }}>{label}</div>
                   <div style={{ fontSize: 18, fontWeight: 700, color: accent ? '#C9971A' : '#111' }}>{value}</div>
                 </div>
               ))}
@@ -572,7 +572,7 @@ function CustomerPortalSection({ customer, authUser, openLogin }: { customer: an
         </div>
 
         {/* Tabs */}
-        <div style={{ display: 'flex', gap: 0, borderBottom: '2px solid rgba(0,0,0,.08)', marginBottom: 32 }}>
+        <div style={{ display: 'flex', gap: 0, borderBottom: '2px solid var(--shop-line)', marginBottom: 32 }}>
           {(customer
             ? [['overview', 'Översikt'], ['orders', 'Mina ordrar'], ['account', 'Mitt konto']] as const
             : [['orders', 'Kom igång'], ['account', 'Mitt konto']] as const
@@ -589,19 +589,19 @@ function CustomerPortalSection({ customer, authUser, openLogin }: { customer: an
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20 }}>
 
             {/* Latest order */}
-            <div style={{ background: '#fff', border: '1px solid rgba(0,0,0,.07)', borderRadius: 14, padding: 24, boxShadow: '0 1px 6px rgba(0,0,0,.04)' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: '#aaa', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: 14 }}>Senaste order</div>
+            <div style={{ background: 'var(--shop-surface)', border: '1px solid var(--shop-line)', borderRadius: 14, padding: 24, boxShadow: 'none' }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--shop-text2)', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: 14 }}>Senaste order</div>
               {!ordersLoaded ? (
-                <div style={{ height: 60, background: '#F5F3EE', borderRadius: 8, animation: 'pulse 1.5s ease infinite' }} />
+                <div style={{ height: 60, background: 'var(--shop-surface2)', borderRadius: 8, animation: 'pulse 1.5s ease infinite' }} />
               ) : latestOrder ? (
                 <>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                     <div>
-                      <div style={{ fontWeight: 700, fontSize: 15, color: '#111' }}>Order #{latestOrder.order_nr}</div>
-                      <div style={{ fontSize: 12, color: '#aaa', marginTop: 2 }}>{latestOrder.created_at?.slice(0, 10)}</div>
+                      <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--shop-text)' }}>Order #{latestOrder.order_nr}</div>
+                      <div style={{ fontSize: 12, color: 'var(--shop-text2)', marginTop: 2 }}>{latestOrder.created_at?.slice(0, 10)}</div>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <div style={{ fontWeight: 700, fontSize: 16, color: '#C9971A' }}>{fmt(latestOrder.subtotal)} kr</div>
+                      <div style={{ fontWeight: 700, fontSize: 16, color: '#E8B84B' }}>{fmt(latestOrder.subtotal)} kr</div>
                       <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 4, background: `${STATUS_COLOR[latestOrder.status] || '#999'}18`, color: STATUS_COLOR[latestOrder.status] || '#999' }}>
                         {STATUS_LABEL[latestOrder.status] || latestOrder.status}
                       </span>
@@ -619,7 +619,7 @@ function CustomerPortalSection({ customer, authUser, openLogin }: { customer: an
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
                         {['Mottagen','Packad','Skickad','Levererad'].map(l => (
-                          <span key={l} style={{ fontSize: 9, color: '#bbb', fontWeight: 600 }}>{l}</span>
+                          <span key={l} style={{ fontSize: 9, color: 'var(--shop-text2)', fontWeight: 600 }}>{l}</span>
                         ))}
                       </div>
                     </div>
@@ -627,54 +627,54 @@ function CustomerPortalSection({ customer, authUser, openLogin }: { customer: an
                   <OrderTracking order={latestOrder} />
                   <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
                     {latestOrder.order_items?.slice(0, 3).map((item: any, i: number) => (
-                      <span key={i} style={{ fontSize: 11, padding: '3px 8px', background: '#F5F3EE', borderRadius: 4, color: '#666' }}>{item.product_name} ×{item.qty}</span>
+                      <span key={i} style={{ fontSize: 11, padding: '3px 8px', background: 'var(--shop-surface2)', borderRadius: 4, color: 'var(--shop-text2)' }}>{item.product_name} ×{item.qty}</span>
                     ))}
-                    {(latestOrder.order_items?.length || 0) > 3 && <span style={{ fontSize: 11, color: '#999' }}>+{latestOrder.order_items.length - 3} till</span>}
+                    {(latestOrder.order_items?.length || 0) > 3 && <span style={{ fontSize: 11, color: 'var(--shop-text2)' }}>+{latestOrder.order_items.length - 3} till</span>}
                   </div>
-                  <button onClick={() => reorder(latestOrder)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 7, background: '#111', color: '#fff', fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer' }}>
+                  <button onClick={() => reorder(latestOrder)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 7, background: '#E8B84B', color: '#111', fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer' }}>
                     <RefreshCw size={12} /> Beställ igen
                   </button>
                 </>
               ) : (
-                <div style={{ color: '#bbb', fontSize: 13, padding: '20px 0' }}>Inga ordrar ännu</div>
+                <div style={{ color: 'var(--shop-text2)', fontSize: 13, padding: '20px 0' }}>Inga ordrar ännu</div>
               )}
             </div>
 
             {/* Most purchased */}
-            <div style={{ background: '#fff', border: '1px solid rgba(0,0,0,.07)', borderRadius: 14, padding: 24, boxShadow: '0 1px 6px rgba(0,0,0,.04)' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: '#aaa', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: 14 }}>Mest köpta produkter</div>
+            <div style={{ background: 'var(--shop-surface)', border: '1px solid var(--shop-line)', borderRadius: 14, padding: 24, boxShadow: 'none' }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--shop-text2)', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: 14 }}>Mest köpta produkter</div>
               {topProducts.length === 0 ? (
-                <div style={{ color: '#bbb', fontSize: 13, padding: '20px 0' }}>Inga köp registrerade ännu</div>
+                <div style={{ color: 'var(--shop-text2)', fontSize: 13, padding: '20px 0' }}>Inga köp registrerade ännu</div>
               ) : topProducts.map(([id, { name, qty }], i) => (
                 <div key={id} style={{ display: 'flex', alignItems: 'center', gap: 12, paddingBlock: 10, borderBottom: i < topProducts.length - 1 ? '1px solid rgba(0,0,0,.05)' : 'none' }}>
-                  <div style={{ width: 28, height: 28, borderRadius: 7, background: '#F5F3EE', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#C9971A', flexShrink: 0 }}>{i + 1}</div>
-                  <div style={{ flex: 1, fontSize: 13, fontWeight: 500, color: '#111', lineHeight: 1.3 }}>{name}</div>
-                  <div style={{ fontSize: 12, color: '#888', flexShrink: 0 }}>{qty} st köpt</div>
+                  <div style={{ width: 28, height: 28, borderRadius: 7, background: 'var(--shop-surface2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, color: '#E8B84B', flexShrink: 0 }}>{i + 1}</div>
+                  <div style={{ flex: 1, fontSize: 13, fontWeight: 500, color: 'var(--shop-text)', lineHeight: 1.3 }}>{name}</div>
+                  <div style={{ fontSize: 12, color: 'var(--shop-text2)', flexShrink: 0 }}>{qty} st köpt</div>
                 </div>
               ))}
             </div>
 
             {/* Recommended products */}
-            <div style={{ background: '#fff', border: '1px solid rgba(0,0,0,.07)', borderRadius: 14, padding: 24, boxShadow: '0 1px 6px rgba(0,0,0,.04)', gridColumn: 'span 2' }}>
+            <div style={{ background: 'var(--shop-surface)', border: '1px solid var(--shop-line)', borderRadius: 14, padding: 24, boxShadow: 'none', gridColumn: 'span 2' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: '#aaa', textTransform: 'uppercase', letterSpacing: '.1em' }}>Rekommenderade produkter</div>
-                <Link href="/produkter" style={{ fontSize: 12, color: '#C9971A', fontWeight: 600, textDecoration: 'none' }}>Se alla →</Link>
+                <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--shop-text2)', textTransform: 'uppercase', letterSpacing: '.1em' }}>Rekommenderade produkter</div>
+                <Link href="/produkter" style={{ fontSize: 12, color: '#E8B84B', fontWeight: 600, textDecoration: 'none' }}>Se alla →</Link>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
                 {recommended.map(p => {
                   return (
-                    <div key={p.id} style={{ background: '#F9F7F3', border: '1px solid rgba(0,0,0,.06)', borderRadius: 10, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-                      <Link href={`/produkter/${p.id}`} aria-label={p.name} style={{ height: 150, background: '#fff', borderBottom: '1px solid rgba(0,0,0,.06)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14 }}>
+                    <div key={p.id} style={{ background: 'var(--shop-surface)', border: '1px solid var(--shop-line)', borderRadius: 10, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                      <Link href={`/produkter/${p.id}`} aria-label={p.name} style={{ height: 150, background: 'var(--shop-surface)', borderBottom: '1px solid var(--shop-line)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14 }}>
                         {p.image_url
                           ? <img src={p.image_url} alt={p.name} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', mixBlendMode: 'multiply' }} />
-                          : <Package size={40} color="#bbb" strokeWidth={1} />}
+                          : <Package size={40} color="#8A8A85" strokeWidth={1} />}
                       </Link>
                       <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8, flex: 1 }}>
-                      <Link href={`/produkter/${p.id}`} style={{ fontSize: 13, fontWeight: 600, color: '#111', lineHeight: 1.3, textDecoration: 'none' }}>{p.name}</Link>
+                      <Link href={`/produkter/${p.id}`} style={{ fontSize: 13, fontWeight: 600, color: 'var(--shop-text)', lineHeight: 1.3, textDecoration: 'none' }}>{p.name}</Link>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 'auto' }}>
                         <Price listPrice={p.list_price} size="sm" />
                         <button onClick={e => { popElement(e.currentTarget); cart.addItem({ id: p.id, name: p.name, brand: p.brand || '', list_price: p.list_price, image_url: p.image_url, unit: p.unit || '' }, pl) }}
-                          style={{ width: '100%', padding: '8px 10px', borderRadius: 7, background: '#111', color: '#fff', fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                          style={{ width: '100%', padding: '8px 10px', borderRadius: 7, background: '#E8B84B', color: '#111', fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer', whiteSpace: 'nowrap' }}>
                           + Lägg i varukorg
                         </button>
                       </div>
@@ -686,16 +686,16 @@ function CustomerPortalSection({ customer, authUser, openLogin }: { customer: an
             </div>
 
             {/* Quick actions */}
-            <div style={{ background: '#fff', border: '1px solid rgba(0,0,0,.07)', borderRadius: 14, padding: 24, boxShadow: '0 1px 6px rgba(0,0,0,.04)', gridColumn: 'span 2' }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: '#aaa', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: 14 }}>Snabbåtgärder</div>
+            <div style={{ background: 'var(--shop-surface)', border: '1px solid var(--shop-line)', borderRadius: 14, padding: 24, boxShadow: 'none', gridColumn: 'span 2' }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--shop-text2)', textTransform: 'uppercase', letterSpacing: '.1em', marginBottom: 14 }}>Snabbåtgärder</div>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <Link href="/produkter" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '11px 20px', borderRadius: 9, background: '#111', color: '#fff', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
+                <Link href="/produkter" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '11px 20px', borderRadius: 9, background: '#E8B84B', color: '#111', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
                   <ShoppingBag size={15} /> Beställ produkter
                 </Link>
-                <button onClick={() => setPortalTab('orders')} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '11px 20px', borderRadius: 9, background: '#F5F3EE', color: '#333', fontSize: 13, fontWeight: 600, border: 'none', cursor: 'pointer' }}>
+                <button onClick={() => setPortalTab('orders')} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '11px 20px', borderRadius: 9, background: 'var(--shop-surface2)', color: 'var(--shop-text)', fontSize: 13, fontWeight: 600, border: 'none', cursor: 'pointer' }}>
                   <ClipboardList size={15} /> Alla mina ordrar
                 </button>
-                <button onClick={() => setPortalTab('account')} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '11px 20px', borderRadius: 9, background: '#F5F3EE', color: '#333', fontSize: 13, fontWeight: 600, border: 'none', cursor: 'pointer' }}>
+                <button onClick={() => setPortalTab('account')} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '11px 20px', borderRadius: 9, background: 'var(--shop-surface2)', color: 'var(--shop-text)', fontSize: 13, fontWeight: 600, border: 'none', cursor: 'pointer' }}>
                   <User size={15} /> Mitt konto
                 </button>
               </div>
@@ -707,11 +707,11 @@ function CustomerPortalSection({ customer, authUser, openLogin }: { customer: an
         {portalTab === 'orders' && (
           <div>
             {!ordersLoaded ? (
-              <div style={{ textAlign: 'center', padding: '40px 0', color: '#bbb' }}>Laddar ordrar…</div>
+              <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--shop-text2)' }}>Laddar ordrar…</div>
             ) : !customer ? (
               <div style={{ maxWidth: 520, margin: '0 auto', padding: '20px 0 40px' }}>
-                <h3 style={{ margin: '0 0 6px', fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 400, color: '#111' }}>Skapa ditt kundkort</h3>
-                <p style={{ margin: '0 0 24px', fontSize: 14, color: '#888', lineHeight: 1.6 }}>Fyll i dina uppgifter så är du redo att beställa direkt.</p>
+                <h3 style={{ margin: '0 0 6px', fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 400, color: 'var(--shop-text)' }}>Skapa ditt kundkort</h3>
+                <p style={{ margin: '0 0 24px', fontSize: 14, color: 'var(--shop-text2)', lineHeight: 1.6 }}>Fyll i dina uppgifter så är du redo att beställa direkt.</p>
                 {[
                   { key: 'company',      label: 'Företagsnamn *', placeholder: 'AB Bilservice',  type: 'text' },
                   { key: 'contact_name', label: 'Ditt namn',      placeholder: 'Erik Lindgren',  type: 'text' },
@@ -720,9 +720,9 @@ function CustomerPortalSection({ customer, authUser, openLogin }: { customer: an
                   { key: 'org_nr',       label: 'Org.nr',          placeholder: '556123-4567',   type: 'text' },
                 ].map(({ key, label, placeholder, type }) => (
                   <div key={key} style={{ marginBottom: 14 }}>
-                    <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#666', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '.08em' }}>{label}</label>
+                    <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: 'var(--shop-text2)', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '.08em' }}>{label}</label>
                     <input type={type} value={(regForm as any)[key]} onChange={e => setRegForm(f => ({ ...f, [key]: e.target.value }))} placeholder={placeholder}
-                      style={{ width: '100%', padding: '11px 14px', background: '#F9F7F3', border: '1.5px solid rgba(0,0,0,.1)', borderRadius: 8, color: '#111', fontSize: 14, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }} />
+                      style={{ width: '100%', padding: '11px 14px', background: 'var(--shop-surface)', border: '1.5px solid var(--shop-line)', borderRadius: 8, color: 'var(--shop-text)', fontSize: 14, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }} />
                   </div>
                 ))}
                 {regError && <p style={{ color: '#E05252', fontSize: 13, marginBottom: 12 }}>{regError}</p>}
@@ -734,26 +734,26 @@ function CustomerPortalSection({ customer, authUser, openLogin }: { customer: an
             ) : orders.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '60px 20px' }}>
                 <ClipboardList size={48} strokeWidth={1} style={{ margin: '0 auto 16px', display: 'block', color: '#ddd' }} />
-                <p style={{ fontSize: 15, color: '#999', margin: 0 }}>Inga ordrar ännu</p>
-                <Link href="/produkter" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 16, padding: '10px 20px', borderRadius: 8, background: '#111', color: '#fff', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
+                <p style={{ fontSize: 15, color: 'var(--shop-text2)', margin: 0 }}>Inga ordrar ännu</p>
+                <Link href="/produkter" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 16, padding: '10px 20px', borderRadius: 8, background: '#E8B84B', color: '#111', fontSize: 13, fontWeight: 600, textDecoration: 'none' }}>
                   <ShoppingBag size={14} /> Bläddra bland produkter
                 </Link>
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {orders.map(o => (
-                  <div key={o.id} style={{ background: '#fff', border: '1px solid rgba(0,0,0,.07)', borderRadius: 12, padding: '16px 20px', boxShadow: '0 1px 4px rgba(0,0,0,.04)' }}>
+                  <div key={o.id} style={{ background: 'var(--shop-surface)', border: '1px solid var(--shop-line)', borderRadius: 12, padding: '16px 20px', boxShadow: 'none' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        <div style={{ fontWeight: 700, fontSize: 14, color: '#111' }}>Order #{o.order_nr}</div>
+                        <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--shop-text)' }}>Order #{o.order_nr}</div>
                         <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 4, background: `${STATUS_COLOR[o.status] || '#999'}18`, color: STATUS_COLOR[o.status] || '#999' }}>
                           {STATUS_LABEL[o.status] || o.status}
                         </span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        <div style={{ fontSize: 12, color: '#aaa' }}>{o.created_at?.slice(0, 10)}</div>
-                        <div style={{ fontWeight: 700, fontSize: 15, color: '#C9971A' }}>{fmt(o.subtotal)} kr</div>
-                        <button onClick={() => reorder(o)} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 7, background: '#111', color: '#fff', fontSize: 11, fontWeight: 700, border: 'none', cursor: 'pointer' }}>
+                        <div style={{ fontSize: 12, color: 'var(--shop-text2)' }}>{o.created_at?.slice(0, 10)}</div>
+                        <div style={{ fontWeight: 700, fontSize: 15, color: '#E8B84B' }}>{fmt(o.subtotal)} kr</div>
+                        <button onClick={() => reorder(o)} style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '6px 12px', borderRadius: 7, background: '#E8B84B', color: '#111', fontSize: 11, fontWeight: 700, border: 'none', cursor: 'pointer' }}>
                           <RefreshCw size={11} /> Beställ igen
                         </button>
                       </div>
@@ -762,9 +762,9 @@ function CustomerPortalSection({ customer, authUser, openLogin }: { customer: an
                     {o.order_items?.length > 0 && (
                       <div style={{ marginTop: 10, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                         {o.order_items.slice(0, 4).map((item: any, i: number) => (
-                          <span key={i} style={{ fontSize: 11, padding: '3px 8px', background: '#F5F3EE', borderRadius: 4, color: '#666' }}>{item.product_name} ×{item.qty}</span>
+                          <span key={i} style={{ fontSize: 11, padding: '3px 8px', background: 'var(--shop-surface2)', borderRadius: 4, color: 'var(--shop-text2)' }}>{item.product_name} ×{item.qty}</span>
                         ))}
-                        {o.order_items.length > 4 && <span style={{ fontSize: 11, color: '#999', alignSelf: 'center' }}>+{o.order_items.length - 4} till</span>}
+                        {o.order_items.length > 4 && <span style={{ fontSize: 11, color: 'var(--shop-text2)', alignSelf: 'center' }}>+{o.order_items.length - 4} till</span>}
                       </div>
                     )}
                   </div>
@@ -778,38 +778,38 @@ function CustomerPortalSection({ customer, authUser, openLogin }: { customer: an
         {portalTab === 'account' && (
           <div style={{ maxWidth: 540 }}>
             {customer && (
-              <div style={{ background: '#fff', border: '1px solid rgba(0,0,0,.07)', borderRadius: 12, padding: 24, marginBottom: 16 }}>
-                <div style={{ fontSize: 14, fontWeight: 700, color: '#111', marginBottom: 16 }}>Kontaktuppgifter</div>
+              <div style={{ background: 'var(--shop-surface)', border: '1px solid var(--shop-line)', borderRadius: 12, padding: 24, marginBottom: 16 }}>
+                <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--shop-text)', marginBottom: 16 }}>Kontaktuppgifter</div>
                 {[
                   { label: 'Namn', key: 'contact_name', placeholder: 'Ditt namn', type: 'text' },
                   { label: 'Telefon', key: 'phone', placeholder: '070-123 45 67', type: 'tel' },
                 ].map(({ label, key, placeholder, type }) => (
                   <div key={key} style={{ marginBottom: 14 }}>
-                    <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#888', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '.06em' }}>{label}</label>
+                    <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--shop-text2)', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '.06em' }}>{label}</label>
                     <input type={type} value={(form as any)[key]} onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))} placeholder={placeholder}
-                      style={{ width: '100%', padding: '10px 13px', background: '#F9F7F3', border: '1px solid rgba(0,0,0,.1)', borderRadius: 8, fontSize: 14, color: '#111', outline: 'none', boxSizing: 'border-box' }} />
+                      style={{ width: '100%', padding: '10px 13px', background: 'var(--shop-surface)', border: '1px solid var(--shop-line)', borderRadius: 8, fontSize: 14, color: 'var(--shop-text)', outline: 'none', boxSizing: 'border-box' }} />
                   </div>
                 ))}
                 <div style={{ marginBottom: 16 }}>
-                  <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#888', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '.06em' }}>E-post</label>
-                  <input value={authUser?.email || ''} disabled style={{ width: '100%', padding: '10px 13px', background: '#eee', border: '1px solid rgba(0,0,0,.06)', borderRadius: 8, fontSize: 14, color: '#999', boxSizing: 'border-box' }} />
+                  <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--shop-text2)', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '.06em' }}>E-post</label>
+                  <input value={authUser?.email || ''} disabled style={{ width: '100%', padding: '10px 13px', background: '#eee', border: '1px solid var(--shop-line)', borderRadius: 8, fontSize: 14, color: 'var(--shop-text2)', boxSizing: 'border-box' }} />
                 </div>
                 <button onClick={saveProfile} disabled={saving}
-                  style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '11px 22px', borderRadius: 8, background: '#111', color: '#fff', fontSize: 14, fontWeight: 700, border: 'none', cursor: 'pointer', opacity: saving ? 0.7 : 1 }}>
+                  style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '11px 22px', borderRadius: 8, background: '#E8B84B', color: '#111', fontSize: 14, fontWeight: 700, border: 'none', cursor: 'pointer', opacity: saving ? 0.7 : 1 }}>
                   {saved ? <><Check size={14} /> Sparat!</> : saving ? 'Sparar…' : <><Save size={14} /> Spara</>}
                 </button>
               </div>
             )}
-            <div style={{ background: '#fff', border: '1px solid rgba(0,0,0,.07)', borderRadius: 12, padding: 24 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: '#111', marginBottom: 16 }}>Byt lösenord</div>
+            <div style={{ background: 'var(--shop-surface)', border: '1px solid var(--shop-line)', borderRadius: 12, padding: 24 }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--shop-text)', marginBottom: 16 }}>Byt lösenord</div>
               <div style={{ marginBottom: 14 }}>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#888', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '.06em' }}>Nytt lösenord</label>
+                <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--shop-text2)', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '.06em' }}>Nytt lösenord</label>
                 <input type="password" value={pwNew} onChange={e => setPwNew(e.target.value)} placeholder="Minst 6 tecken"
-                  style={{ width: '100%', padding: '10px 13px', background: '#F9F7F3', border: '1px solid rgba(0,0,0,.1)', borderRadius: 8, fontSize: 14, color: '#111', outline: 'none', boxSizing: 'border-box' }} />
+                  style={{ width: '100%', padding: '10px 13px', background: 'var(--shop-surface)', border: '1px solid var(--shop-line)', borderRadius: 8, fontSize: 14, color: 'var(--shop-text)', outline: 'none', boxSizing: 'border-box' }} />
               </div>
               {pwMsg && <div style={{ fontSize: 12, padding: '8px 12px', borderRadius: 6, background: pwMsg.includes('Fel') ? '#fef2f2' : '#f0fdf4', color: pwMsg.includes('Fel') ? '#dc2626' : '#16a34a', marginBottom: 12 }}>{pwMsg}</div>}
               <button onClick={changePassword}
-                style={{ padding: '11px 22px', borderRadius: 8, background: '#F5F3EE', color: '#111', fontSize: 14, fontWeight: 600, border: '1px solid rgba(0,0,0,.1)', cursor: 'pointer' }}>
+                style={{ padding: '11px 22px', borderRadius: 8, background: 'var(--shop-surface2)', color: 'var(--shop-text)', fontSize: 14, fontWeight: 600, border: '1px solid var(--shop-line)', cursor: 'pointer' }}>
                 Uppdatera lösenord
               </button>
             </div>

@@ -20,9 +20,9 @@ const EMPTY_FORM = {
   website: '',   // honeypot: hidden from people, bots fill it in and the order is rejected
 }
 
-const label: React.CSSProperties = { display: 'block', fontSize: 11, fontWeight: 700, color: '#555', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '.07em' }
-const input: React.CSSProperties = { width: '100%', padding: '11px 13px', background: '#fff', border: '1.5px solid rgba(0,0,0,.12)', borderRadius: 8, color: '#111', fontSize: 14, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }
-const card: React.CSSProperties = { background: '#fff', border: '1px solid rgba(0,0,0,.07)', borderRadius: 14, padding: '22px 24px', boxShadow: '0 1px 4px rgba(0,0,0,.04)' }
+const label: React.CSSProperties = { display: 'block', fontSize: 11, fontWeight: 700, color: 'var(--shop-text2)', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '.07em' }
+const input: React.CSSProperties = { width: '100%', padding: '11px 13px', background: 'var(--shop-surface)', border: '1.5px solid var(--shop-line)', borderRadius: 8, color: 'var(--shop-text)', fontSize: 14, fontFamily: 'inherit', outline: 'none', boxSizing: 'border-box' }
+const card: React.CSSProperties = { background: 'var(--shop-surface)', border: '1px solid var(--shop-line)', borderRadius: 14, padding: '22px 24px', boxShadow: 'none' }
 
 function CheckoutContent() {
   const cart = usePublicCart()
@@ -118,12 +118,12 @@ function CheckoutContent() {
   if (done) return (
     <div style={{ maxWidth: 560, margin: '0 auto', padding: '120px 20px 80px', textAlign: 'center' }}>
       <CheckCircle size={56} color="#4CAF7D" strokeWidth={1.5} style={{ margin: '0 auto 18px', display: 'block' }} />
-      <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 32, fontWeight: 400, color: '#111', margin: '0 0 10px' }}>Tack för din beställning!</h1>
-      <p style={{ fontSize: 15, color: '#444', margin: '0 0 6px' }}>Order <strong>#{done.order_nr}</strong> har tagits emot.</p>
-      <p style={{ fontSize: 14, color: '#666', margin: '0 0 28px', lineHeight: 1.6 }}>
+      <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 34, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 10px' }}>Tack för din beställning!</h1>
+      <p style={{ fontSize: 15, color: 'var(--shop-text)', margin: '0 0 6px' }}>Order <strong>#{done.order_nr}</strong> har tagits emot.</p>
+      <p style={{ fontSize: 14, color: 'var(--shop-text2)', margin: '0 0 28px', lineHeight: 1.6 }}>
         Vi bekräftar ordern och skickar fakturan till {done.email}. Totalt {fmt(done.total)} kr inkl. moms{!isPrivate && ` (${fmt(done.subtotal)} kr exkl. moms)`}.
       </p>
-      <Link href="/produkter" style={{ display: 'inline-block', padding: '13px 28px', borderRadius: 9, background: '#111', color: '#fff', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+      <Link href="/produkter" style={{ display: 'inline-block', padding: '13px 28px', borderRadius: 9, background: '#E8B84B', color: '#111', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
         Fortsätt handla
       </Link>
     </div>
@@ -133,16 +133,16 @@ function CheckoutContent() {
   if (cart.authLoading) return <div style={{ minHeight: '60vh' }} />
   if (!cart.canShop) return (
     <div style={{ maxWidth: 560, margin: '0 auto', padding: '140px 20px 100px', textAlign: 'center' }}>
-      <Lock size={44} color="#999" strokeWidth={1.5} style={{ margin: '0 auto 16px', display: 'block' }} />
-      <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 28, fontWeight: 400, color: '#111', margin: '0 0 10px' }}>
+      <Lock size={44} color="#8A8A85" strokeWidth={1.5} style={{ margin: '0 auto 16px', display: 'block' }} />
+      <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 30, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 10px' }}>
         {cart.authUser ? 'Kassan är för kundkonton' : 'Logga in för att handla'}
       </h1>
-      <p style={{ fontSize: 14, color: '#555', margin: '0 0 24px', lineHeight: 1.6 }}>
+      <p style={{ fontSize: 14, color: 'var(--shop-text2)', margin: '0 0 24px', lineHeight: 1.6 }}>
         {cart.authUser ? 'Personal lägger ordrar för kunder i CRM:et.' : 'Du behöver ett konto för att se priser och beställa.'}
       </p>
       {!cart.authUser && (
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
-          <button type="button" onClick={() => openLogin()} style={{ padding: '13px 28px', borderRadius: 9, background: '#111', color: '#fff', fontSize: 14, fontWeight: 700, border: 'none', cursor: 'pointer' }}>Logga in</button>
+          <button type="button" onClick={() => openLogin()} style={{ padding: '13px 28px', borderRadius: 9, background: '#E8B84B', color: '#111', fontSize: 14, fontWeight: 700, border: 'none', cursor: 'pointer' }}>Logga in</button>
           <button type="button" onClick={() => openLogin(true)} style={{ padding: '13px 28px', borderRadius: 9, background: '#E8B84B', color: '#0D0900', fontSize: 14, fontWeight: 700, border: 'none', cursor: 'pointer' }}>Skapa konto</button>
         </div>
       )}
@@ -151,10 +151,10 @@ function CheckoutContent() {
 
   if (cart.items.length === 0) return (
     <div style={{ maxWidth: 560, margin: '0 auto', padding: '140px 20px 100px', textAlign: 'center' }}>
-      <Package size={48} color="#bbb" strokeWidth={1} style={{ margin: '0 auto 16px', display: 'block' }} />
-      <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 28, fontWeight: 400, color: '#111', margin: '0 0 10px' }}>Varukorgen är tom</h1>
-      <p style={{ fontSize: 14, color: '#666', margin: '0 0 24px' }}>Lägg till produkter för att gå till kassan.</p>
-      <Link href="/produkter" style={{ display: 'inline-block', padding: '13px 28px', borderRadius: 9, background: '#111', color: '#fff', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+      <Package size={48} color="#8A8A85" strokeWidth={1} style={{ margin: '0 auto 16px', display: 'block' }} />
+      <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 30, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 10px' }}>Varukorgen är tom</h1>
+      <p style={{ fontSize: 14, color: 'var(--shop-text2)', margin: '0 0 24px' }}>Lägg till produkter för att gå till kassan.</p>
+      <Link href="/produkter" style={{ display: 'inline-block', padding: '13px 28px', borderRadius: 9, background: '#E8B84B', color: '#111', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
         Se produkter
       </Link>
     </div>
@@ -173,10 +173,10 @@ function CheckoutContent() {
         @media (max-width: 520px) { .kassa-2 { grid-template-columns: 1fr; } }
       `}</style>
 
-      <Link href="/produkter" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#555', textDecoration: 'none', marginBottom: 14 }}>
+      <Link href="/produkter" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: 'var(--shop-text2)', textDecoration: 'none', marginBottom: 14 }}>
         <ArrowLeft size={14} /> Fortsätt handla
       </Link>
-      <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 34, fontWeight: 400, color: '#111', margin: '0 0 22px' }}>Kassa</h1>
+      <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 36, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 22px' }}>Kassa</h1>
 
       <form onSubmit={placeOrder} className="kassa-grid" noValidate>
         <div aria-hidden="true" style={{ position: 'absolute', left: -10000, top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>
@@ -186,7 +186,7 @@ function CheckoutContent() {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           <section style={card}>
-            <h2 style={{ fontSize: 16, fontWeight: 700, color: '#111', margin: '0 0 16px' }}>{isPrivate ? 'Kontaktuppgifter' : 'Företag & kontakt'}</h2>
+            <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--shop-text)', margin: '0 0 16px' }}>{isPrivate ? 'Kontaktuppgifter' : 'Företag & kontakt'}</h2>
             <div className="kassa-2">
               {!isPrivate && field('company', 'Företag', { req: true, auto: 'organization' })}
               {!isPrivate && field('org_nr', 'Org.nr', { placeholder: '556123-4567' })}
@@ -197,7 +197,7 @@ function CheckoutContent() {
           </section>
 
           <section style={card}>
-            <h2 style={{ fontSize: 16, fontWeight: 700, color: '#111', margin: '0 0 16px' }}>Leveransadress</h2>
+            <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--shop-text)', margin: '0 0 16px' }}>Leveransadress</h2>
             {field('address', 'Adress', { req: true, auto: 'street-address' })}
             <div className="kassa-2" style={{ marginTop: 14 }}>
               {field('zip', 'Postnummer', { req: true, auto: 'postal-code' })}
@@ -206,10 +206,10 @@ function CheckoutContent() {
           </section>
 
           <section style={card}>
-            <h2 style={{ fontSize: 16, fontWeight: 700, color: '#111', margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--shop-text)', margin: '0 0 6px', display: 'flex', alignItems: 'center', gap: 8 }}>
               <FileText size={17} /> Betalning: faktura
             </h2>
-            <p style={{ fontSize: 13, color: '#555', margin: '0 0 16px', lineHeight: 1.6 }}>
+            <p style={{ fontSize: 13, color: 'var(--shop-text2)', margin: '0 0 16px', lineHeight: 1.6 }}>
               {isPrivate ? 'Vi bekräftar ordern och skickar fakturan till dig.' : 'Vi bekräftar ordern och skickar fakturan till er. Ange gärna er referens eller inköpsnummer.'}
             </p>
             {!isPrivate && <div className="kassa-2">
@@ -225,27 +225,27 @@ function CheckoutContent() {
         </div>
 
         <aside className="kassa-sum" style={card}>
-          <h2 style={{ fontSize: 16, fontWeight: 700, color: '#111', margin: '0 0 12px' }}>Din order</h2>
+          <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--shop-text)', margin: '0 0 12px' }}>Din order</h2>
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             {cart.items.map(item => (
-              <div key={item.id} style={{ display: 'flex', gap: 12, padding: '12px 0', borderBottom: '1px solid rgba(0,0,0,.06)' }}>
-                <div style={{ width: 52, height: 52, borderRadius: 8, background: '#F5F2ED', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-                  {item.image_url ? <img src={item.image_url} alt="" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <Package size={20} color="#bbb" />}
+              <div key={item.id} style={{ display: 'flex', gap: 12, padding: '12px 0', borderBottom: '1px solid var(--shop-line)' }}>
+                <div style={{ width: 52, height: 52, borderRadius: 8, background: 'var(--shop-surface2)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                  {item.image_url ? <img src={item.image_url} alt="" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} /> : <Package size={20} color="#8A8A85" />}
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: '#111', lineHeight: 1.3 }}>{item.name}</div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--shop-text)', lineHeight: 1.3 }}>{item.name}</div>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, gap: 8 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', border: '1px solid rgba(0,0,0,.12)', borderRadius: 7, overflow: 'hidden' }}>
-                      <button type="button" aria-label="Minska antal" onClick={() => cart.updateQty(item.id, item.qty - 1)} style={{ width: 28, height: 28, background: '#F5F3EE', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#333' }}><Minus size={12} /></button>
-                      <span style={{ width: 30, textAlign: 'center', fontSize: 13, fontWeight: 600, color: '#111' }}>{item.qty}</span>
-                      <button type="button" aria-label="Öka antal" onClick={() => cart.updateQty(item.id, item.qty + 1)} style={{ width: 28, height: 28, background: '#F5F3EE', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#333' }}><Plus size={12} /></button>
+                    <div style={{ display: 'flex', alignItems: 'center', border: '1px solid var(--shop-line)', borderRadius: 7, overflow: 'hidden' }}>
+                      <button type="button" aria-label="Minska antal" onClick={() => cart.updateQty(item.id, item.qty - 1)} style={{ width: 28, height: 28, background: 'var(--shop-surface2)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--shop-text)' }}><Minus size={12} /></button>
+                      <span style={{ width: 30, textAlign: 'center', fontSize: 13, fontWeight: 600, color: 'var(--shop-text)' }}>{item.qty}</span>
+                      <button type="button" aria-label="Öka antal" onClick={() => cart.updateQty(item.id, item.qty + 1)} style={{ width: 28, height: 28, background: 'var(--shop-surface2)', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--shop-text)' }}><Plus size={12} /></button>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <span style={{ textAlign: 'right', lineHeight: 1.2 }}>
-                        <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: '#C9971A' }}>{fmt(isPrivate ? withVat(item.unit_price * item.qty) : item.unit_price * item.qty)} kr</span>
-                        <span style={{ display: 'block', fontSize: 10, color: '#777' }}>{isPrivate ? 'inkl. moms' : `exkl. moms · ${fmt(withVat(item.unit_price * item.qty))} kr inkl.`}</span>
+                        <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: '#E8B84B' }}>{fmt(isPrivate ? withVat(item.unit_price * item.qty) : item.unit_price * item.qty)} kr</span>
+                        <span style={{ display: 'block', fontSize: 10, color: 'var(--shop-text2)' }}>{isPrivate ? 'inkl. moms' : `exkl. moms · ${fmt(withVat(item.unit_price * item.qty))} kr inkl.`}</span>
                       </span>
-                      <button type="button" aria-label="Ta bort" onClick={() => cart.removeItem(item.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#999', padding: 2 }}><Trash2 size={14} /></button>
+                      <button type="button" aria-label="Ta bort" onClick={() => cart.removeItem(item.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--shop-text2)', padding: 2 }}><Trash2 size={14} /></button>
                     </div>
                   </div>
                 </div>
@@ -256,68 +256,68 @@ function CheckoutContent() {
           {/* Campaign code */}
           <div style={{ marginTop: 14 }}>
             {code ? (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '9px 12px', background: '#F0FDF4', borderRadius: 8, fontSize: 13, color: '#1F7A4D' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '9px 12px', background: 'rgba(76,175,125,.12)', borderRadius: 8, fontSize: 13, color: '#5EC49A' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Tag size={13} /> {code}</span>
-                <button type="button" aria-label="Ta bort kampanjkod" onClick={() => { setCode(''); setCodeInput('') }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#1F7A4D', padding: 2 }}><X size={14} /></button>
+                <button type="button" aria-label="Ta bort kampanjkod" onClick={() => { setCode(''); setCodeInput('') }} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#5EC49A', padding: 2 }}><X size={14} /></button>
               </div>
             ) : (
               <div style={{ display: 'flex', gap: 8 }}>
                 <input value={codeInput} onChange={e => { setCodeInput(e.target.value); setCodeError('') }} placeholder="Kampanjkod"
                   onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); applyCode() } }}
                   style={{ ...input, padding: '9px 12px', fontSize: 13 }} />
-                <button type="button" onClick={applyCode} style={{ padding: '0 16px', borderRadius: 8, background: '#F5F3EE', border: '1px solid rgba(0,0,0,.1)', color: '#111', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Använd</button>
+                <button type="button" onClick={applyCode} style={{ padding: '0 16px', borderRadius: 8, background: 'var(--shop-surface2)', border: '1px solid var(--shop-line)', color: 'var(--shop-text)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Använd</button>
               </div>
             )}
             {codeError && <div style={{ fontSize: 12, color: '#C0392B', marginTop: 6 }}>{codeError}</div>}
           </div>
 
           {/* Totals from the database */}
-          <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid rgba(0,0,0,.07)', fontSize: 13, color: '#444', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ marginTop: 16, paddingTop: 14, borderTop: '1px solid var(--shop-line)', fontSize: 13, color: 'var(--shop-text)', display: 'flex', flexDirection: 'column', gap: 6 }}>
             {quoteError ? (
               <div style={{ color: '#C0392B' }}>{quoteError}</div>
             ) : !totals ? (
-              <div style={{ color: '#777' }}>Räknar…</div>
+              <div style={{ color: 'var(--shop-text2)' }}>Räknar…</div>
             ) : (
               <>
                 {isPrivate ? (
                   <>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Varor inkl. moms</span><span style={{ color: '#111' }}>{fmt(withVat(totals.subtotal))} kr</span></div>
-                    {totals.discount > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', color: '#1F7A4D' }}><span>Kampanjrabatt</span><span>−{fmt(withVat(totals.subtotal) - totals.total)} kr</span></div>}
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Varor inkl. moms</span><span style={{ color: 'var(--shop-text)' }}>{fmt(withVat(totals.subtotal))} kr</span></div>
+                    {totals.discount > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', color: '#5EC49A' }}><span>Kampanjrabatt</span><span>−{fmt(withVat(totals.subtotal) - totals.total)} kr</span></div>}
                   </>
                 ) : (
                   <>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Delsumma exkl. moms</span><span style={{ color: '#111' }}>{fmt(totals.subtotal)} kr</span></div>
-                    {totals.discount > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', color: '#1F7A4D' }}><span>Kampanjrabatt</span><span>−{fmt(totals.discount)} kr</span></div>}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, color: '#111' }}><span>Totalt exkl. moms</span><span>{fmt(totals.subtotal - totals.discount)} kr</span></div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Moms 25 %</span><span style={{ color: '#111' }}>{fmt(totals.vat)} kr</span></div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Delsumma exkl. moms</span><span style={{ color: 'var(--shop-text)' }}>{fmt(totals.subtotal)} kr</span></div>
+                    {totals.discount > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', color: '#5EC49A' }}><span>Kampanjrabatt</span><span>−{fmt(totals.discount)} kr</span></div>}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, color: 'var(--shop-text)' }}><span>Totalt exkl. moms</span><span>{fmt(totals.subtotal - totals.discount)} kr</span></div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Moms 25 %</span><span style={{ color: 'var(--shop-text)' }}>{fmt(totals.vat)} kr</span></div>
                   </>
                 )}
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                   <span>Frakt</span>
-                  <span style={{ color: totals.subtotal >= FREE_SHIPPING_FROM ? '#1F7A4D' : '#111' }}>{totals.subtotal >= FREE_SHIPPING_FROM ? 'Fri frakt' : 'Tillkommer'}</span>
+                  <span style={{ color: totals.subtotal >= FREE_SHIPPING_FROM ? '#5EC49A' : 'var(--shop-text)' }}>{totals.subtotal >= FREE_SHIPPING_FROM ? 'Fri frakt' : 'Tillkommer'}</span>
                 </div>
                 {totals.subtotal < FREE_SHIPPING_FROM && (
-                  <div style={{ fontSize: 12, color: '#666' }}>
+                  <div style={{ fontSize: 12, color: 'var(--shop-text2)' }}>
                     {isPrivate
                       ? `Fri frakt från ${fmt(withVat(FREE_SHIPPING_FROM))} kr inkl. moms – ${fmt(withVat(FREE_SHIPPING_FROM) - withVat(totals.subtotal))} kr kvar.`
                       : `Fri frakt från ${fmt(FREE_SHIPPING_FROM)} kr exkl. moms – ${fmt(FREE_SHIPPING_FROM - totals.subtotal)} kr kvar.`}
                   </div>
                 )}
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, paddingTop: 10, borderTop: '1px solid rgba(0,0,0,.07)', fontSize: 17, fontWeight: 700, color: '#111' }}>
-                  <span>Totalt inkl. moms</span><span style={{ color: '#C9971A' }}>{fmt(totals.total)} kr</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, paddingTop: 10, borderTop: '1px solid var(--shop-line)', fontSize: 17, fontWeight: 700, color: 'var(--shop-text)' }}>
+                  <span>Totalt inkl. moms</span><span style={{ color: '#E8B84B' }}>{fmt(totals.total)} kr</span>
                 </div>
-                {isPrivate && <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#666' }}><span>Varav moms 25 %</span><span>{fmt(totals.vat)} kr</span></div>}
+                {isPrivate && <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--shop-text2)' }}><span>Varav moms 25 %</span><span>{fmt(totals.vat)} kr</span></div>}
               </>
             )}
           </div>
 
-          {error && <div role="alert" style={{ marginTop: 14, padding: '10px 12px', background: '#FDECEA', borderRadius: 8, fontSize: 13, color: '#A93226' }}>{error}</div>}
+          {error && <div role="alert" style={{ marginTop: 14, padding: '10px 12px', background: 'rgba(224,82,82,.14)', borderRadius: 8, fontSize: 13, color: '#FF8A8A' }}>{error}</div>}
 
           <button type="submit" disabled={placing || !totals}
-            style={{ width: '100%', marginTop: 16, padding: '15px', borderRadius: 10, background: placing || !totals ? '#999' : '#111', color: '#fff', fontSize: 15, fontWeight: 700, border: 'none', cursor: placing || !totals ? 'default' : 'pointer' }}>
+            style={{ width: '100%', marginTop: 16, padding: '15px', borderRadius: 10, background: placing || !totals ? 'var(--shop-surface2)' : '#E8B84B', color: placing || !totals ? 'var(--shop-text2)' : '#111', fontSize: 15, fontWeight: 700, border: 'none', cursor: placing || !totals ? 'default' : 'pointer' }}>
             {placing ? 'Skickar beställning…' : 'Skicka beställning'}
           </button>
-          <p style={{ fontSize: 12, color: '#666', margin: '10px 0 0', textAlign: 'center', lineHeight: 1.5 }}>
+          <p style={{ fontSize: 12, color: 'var(--shop-text2)', margin: '10px 0 0', textAlign: 'center', lineHeight: 1.5 }}>
             Betalning sker mot faktura. Du får en bekräftelse när vi har behandlat ordern.
           </p>
         </aside>

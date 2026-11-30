@@ -49,9 +49,9 @@ const CART_KEY = 'prolux-cart'
 const S = {
   inp: {
     width: '100%', padding: '12px 14px',
-    background: 'rgba(0,0,0,.04)',
-    border: '1px solid rgba(0,0,0,.1)',
-    borderRadius: 8, color: '#111',
+    background: 'var(--shop-surface2)',
+    border: '1px solid var(--shop-line)',
+    borderRadius: 8, color: 'var(--shop-text)',
     fontFamily: 'inherit', fontSize: 14, outline: 'none',
     boxSizing: 'border-box', transition: 'border-color .15s, box-shadow .15s',
   } as React.CSSProperties,
@@ -73,7 +73,7 @@ const TONES = {
 } as const
 
 // Admins can edit the page's texts in place (see components/site-edit).
-export function PublicShell({ children, tone = 'light' }: { children: ReactNode; tone?: 'dark' | 'light' }) {
+export function PublicShell({ children, tone = 'dark' }: { children: ReactNode; tone?: 'dark' | 'light' }) {
   return <SiteEditProvider><PublicShellInner tone={tone}>{children}</PublicShellInner></SiteEditProvider>
 }
 
@@ -506,7 +506,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
               {pricedItems.map(item => (
                 <div key={item.id} style={{ display: 'flex', gap: 14, paddingBlock: 14, borderBottom: '1px solid rgba(255,255,255,.07)' }}>
                   <div style={{ width: 64, height: 64, borderRadius: 8, background: '#fff', overflow: 'hidden', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    {item.image_url ? <img src={item.image_url} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Package size={24} color="#ccc" strokeWidth={1} />}
+                    {item.image_url ? <img src={item.image_url} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <Package size={24} color="#8A8A85" strokeWidth={1} />}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 11, color: '#A8A8A3', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '.06em', marginBottom: 2 }}>{item.brand}</div>
@@ -643,16 +643,16 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
       {/* ── LOGIN / REGISTER MODAL ──────────────────────────── */}
       {loginOpen && (
         <div onClick={closeLogin} style={{ position: 'fixed', inset: 0, zIndex: 999, background: 'rgba(0,0,0,.5)', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, animation: 'fadeIn .15s ease' }}>
-          <div onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 420, background: '#fff', borderRadius: 20, boxShadow: '0 24px 80px rgba(0,0,0,.2)', padding: '36px 32px', position: 'relative' }}>
-            <button onClick={closeLogin} style={{ position: 'absolute', top: 16, right: 16, background: 'transparent', border: 'none', color: '#999', cursor: 'pointer', padding: 6 }}>
+          <div onClick={e => e.stopPropagation()} style={{ width: '100%', maxWidth: 420, background: 'var(--shop-surface)', borderRadius: 20, boxShadow: '0 24px 80px rgba(0,0,0,.2)', padding: '36px 32px', position: 'relative' }}>
+            <button onClick={closeLogin} style={{ position: 'absolute', top: 16, right: 16, background: 'transparent', border: 'none', color: 'var(--shop-text2)', cursor: 'pointer', padding: 6 }}>
               <X size={18} />
             </button>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginBottom: 20 }}>
-              <Image src="/logo-full-dark.svg" alt="Prolux Shine" width={124} height={91} style={{ display: 'block', height: 88, width: 'auto' }} />
+              <Image src="/logo-full-light.svg" alt="Prolux Shine" width={124} height={91} style={{ display: 'block', height: 88, width: 'auto' }} />
             </div>
 
             {/* Tabs */}
-            <div style={{ display: 'flex', background: '#F5F3EE', borderRadius: 10, padding: 3, marginBottom: 20 }}>
+            <div style={{ display: 'flex', background: 'var(--shop-surface2)', borderRadius: 10, padding: 3, marginBottom: 20 }}>
               <button onClick={() => { setRegMode(false); setRegError(''); setError('') }} style={{ flex: 1, padding: '9px', borderRadius: 8, background: !regMode ? '#fff' : 'transparent', color: !regMode ? '#111' : '#888', fontSize: 13, fontWeight: !regMode ? 700 : 500, border: 'none', cursor: 'pointer', boxShadow: !regMode ? '0 1px 4px rgba(0,0,0,.08)' : 'none', transition: 'all .15s' }}>
                 Logga in
               </button>
@@ -665,19 +665,19 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
               <>
                 <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#888', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.08em' }}>E-post</label>
+                    <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--shop-text2)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.08em' }}>E-post</label>
                     <input type="email" value={email} onChange={e => setEmail(e.target.value)} required placeholder="namn@foretag.se" autoFocus style={S.inp}
                       onFocus={e => { e.currentTarget.style.borderColor = '#C9971A'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(201,151,26,.12)' }}
-                      onBlur={e => { e.currentTarget.style.borderColor = 'rgba(0,0,0,.1)'; e.currentTarget.style.boxShadow = 'none' }} />
+                      onBlur={e => { e.currentTarget.style.borderColor = 'var(--shop-line)'; e.currentTarget.style.boxShadow = 'none' }} />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#888', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.08em' }}>Lösenord</label>
+                    <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--shop-text2)', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.08em' }}>Lösenord</label>
                     <input type="password" value={password} onChange={e => setPassword(e.target.value)} required placeholder="••••••••" style={S.inp}
                       onFocus={e => { e.currentTarget.style.borderColor = '#C9971A'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(201,151,26,.12)' }}
-                      onBlur={e => { e.currentTarget.style.borderColor = 'rgba(0,0,0,.1)'; e.currentTarget.style.boxShadow = 'none' }} />
+                      onBlur={e => { e.currentTarget.style.borderColor = 'var(--shop-line)'; e.currentTarget.style.boxShadow = 'none' }} />
                   </div>
                   {error && <div style={{ fontSize: 12, color: '#dc2626', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 6, padding: '8px 12px' }}>{error}</div>}
-                  <button type="submit" disabled={loading} style={{ width: '100%', padding: '13px', background: loading ? '#ddd' : '#111', color: loading ? '#999' : '#fff', fontFamily: 'inherit', fontWeight: 700, fontSize: 14, letterSpacing: '.03em', border: 'none', borderRadius: 8, cursor: loading ? 'default' : 'pointer', marginTop: 4 }}>
+                  <button type="submit" disabled={loading} style={{ width: '100%', padding: '13px', background: loading ? 'var(--shop-surface2)' : '#E8B84B', color: loading ? 'var(--shop-text2)' : '#111', fontFamily: 'inherit', fontWeight: 700, fontSize: 14, letterSpacing: '.03em', border: 'none', borderRadius: 8, cursor: loading ? 'default' : 'pointer', marginTop: 4 }}>
                     {loading ? 'Loggar in…' : 'Logga in'}
                   </button>
                 </form>
@@ -685,12 +685,12 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
             ) : regDone ? (
               <div style={{ textAlign: 'center', padding: '24px 0' }}>
                 <MailCheck size={40} strokeWidth={1.5} color="#C9971A" style={{ display: 'block', margin: '0 auto 16px' }} />
-                <div style={{ fontSize: 17, fontWeight: 700, color: '#111', marginBottom: 10 }}>Kolla din inkorg!</div>
-                <p style={{ fontSize: 13, color: '#666', lineHeight: 1.7, margin: '0 0 20px' }}>
+                <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--shop-text)', marginBottom: 10 }}>Kolla din inkorg!</div>
+                <p style={{ fontSize: 13, color: 'var(--shop-text2)', lineHeight: 1.7, margin: '0 0 20px' }}>
                   Vi har skickat en bekräftelse till <strong>{regForm.email}</strong>.<br />
                   Klicka på länken i mailet för att aktivera ditt konto.
                 </p>
-                <button onClick={closeLogin} style={{ padding: '11px 28px', background: '#111', color: '#fff', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
+                <button onClick={closeLogin} style={{ padding: '11px 28px', background: '#E8B84B', color: '#111', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
                   Stäng
                 </button>
               </div>
@@ -704,7 +704,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                     </button>
                   ))}
                 </div>
-                <p style={{ fontSize: 13, color: '#666', margin: '0 0 4px', textAlign: 'center' }}>
+                <p style={{ fontSize: 13, color: 'var(--shop-text2)', margin: '0 0 4px', textAlign: 'center' }}>
                   {regType === 'private' ? 'Skapa ditt konto — priser visas inkl. moms' : 'Skapa ditt företagskonto — priser visas exkl. moms'}
                 </p>
                 {(regType === 'private' ? [
@@ -721,17 +721,17 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                   { key: 'phone', label: 'Telefon', placeholder: '08-123 45 67', type: 'tel' },
                 ]).map(({ key, label, placeholder, type }) => (
                   <div key={key}>
-                    <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#888', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '.08em' }}>{label}</label>
+                    <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--shop-text2)', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '.08em' }}>{label}</label>
                     <input type={type} value={(regForm as any)[key]} onChange={e => setRegForm(f => ({ ...f, [key]: e.target.value }))} placeholder={placeholder} style={S.inp}
                       onFocus={e => { e.currentTarget.style.borderColor = '#C9971A'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(201,151,26,.12)' }}
-                      onBlur={e => { e.currentTarget.style.borderColor = 'rgba(0,0,0,.1)'; e.currentTarget.style.boxShadow = 'none' }} />
+                      onBlur={e => { e.currentTarget.style.borderColor = 'var(--shop-line)'; e.currentTarget.style.boxShadow = 'none' }} />
                   </div>
                 ))}
                 {regError && <div style={{ fontSize: 12, color: '#dc2626', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 6, padding: '8px 12px' }}>{regError}</div>}
-                <button type="submit" disabled={regBlocked} style={{ width: '100%', padding: '13px', background: regBlocked ? '#ddd' : '#111', color: regBlocked ? '#777' : '#fff', fontFamily: 'inherit', fontWeight: 700, fontSize: 14, border: 'none', borderRadius: 8, cursor: regBlocked ? 'default' : 'pointer', marginTop: 4 }}>
+                <button type="submit" disabled={regBlocked} style={{ width: '100%', padding: '13px', background: regBlocked ? 'var(--shop-surface2)' : '#E8B84B', color: regBlocked ? 'var(--shop-text2)' : '#111', fontFamily: 'inherit', fontWeight: 700, fontSize: 14, border: 'none', borderRadius: 8, cursor: regBlocked ? 'default' : 'pointer', marginTop: 4 }}>
                   {regLoading ? 'Skapar konto…' : 'Skapa konto'}
                 </button>
-                <p style={{ fontSize: 11, color: '#888', textAlign: 'center', margin: 0 }}>Du behöver ett konto för att se priser och beställa.</p>
+                <p style={{ fontSize: 11, color: 'var(--shop-text2)', textAlign: 'center', margin: 0 }}>Du behöver ett konto för att se priser och beställa.</p>
               </form>
             )}
           </div>

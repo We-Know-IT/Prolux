@@ -48,7 +48,7 @@ function GuiderContent() {
           <p style={{ color: '#E8B84B', fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 16 }}>
             Kunskap & Inspiration
           </p>
-          <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: 'clamp(32px, 5vw, 52px)', fontWeight: 700, color: '#F0EDE8', marginBottom: 16, lineHeight: 1.15 }}>
+          <h1 style={{ fontFamily: 'var(--font-sans)', fontSize: 'clamp(40px, 6vw, 72px)', fontWeight: 900, letterSpacing: '-.04em', color: '#F0EDE8', marginBottom: 16, lineHeight: 1.15 }}>
             Guider & Tips
           </h1>
           <p style={{ color: '#9BA0AB', fontSize: 16, lineHeight: 1.7, marginBottom: 36 }}>
@@ -81,9 +81,9 @@ function GuiderContent() {
                 style={{
                   padding: '8px 18px',
                   borderRadius: 20,
-                  border: activeCategory === cat ? '1px solid #111' : '1px solid rgba(0,0,0,.15)',
-                  background: activeCategory === cat ? '#111' : 'rgba(255,255,255,.7)',
-                  color: activeCategory === cat ? '#fff' : '#333',
+                  border: activeCategory === cat ? '1px solid #EDEDEA' : '1px solid var(--shop-line)',
+                  background: activeCategory === cat ? '#EDEDEA' : 'var(--shop-surface)',
+                  color: activeCategory === cat ? '#111' : 'var(--shop-text)',
                   fontSize: 13,
                   fontWeight: activeCategory === cat ? 700 : 400,
                   cursor: 'pointer',
@@ -93,14 +93,14 @@ function GuiderContent() {
                 {cat}
               </button>
             ))}
-            <span style={{ marginLeft: 'auto', color: '#555', fontSize: 13, alignSelf: 'center' }}>
+            <span style={{ marginLeft: 'auto', color: 'var(--shop-text2)', fontSize: 13, alignSelf: 'center' }}>
               {filtered.length} guider
             </span>
           </div>
 
           {/* Grid */}
           {filtered.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '80px 0', color: '#555' }}>
+            <div style={{ textAlign: 'center', padding: '80px 0', color: 'var(--shop-text2)' }}>
               <SearchX size={40} strokeWidth={1.5} style={{ display: 'block', margin: '0 auto 12px' }} />
               <p style={{ fontSize: 16 }}>Inga guider matchade sökningen.</p>
             </div>
@@ -144,7 +144,7 @@ function GuiderContent() {
           {/* CTA */}
           <div style={{ marginTop: 80, background: '#161920', border: '1px solid #1E2128', borderRadius: 16, padding: '48px 40px', textAlign: 'center' }}>
             <p style={{ color: '#E8B84B', fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>B2B-partner</p>
-            <h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: 28, fontWeight: 700, color: '#F0EDE8', marginBottom: 12 }}>
+            <h2 style={{ fontFamily: 'var(--font-sans)', fontSize: 32, fontWeight: 800, letterSpacing: '-.03em', color: '#F0EDE8', marginBottom: 12 }}>
               Köp professionella produkter till grossistpris
             </h2>
             <p style={{ color: '#9BA0AB', fontSize: 15, marginBottom: 28, maxWidth: 480, margin: '0 auto 28px' }}>
