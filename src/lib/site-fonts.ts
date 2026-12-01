@@ -1,8 +1,10 @@
 // Fonts the webshop can use, chosen under "Redigera sida" → Typsnitt and
 // saved in site_content ("theme"). All are Google Fonts with Swedish letters.
-export interface FontOption { id: string; label: string; family: string; weights: string; note: string }
+// upper: headings in capitals with a little spacing (condensed display fonts).
+export interface FontOption { id: string; label: string; family: string; weights: string; note: string; upper?: boolean }
 
 export const FONT_OPTIONS: FontOption[] = [
+  { id: 'barlow',         label: 'Barlow',           family: "'Barlow', system-ui, sans-serif",             weights: '400;500;600;700;800;900', note: 'Tydlig och teknisk – passar till Barlow Condensed' },
   { id: 'inter',          label: 'Inter',            family: "'Inter', system-ui, sans-serif",              weights: '400;500;600;700;800;900', note: 'Neutral och tydlig' },
   { id: 'archivo',        label: 'Archivo',          family: "'Archivo', system-ui, sans-serif",            weights: '400;500;600;700;800;900', note: 'Som carcareproducts.se' },
   { id: 'montserrat',     label: 'Montserrat',       family: "'Montserrat', system-ui, sans-serif",         weights: '400;500;600;700;800;900', note: 'Bred och modern' },
@@ -11,14 +13,16 @@ export const FONT_OPTIONS: FontOption[] = [
   { id: 'sora',           label: 'Sora',             family: "'Sora', system-ui, sans-serif",               weights: '400;500;600;700;800',     note: 'Teknisk och skarp' },
   { id: 'manrope',        label: 'Manrope',          family: "'Manrope', system-ui, sans-serif",            weights: '400;500;600;700;800',     note: 'Lätt och elegant' },
   { id: 'space-grotesk',  label: 'Space Grotesk',    family: "'Space Grotesk', system-ui, sans-serif",      weights: '400;500;600;700',         note: 'Kantig, teknisk' },
-  { id: 'oswald',         label: 'Oswald',           family: "'Oswald', 'Arial Narrow', sans-serif",        weights: '400;500;600;700',         note: 'Smal och kraftfull – rubriker' },
-  { id: 'barlow-condensed', label: 'Barlow Condensed', family: "'Barlow Condensed', 'Arial Narrow', sans-serif", weights: '400;500;600;700;800;900', note: 'Smal, motorsportkänsla – rubriker' },
-  { id: 'bebas-neue',     label: 'Bebas Neue',       family: "'Bebas Neue', 'Arial Narrow', sans-serif",    weights: '400',                     note: 'Versaler, affischstil – bara rubriker' },
+  { id: 'barlow-condensed', label: 'Barlow Condensed', family: "'Barlow Condensed', 'Arial Narrow', sans-serif", weights: '400;500;600;700;800;900', note: 'Smal, motorsportkänsla – rubriker', upper: true },
+  { id: 'saira-condensed', label: 'Saira Condensed', family: "'Saira Condensed', 'Arial Narrow', sans-serif", weights: '400;500;600;700;800;900', note: 'Smal och sportig – rubriker', upper: true },
+  { id: 'oswald',         label: 'Oswald',           family: "'Oswald', 'Arial Narrow', sans-serif",        weights: '400;500;600;700',         note: 'Smal och kraftfull – rubriker', upper: true },
+  { id: 'bebas-neue',     label: 'Bebas Neue',       family: "'Bebas Neue', 'Arial Narrow', sans-serif",    weights: '400',                     note: 'Versaler, affischstil – bara rubriker', upper: true },
+  { id: 'unbounded',      label: 'Unbounded',        family: "'Unbounded', system-ui, sans-serif",          weights: '400;500;600;700;800;900', note: 'Bred och djärv – rubriker' },
   { id: 'playfair',       label: 'Playfair Display', family: "'Playfair Display', Georgia, serif",          weights: '400;500;600;700;800;900', note: 'Klassisk lyx – rubriker' },
 ]
 
 export interface SiteTheme { heading: string; body: string }
-export const DEFAULT_THEME: SiteTheme = { heading: 'inter', body: 'inter' }
+export const DEFAULT_THEME: SiteTheme = { heading: 'sora', body: 'sora' }
 
 export const fontById = (id?: string) => FONT_OPTIONS.find(f => f.id === id) ?? FONT_OPTIONS[0]
 

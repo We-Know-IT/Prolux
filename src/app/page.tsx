@@ -379,7 +379,7 @@ const HERO_TEXT = [
   { label: 'Fälg & Exteriör', heading: 'Rena fälgar.\nKlara resultat.', sub: 'Starka rengöringsmedel formulerade för professionella biltvättar och detailingföretag.' },
 ]
 
-function HeroSlider({ openLogin, loggedIn, heroImages, heroText, paused = false, featured = [] }: { openLogin: () => void; loggedIn?: boolean; heroImages: string[]; heroText: typeof HERO_TEXT; paused?: boolean; featured?: any[] }) {
+function HeroSlider({ openLogin, loggedIn, heroImages, heroText, paused = false }: { openLogin: () => void; loggedIn?: boolean; heroImages: string[]; heroText: typeof HERO_TEXT; paused?: boolean }) {
   const [current, setCurrent] = useState(0)
   const slides = heroImages.length >= 3 ? heroImages.slice(0, 3) : heroImages.length > 0 ? [heroImages[0], heroImages[0], heroImages[0]] : []
   const total = heroText.length
@@ -432,23 +432,6 @@ function HeroSlider({ openLogin, loggedIn, heroImages, heroText, paused = false,
           </div>
         </div>
       </div>
-
-      {featured.length > 0 && (
-        <div className="hero-showcase" aria-label="Utvalda produkter">
-          <div className="hero-showcase-title">Populärt just nu</div>
-          {featured.slice(0, 3).map((p, i) => (
-            <Link key={p.id} href={`/produkter/${p.id}`} className="hero-prod" style={{ animationDelay: `${300 + i * 120}ms` }}>
-              <span className="hero-prod-img">{p.image_url ? <img src={p.image_url} alt="" /> : <Package size={28} color="#8A8A85" />}</span>
-              <span className="hero-prod-text">
-                <small>{p.badge === 'sale' ? 'Kampanj' : p.badge === 'new' ? 'Nyhet' : p.badge === 'top' ? 'Storsäljare' : (p.brand || 'ProLux Shine')}</small>
-                <strong>{p.name}</strong>
-              </span>
-              <ArrowRight size={16} className="hero-prod-arrow" />
-            </Link>
-          ))}
-          <Link href="/produkter" className="hero-showcase-all">Se hela sortimentet <ArrowRight size={14} /></Link>
-        </div>
-      )}
 
       {total > 1 && (
         <div className="hero-progress" role="tablist" aria-label="Bilder">
@@ -878,7 +861,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
   return (
     <>
       {/* ── HERO — image slider ── */}
-      <HeroSlider openLogin={openLogin} loggedIn={!!authUser} heroImages={siteHome.hero.map(h => h.image_url)} heroText={siteHome.hero} paused={editingSite} featured={bestsellers} />
+      <HeroSlider openLogin={openLogin} loggedIn={!!authUser} heroImages={siteHome.hero.map(h => h.image_url)} heroText={siteHome.hero} paused={editingSite} />
 
       {/* ── USP ROW ── */}
       <section className="usp-band">
@@ -1245,18 +1228,6 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .hero-offer:hover { border-color: #E8B84B; }
         .hero-offer-tag { padding: 4px 10px; border-radius: 999px; background: #E8B84B; color: #111; font-size: 12px; font-weight: 800; }
         .hero-offer-cta { display: inline-flex; align-items: center; gap: 4px; color: #E8B84B; font-weight: 700; }
-        .hero-showcase { position: absolute; z-index: 4; right: max(24px, calc((100vw - 1320px) / 2 + 24px)); top: 50%; transform: translateY(-50%); width: 330px; padding: 16px; border-radius: 16px; background: rgba(13,13,15,.62); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 30px 60px rgba(0,0,0,.45); }
-        .hero-showcase-title { font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #E8B84B; margin: 2px 4px 10px; }
-        .hero-prod { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 10px; text-decoration: none; color: #EDEDEA; animation: fadeUp .5s ease both; }
-        .hero-prod:hover { background: rgba(255,255,255,.07); }
-        .hero-prod-img { width: 58px; height: 58px; border-radius: 8px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
-        .hero-prod-img img { width: 86%; height: 86%; object-fit: contain; }
-        .hero-prod-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-        .hero-prod-text small { font-size: 11px; font-weight: 700; color: #A8A8A3; text-transform: uppercase; letter-spacing: .08em; }
-        .hero-prod-text strong { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .hero-prod-arrow { color: #E8B84B; flex-shrink: 0; }
-        .hero-showcase-all { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 10px; padding: 11px; border-radius: 9px; background: #E8B84B; color: #111; font-size: 14px; font-weight: 800; text-decoration: none; }
-        @media (max-width: 1150px) { .hero-showcase { display: none; } }
         .hero { position: relative; min-height: clamp(560px, 82vh, 840px); display: flex; overflow: hidden; background: #0D0D0F; }
         .hero-inner { position: relative; z-index: 3; display: flex; align-items: center; width: 100%; max-width: 1320px; margin: 0 auto; padding: 64px 24px 104px; box-sizing: border-box; }
         .hero-label { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: #E8B84B; text-transform: uppercase; letter-spacing: .2em; }

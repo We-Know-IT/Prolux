@@ -375,9 +375,10 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   return (
     <CartContext.Provider value={cartCtx}>
     <div style={{ minHeight: '100vh', background: 'var(--shop-bg)', display: 'flex', flexDirection: 'column', color: 'var(--shop-text)', position: 'relative', ...(TONES[tone] as unknown as React.CSSProperties),
-      ['--shop-heading' as string]: headingFont.family, ['--font-sans' as string]: bodyFont.family, fontFamily: bodyFont.family }}>
+      ['--shop-heading' as string]: headingFont.family, ['--font-sans' as string]: bodyFont.family, fontFamily: bodyFont.family,
+      ['--shop-heading-case' as string]: headingFont.upper ? 'uppercase' : 'none', ['--shop-heading-track' as string]: headingFont.upper ? '.01em' : '-.03em' }}>
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-      {(headingFont.id !== 'inter' || bodyFont.id !== 'inter') && <link rel="stylesheet" href={googleFontsHref([headingFont.id, bodyFont.id])} />}
+      {<link rel="stylesheet" href={googleFontsHref([headingFont.id, bodyFont.id])} />}
 
       {/* ── Polygon background (light pages) ───────────────── */}
       {!dark && (
@@ -802,6 +803,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         /* The closed cart drawer and decorative shapes sit off-screen; never let them scroll the page sideways. */
         html, body { overflow-x: clip; }
         .pub-main h1, .pub-main h2, .pub-main h3 { font-family: var(--shop-heading); }
+        .pub-main h1, .pub-main h2 { text-transform: var(--shop-heading-case); letter-spacing: var(--shop-heading-track) !important; }
         .pub-header { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: rgba(9,9,11,.94); backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px); border-bottom: 1px solid rgba(255,255,255,.08); transition: box-shadow .2s; }
         .pub-header.is-scrolled { box-shadow: 0 6px 24px rgba(0,0,0,.45); }
         .pub-header-inner { max-width: 1320px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 28px; min-height: 112px; }
