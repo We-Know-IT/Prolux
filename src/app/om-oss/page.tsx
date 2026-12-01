@@ -56,7 +56,7 @@ function OmOssContent() {
     <div style={{ paddingTop: 64 }}>
 
       {/* ── HERO ── */}
-      <section style={{ background: '#0D0F13', padding: 'clamp(64px,8vw,100px) 24px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+      <section style={{ background: 'var(--shop-bg)', padding: 'clamp(64px,8vw,100px) 24px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
         <div style={{ position: 'absolute', top: '40%', left: '50%', transform: 'translate(-50%,-50%)', width: 600, height: 600, borderRadius: '50%', background: 'radial-gradient(circle, rgba(201,151,26,.06) 0%, transparent 70%)', pointerEvents: 'none' }} />
         <div style={{ maxWidth: 720, margin: '0 auto', position: 'relative' }}>
           {/* Breadcrumb */}
@@ -205,7 +205,7 @@ function OmOssContent() {
       </section>
 
       {/* ── B2B CTA ── */}
-      <section style={{ background: '#0D0F13', padding: '64px 24px' }}>
+      <section style={{ background: 'var(--shop-bg)', padding: '64px 24px' }}>
         <Reveal>
           <div style={{ maxWidth: 600, margin: '0 auto', textAlign: 'center' }}>
             <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(30px,4vw,52px)', fontWeight: 800, letterSpacing: '-.03em', color: '#F0EDE8', margin: '0 0 14px', lineHeight: 1.1 }}>

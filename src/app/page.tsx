@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/client'
 import { reorderToCart } from '@/lib/reorder'
 import { PublicShell, useLoginModal, usePublicCart } from '@/components/layout/PublicShell'
 import Price from '@/components/shop/Price'
-import ProductCard from '@/components/shop/ProductCard'
+import ProductCard, { brandLabel } from '@/components/shop/ProductCard'
 import { fmt, formatDate } from '@/lib/utils'
 import { DEFAULT_HOME, DEFAULT_TRUST, DEFAULT_PROMO, DEFAULT_TEAM, DEFAULT_GUIDES, TAG_COLORS, HomeContent as SiteHomeContent, GuidesContent } from '@/lib/site-content'
 import { useSiteContent, useIsEditingSite, EditableText, EditableImage } from '@/components/site-edit/SiteEdit'
@@ -405,11 +405,11 @@ function HeroSlider({ openLogin, loggedIn, heroImages, heroText, paused = false 
 
       <EditableImage doc="home" path={`hero.${current}.image_url`} bucket="hero-images" top={140} />
 
-      {slides.length === 0 && <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(80% 90% at 80% 40%, #3a2a08 0%, #0D0D0F 70%)' }} />}
+      {slides.length === 0 && <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(80% 90% at 80% 40%, #3a2a08 0%, var(--shop-bg) 70%)' }} />}
 
       {/* Dark on the left, where the text is */}
-      <div style={{ position: 'absolute', inset: 0, zIndex: 2, background: 'linear-gradient(90deg, rgba(9,9,11,.94) 0%, rgba(9,9,11,.75) 38%, rgba(9,9,11,.2) 70%, rgba(9,9,11,0) 100%)' }} />
-      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 160, zIndex: 2, background: 'linear-gradient(to top, #0D0D0F, transparent)' }} />
+      <div style={{ position: 'absolute', inset: 0, zIndex: 2, background: 'linear-gradient(90deg, rgba(24,26,30,.88) 0%, rgba(24,26,30,.62) 40%, rgba(24,26,30,.12) 72%, rgba(24,26,30,0) 100%)' }} />
+      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 160, zIndex: 2, background: 'linear-gradient(to top, var(--shop-bg), transparent)' }} />
 
       <div className="hero-inner">
         <div key={current} style={{ animation: 'fadeUp .5s ease', maxWidth: 760 }}>
@@ -841,6 +841,38 @@ const GUIDES = [
 
 const BRAND_LOGOS = ['Virtus', 'Frescura', 'Virtus Pro', 'Frescura+', 'ProLux', 'Virtus Elite', 'Frescura Daily']
 
+// The one product the start page puts in the spotlight: big image, story and price.
+function FeaturedProduct({ p }: { p: any }) {
+  const cart = usePublicCart()
+  const [added, setAdded] = useState(false)
+  const badge = p.badge ? PRODUCT_BADGE[p.badge] : undefined
+  const href = `/produkter/${p.id}`
+  function add(e: React.MouseEvent<HTMLButtonElement>) {
+    popElement(e.currentTarget)
+    cart.addItem({ id: p.id, name: p.name, brand: p.brand || '', list_price: p.list_price, image_url: p.image_url ?? null, unit: p.unit || '' }, cart.priceList)
+    setAdded(true); setTimeout(() => setAdded(false), 1400)
+  }
+  return (
+    <article className="spot">
+      <Link href={href} className="spot-stage" aria-label={p.name}>
+        {p.image_url ? <img src={p.image_url} alt="" className="spot-img" /> : <Package size={96} color="#C8C2B8" strokeWidth={1} />}
+        <span className="spot-flag">{badge?.label === 'Storsäljare' || !badge ? 'Kundfavorit' : badge.label}</span>
+      </Link>
+      <div className="spot-body">
+        <span className="pcard-brand">{brandLabel(p.brand)}</span>
+        <Link href={href} className="spot-name">{p.name}</Link>
+        {p.description && <p className="spot-desc">{String(p.description).slice(0, 180)}{String(p.description).length > 180 ? '…' : ''}</p>}
+        <div className="spot-foot">
+          <Price listPrice={p.list_price} size="md" showListPrice />
+          {cart.canShop
+            ? <button type="button" onClick={add} className={`spot-btn${added ? ' is-added' : ''}`}>{added ? <><Check size={17} /> Tillagd</> : <><ShoppingCart size={17} /> Lägg i varukorgen</>}</button>
+            : <Link href={href} className="spot-btn">Visa produkt <ArrowRight size={17} /></Link>}
+        </div>
+      </div>
+    </article>
+  )
+}
+
 function MarketingHome({ products, allImages, openLogin, authUser, customer, onProductCreated }: { products: any[]; allImages: string[]; openLogin: () => void; authUser?: any; customer?: any; onProductCreated?: (p: any) => void }) {
   const cart = usePublicCart()
   const [storyBrand, setStoryBrand] = useState<'frescura' | 'virtus'>('frescura')
@@ -877,6 +909,29 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           ) })}
         </div>
       </section>
+
+      {/* ── PRODUCTS IN FOCUS: light band right under the hero ── */}
+      {bestsellers.length > 0 && (
+        <section className="prod-band tone-light">
+          <div className="prod-band-inner">
+            <div className="sec-head">
+              <div><p className="eyebrow">Mest köpta</p><h2 className="sec-title">Bästsäljare</h2></div>
+              <Link href="/produkter" className="sec-link">Se alla produkter</Link>
+            </div>
+            <div className="spot-grid">
+              <FeaturedProduct p={bestsellers[0]} />
+              <div className="spot-side">
+                {bestsellers.slice(1, 5).map(p => <ProductCard key={p.id} p={p} />)}
+              </div>
+            </div>
+            {bestsellers.length > 5 && (
+              <div className="pcard-grid" style={{ marginTop: 20 }}>
+                {bestsellers.slice(5, 9).map(p => <ProductCard key={p.id} p={p} />)}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       {/* ── BRANDS ── */}
       <section className="brand-strip">
@@ -955,19 +1010,6 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         </div>
       </section>
 
-      {/* ── BEST SELLERS ── */}
-      {bestsellers.length > 0 && (
-        <section className="home-sec">
-          <div className="sec-head">
-            <div><p className="eyebrow">Mest köpta</p><h2 className="sec-title">Bästsäljare</h2></div>
-            <Link href="/produkter" className="sec-link">Se alla produkter</Link>
-          </div>
-          <div className="pcard-row">
-            {bestsellers.map(p => <ProductCard key={p.id} p={p} />)}
-          </div>
-        </section>
-      )}
-
       {/* ── GUIDES ── */}
       {guides.length > 0 && (
         <section className="home-sec">
@@ -978,7 +1020,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           <div className="guide-row">
             {guides.map((g, i) => { const Icon = featureIcon(g.emoji); const color = TAG_COLORS[g.tag] || TAG_COLORS.Tips; return (
               <Link key={g.id} href="/guider" className="guide-card">
-                <div className="guide-img" style={{ background: `radial-gradient(90% 90% at 70% 30%, ${color}40 0%, #141417 70%)` }}>
+                <div className="guide-img" style={{ background: `radial-gradient(90% 90% at 70% 30%, ${color}40 0%, var(--shop-surface) 70%)` }}>
                   {(g.image_url || guideStockImage(g.category)) ? <img src={g.image_url || guideStockImage(g.category)} alt="" loading="lazy" /> : <Icon size={64} color={color} strokeWidth={1.2} />}
                   <span className="guide-tag" style={{ background: color }}>{g.tag}</span>
                   <EditableImage doc="guides" path={`items.${i}.image_url`} bucket="category-images" />
@@ -1031,7 +1073,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
       </section>
 
       {/* ── PRO CENTER — full-width dark banner ── */}
-      <section id="pro-center" style={{ background: '#141417', borderTop: '1px solid rgba(255,255,255,.06)', borderBottom: '1px solid rgba(255,255,255,.06)', position: 'relative', overflow: 'hidden', marginTop: 24 }}>
+      <section id="pro-center" style={{ background: 'var(--shop-surface)', borderTop: '1px solid rgba(255,255,255,.06)', borderBottom: '1px solid rgba(255,255,255,.06)', position: 'relative', overflow: 'hidden', marginTop: 24 }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 24px', display: 'grid', gridTemplateColumns: '420px 1fr', alignItems: 'center', minHeight: 360 }} className="b2b-grid">
           {/* Left — image placeholder with product */}
           <div className="b2b-img" style={{ height: '100%', position: 'relative', overflow: 'hidden', minHeight: 320 }}>
@@ -1081,7 +1123,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
       <section style={{ background: 'transparent', padding: '72px 24px' }}>
         <div style={{ maxWidth: 1160, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 60, alignItems: 'center' }} className="brand-story-grid">
           <Reveal>
-            <div style={{ borderRadius: 12, overflow: 'hidden', aspectRatio: '4/3', background: 'linear-gradient(135deg, #0a0c10 0%, #1a1400 60%, #0d0f13 100%)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, padding: 32, boxSizing: 'border-box' }}>
+            <div style={{ borderRadius: 12, overflow: 'hidden', aspectRatio: '4/3', background: 'linear-gradient(135deg, var(--shop-bg) 0%, #1a1400 60%, var(--shop-bg) 100%)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 22, padding: 32, boxSizing: 'border-box' }}>
               {storyBrand === 'virtus'
                 ? <Image key="virtus" src="/brands/virtus.svg" alt="Virtus" width={200} height={207} style={{ width: 'auto', height: '52%', animation: 'fadeIn .3s ease' }} />
                 : <Image key="frescura" src="/brands/frescura.svg" alt="Frescura" width={420} height={38} style={{ width: '72%', height: 'auto', animation: 'fadeIn .3s ease' }} />}
@@ -1194,7 +1236,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .hero-scroll { position: absolute; right: 32px; bottom: 26px; z-index: 4; width: 24px; height: 38px; border: 2px solid rgba(255,255,255,.45); border-radius: 14px; }
         .hero-scroll i { position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #E8B84B; animation: scrollcue 1.8s ease-in-out infinite; }
         @keyframes scrollcue { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
-        .marquee { overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.07); background: #0B0B0D; padding: 18px 0; }
+        .marquee { overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.07); background: var(--shop-deep); padding: 18px 0; }
         .marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
         .marquee-track > span { display: flex; }
         .marquee b { font-size: clamp(22px, 3vw, 40px); font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px rgba(237,237,234,.35); white-space: nowrap; padding: 0 22px; }
@@ -1228,7 +1270,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .hero-offer:hover { border-color: #E8B84B; }
         .hero-offer-tag { padding: 4px 10px; border-radius: 999px; background: #E8B84B; color: #111; font-size: 12px; font-weight: 800; }
         .hero-offer-cta { display: inline-flex; align-items: center; gap: 4px; color: #E8B84B; font-weight: 700; }
-        .hero { position: relative; min-height: clamp(560px, 82vh, 840px); display: flex; overflow: hidden; background: #0D0D0F; }
+        .hero { position: relative; min-height: clamp(560px, 82vh, 840px); display: flex; overflow: hidden; background: var(--shop-bg); }
         .hero-inner { position: relative; z-index: 3; display: flex; align-items: center; width: 100%; max-width: 1320px; margin: 0 auto; padding: 64px 24px 104px; box-sizing: border-box; }
         .hero-label { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: #E8B84B; text-transform: uppercase; letter-spacing: .2em; }
         .hero-title { margin: 0 0 18px; font-family: var(--shop-heading); font-size: clamp(42px, 6.4vw, 100px); font-weight: 900; line-height: .95; letter-spacing: -.035em; color: #fff; white-space: pre-line; }
@@ -1238,13 +1280,40 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .btn-white:hover { background: #E8B84B; }
         .btn-ghost { display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border-radius: 4px; border: 1px solid rgba(255,255,255,.35); color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; }
         .btn-ghost:hover { border-color: #fff; }
-        .usp-band { background: #141417; border-top: 1px solid rgba(255,255,255,.07); border-bottom: 1px solid rgba(255,255,255,.07); }
+        .usp-band { background: var(--shop-surface); border-top: 1px solid rgba(255,255,255,.07); border-bottom: 1px solid rgba(255,255,255,.07); }
         .usp-grid { max-width: 1320px; margin: 0 auto; padding: 0 24px; display: grid; }
         .usp { display: flex; align-items: center; gap: 14px; padding: 24px 12px; }
         .usp-icon { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,.05); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .usp-title { font-size: 14px; font-weight: 600; color: var(--shop-text); }
         .usp-sub { font-size: 13px; color: var(--shop-text2); margin-top: 2px; }
         .home-sec { max-width: 1320px; margin: 0 auto; padding: 72px 24px 0; }
+        .prod-band { background: var(--shop-bg); padding: 76px 0 84px; }
+        .prod-band-inner { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+        .spot-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+        .spot-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+        .spot { display: flex; flex-direction: column; background: var(--shop-surface); border: 1px solid var(--shop-line); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(30,32,37,.12); }
+        .spot-stage { position: relative; flex: 1; min-height: 380px; display: flex; align-items: center; justify-content: center; background: radial-gradient(70% 70% at 50% 45%, #fff 0%, #F1EDE5 100%); }
+        .spot-img { width: 72%; max-height: 440px; object-fit: contain; transition: transform .4s ease; filter: drop-shadow(0 24px 30px rgba(0,0,0,.18)); }
+        .spot:hover .spot-img { transform: scale(1.04) rotate(-1deg); }
+        .spot-flag { position: absolute; top: 18px; left: 18px; padding: 7px 14px; border-radius: 999px; background: #1E2025; color: #E8B84B; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+        .spot-body { padding: 24px 28px 28px; display: flex; flex-direction: column; gap: 8px; }
+        .spot-name { font-family: var(--shop-heading); font-size: clamp(22px, 2.2vw, 30px); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: var(--shop-text); text-decoration: none; }
+        .spot-name:hover { text-decoration: underline; text-underline-offset: 4px; }
+        .spot-desc { margin: 0; font-size: 15px; line-height: 1.6; color: var(--shop-text2); }
+        .spot-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+        .spot-btn { display: inline-flex; align-items: center; gap: 9px; padding: 15px 22px; border-radius: 8px; border: none; background: #E8B84B; color: #111; font-size: 15px; font-weight: 800; text-decoration: none; cursor: pointer; font-family: inherit; }
+        .spot-btn:hover { filter: brightness(1.06); }
+        .spot-btn.is-added { background: #2E8B57; color: #fff; }
+        @media (max-width: 1000px) {
+          .spot-grid { grid-template-columns: 1fr; }
+          .spot-stage { min-height: 300px; }
+        }
+        @media (max-width: 760px) {
+          .prod-band { padding: 52px 0 60px; }
+          .prod-band-inner { padding: 0 16px; }
+          .spot-side { gap: 12px; }
+          .spot-body { padding: 20px; }
+        }
         .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
         .sec-head-split { align-items: flex-end; margin-bottom: 36px; }
         .sec-title { margin: 0; font-family: var(--shop-heading); font-size: clamp(30px, 4vw, 52px); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; color: var(--shop-text); }
@@ -1254,7 +1323,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .sec-link:hover { color: #E8B84B; }
         .cat-row { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * 12px) / 4); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
         .cat-row::-webkit-scrollbar { display: none; }
-        .cat-tile { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; background: #1a1a1d; scroll-snap-align: start; text-decoration: none; }
+        .cat-tile { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 6px; overflow: hidden; background: var(--shop-surface); scroll-snap-align: start; text-decoration: none; }
         .cat-tile img { transition: transform .5s ease; }
         .cat-tile:hover img { transform: scale(1.05); }
         .cat-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.8) 0%, rgba(0,0,0,.2) 45%, rgba(0,0,0,0) 70%); }
@@ -1262,15 +1331,15 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .brand-strip { display: flex; align-items: center; justify-content: center; gap: 28px; flex-wrap: wrap; padding: 26px 24px; border-bottom: 1px solid rgba(255,255,255,.07); }
         .brand-strip-label { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--shop-text2); }
         .brand-strip-dot { width: 5px; height: 5px; border-radius: 50%; background: #E8B84B; }
-        .promo { display: grid; grid-template-columns: 1.15fr 1fr; background: #141417; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; overflow: hidden; }
-        .promo-img { position: relative; min-height: 380px; overflow: hidden; background: #0D0D0F; }
+        .promo { display: grid; grid-template-columns: 1.15fr 1fr; background: var(--shop-surface); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; overflow: hidden; }
+        .promo-img { position: relative; min-height: 380px; overflow: hidden; background: var(--shop-bg); }
         .promo-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-        .promo-graphic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(70% 80% at 40% 40%, rgba(232,184,75,.28) 0%, rgba(232,184,75,.06) 45%, #0D0D0F 80%), repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0 2px, transparent 2px 14px); }
+        .promo-graphic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(70% 80% at 40% 40%, rgba(232,184,75,.28) 0%, rgba(232,184,75,.06) 45%, var(--shop-bg) 80%), repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0 2px, transparent 2px 14px); }
         .promo-tape { position: absolute; left: -12%; right: -12%; bottom: 34px; transform: rotate(-6deg); background: repeating-linear-gradient(90deg, #E8B84B 0 34px, #111 34px 40px); color: #111; font-size: 13px; font-weight: 900; letter-spacing: .3em; text-transform: uppercase; white-space: nowrap; overflow: hidden; padding: 9px 0; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
         .promo-tape { background: #E8B84B; }
         .promo-text { padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
         .guide-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-        .guide-card { display: flex; flex-direction: column; background: #141417; border: 1px solid rgba(255,255,255,.08); border-radius: 8px; overflow: hidden; text-decoration: none; transition: border-color .2s, transform .2s; }
+        .guide-card { display: flex; flex-direction: column; background: var(--shop-surface); border: 1px solid rgba(255,255,255,.08); border-radius: 8px; overflow: hidden; text-decoration: none; transition: border-color .2s, transform .2s; }
         .guide-card:hover { border-color: rgba(232,184,75,.45); transform: translateY(-3px); }
         .guide-img { position: relative; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; overflow: hidden; }
         .guide-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -1281,12 +1350,12 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .guide-desc { margin: 0; font-size: 14px; line-height: 1.6; color: var(--shop-text2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
         .team-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
         .team-card { display: flex; flex-direction: column; text-decoration: none; }
-        .team-img { position: relative; aspect-ratio: 4 / 5; border-radius: 8px; overflow: hidden; background: linear-gradient(160deg, #26262b 0%, #141417 70%); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+        .team-img { position: relative; aspect-ratio: 4 / 5; border-radius: 8px; overflow: hidden; background: linear-gradient(160deg, var(--shop-surface2) 0%, var(--shop-surface) 70%); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
         .team-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
         .team-initial { font-size: 96px; font-weight: 900; color: rgba(232,184,75,.35); letter-spacing: -.04em; }
         .team-name { font-size: 20px; font-weight: 800; color: var(--shop-text); }
         .team-role { font-size: 14px; color: var(--shop-text2); margin-top: 2px; }
-        .team-contact { background: linear-gradient(140deg, #2a2110 0%, #141417 70%); border: 1px solid rgba(232,184,75,.3); border-radius: 8px; padding: 26px 24px; aspect-ratio: auto; min-height: 260px; }
+        .team-contact { background: linear-gradient(140deg, #2a2110 0%, var(--shop-surface) 70%); border: 1px solid rgba(232,184,75,.3); border-radius: 8px; padding: 26px 24px; aspect-ratio: auto; min-height: 260px; }
         .team-contact-title { font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--shop-text); margin-bottom: 10px; }
         .team-contact-sub { font-size: 15px; line-height: 1.6; color: var(--shop-text2); margin-bottom: 20px; }
         @media (max-width: 860px) {

@@ -109,7 +109,7 @@ function ProductsContent() {
         .shop-page-btn { min-width: 40px; height: 40px; border-radius: 6px; border: 1px solid var(--shop-line); background: var(--shop-surface); color: var(--shop-text); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; font-family: inherit; }
         .shop-page-btn.is-on { background: #E8B84B; border-color: #E8B84B; color: #111; font-weight: 800; }
         .shop-page-btn:disabled { opacity: .35; cursor: default; }
-        .shop-b2b { margin-top: 56px; background: linear-gradient(110deg, #1d1708 0%, #141417 60%); border: 1px solid rgba(232,184,75,.25); border-radius: 10px; padding: 34px 36px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+        .shop-b2b { margin-top: 56px; background: linear-gradient(110deg, #1d1708 0%, var(--shop-surface) 60%); border: 1px solid rgba(232,184,75,.25); border-radius: 10px; padding: 34px 36px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
         @media (max-width: 760px) { .shop-page { padding: 24px 14px 60px; } .shop-search { max-width: none; margin-left: 0; flex-basis: 100%; order: 3; } }
       `}</style>
 

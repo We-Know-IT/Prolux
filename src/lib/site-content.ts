@@ -67,7 +67,7 @@ export interface TeamPerson { name: string; role: string; area: string; image_ur
 export interface TeamContent { heading: string; sub: string; people: TeamPerson[] }
 
 export const DEFAULT_PROMO: PromoContent = {
-  image_url: STOCK.foamBlackCar,
+  image_url: STOCK.spongeFoam,
   label: 'Kampanj',
   heading: 'Vinterpaketet för proffs',
   sub: 'Avfettning, schampo och lackskydd som klarar nordisk vinter – till kampanjpris för företagskunder.',
@@ -98,8 +98,8 @@ export const DEFAULT_HOME: HomeContent = {
   promo: DEFAULT_PROMO,
   team: DEFAULT_TEAM,
   hero: [
-    { image_url: STOCK.heroDarkCar, label: 'Kvalitetsgaranti från Italien', heading: 'Glans på\nproffsnivå', sub: 'Premiumleverantör av italienska bilvårdsprodukter — skapade för proffs och entusiaster.' },
-    { image_url: STOCK.heroFoam, label: 'Professionell bilvård', heading: 'Rätt teknik.\nRätt produkter.', sub: 'Komplett sortiment för handtvätt, maskinpolering och lackskydd.' },
+    { image_url: STOCK.heroFoam, label: 'Kvalitetsgaranti från Italien', heading: 'Glans på\nproffsnivå', sub: 'Premiumleverantör av italienska bilvårdsprodukter — skapade för proffs och entusiaster.' },
+    { image_url: STOCK.heroDarkCar, label: 'Professionell bilvård', heading: 'Rätt teknik.\nRätt produkter.', sub: 'Komplett sortiment för handtvätt, maskinpolering och lackskydd.' },
     { image_url: STOCK.heroRedCar, label: 'Lackskydd & polering', heading: 'Djup glans.\nSkydd som håller.', sub: 'Polermedel och keramiskt lackskydd från Virtus – för en finish som stannar kvar.' },
   ],
   categories: [

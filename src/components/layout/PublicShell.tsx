@@ -74,8 +74,10 @@ const BRANDS = [
 // The shop's colours. "dark" is the webshop look (start page, products);
 // "light" is kept for the pages not yet moved over (Om oss, kassa …).
 const TONES = {
-  dark:  { '--shop-bg': '#0D0D0F', '--shop-surface': '#18181B', '--shop-surface2': '#222226', '--shop-line': 'rgba(255,255,255,.09)', '--shop-text': '#EDEDEA', '--shop-text2': '#A8A8A3', '--shop-accent': '#E8B84B', '--shop-sale': '#FF4D5E' },
-  light: { '--shop-bg': '#e8e4dc', '--shop-surface': '#ffffff', '--shop-surface2': '#F5F3EE', '--shop-line': 'rgba(0,0,0,.08)', '--shop-text': '#111111', '--shop-text2': '#666666', '--shop-accent': '#C9971A', '--shop-sale': '#C0392B' },
+  // Graphite rather than near-black: warmer and lighter, so the white product
+  // stages and the gold stand out without the page feeling like a black hole.
+  dark:  { '--shop-bg': '#1E2025', '--shop-surface': '#282B31', '--shop-surface2': '#33363D', '--shop-deep': '#16171B', '--shop-line': 'rgba(255,255,255,.10)', '--shop-text': '#F3F1EC', '--shop-text2': '#B9BBC1', '--shop-accent': '#E8B84B', '--shop-sale': '#FF5C6B' },
+  light: { '--shop-bg': '#e8e4dc', '--shop-surface': '#ffffff', '--shop-surface2': '#F5F3EE', '--shop-deep': '#1E2025', '--shop-line': 'rgba(0,0,0,.08)', '--shop-text': '#111111', '--shop-text2': '#666666', '--shop-accent': '#C9971A', '--shop-sale': '#C0392B' },
 } as const
 
 // Admins can edit the page's texts in place (see components/site-edit).
@@ -541,7 +543,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
 
       {/* ── CART DRAWER ──────────────────────────────────────── */}
       {cartOpen && <div onClick={() => setCartOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.3)', zIndex: 300, backdropFilter: 'blur(4px)' }} />}
-      <div style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(440px, 100vw)', background: '#141417', color: '#EDEDEA', boxShadow: '-8px 0 40px rgba(0,0,0,.5)', zIndex: 301, display: 'flex', flexDirection: 'column', transform: cartOpen ? 'translateX(0)' : 'translateX(100%)', transition: 'transform .3s cubic-bezier(.22,.68,0,1.1)' }}>
+      <div style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(440px, 100vw)', background: 'var(--shop-surface)', color: '#EDEDEA', boxShadow: '-8px 0 40px rgba(0,0,0,.5)', zIndex: 301, display: 'flex', flexDirection: 'column', transform: cartOpen ? 'translateX(0)' : 'translateX(100%)', transition: 'transform .3s cubic-bezier(.22,.68,0,1.1)' }}>
         <div style={{ padding: '20px 24px', borderBottom: '1px solid rgba(255,255,255,.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
           <div>
             <div style={{ fontSize: 17, fontWeight: 700, color: '#EDEDEA' }}>Varukorg</div>
@@ -623,7 +625,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
       </div>
 
       {/* ── Footer ─────────────────────────────────────────── */}
-      <footer id="kontakt" style={{ background: '#09090B', borderTop: '1px solid rgba(255,255,255,.07)', color: '#fff', padding: '64px 24px 32px', position: 'relative', zIndex: 1 }}>
+      <footer id="kontakt" style={{ background: 'var(--shop-deep)', borderTop: '1px solid rgba(255,255,255,.07)', color: '#fff', padding: '64px 24px 32px', position: 'relative', zIndex: 1 }}>
         <div style={{ maxWidth: 1160, margin: '0 auto' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr 1fr', gap: 40, marginBottom: 52 }}>
 
@@ -804,7 +806,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         html, body { overflow-x: clip; }
         .pub-main h1, .pub-main h2, .pub-main h3 { font-family: var(--shop-heading); }
         .pub-main h1, .pub-main h2 { text-transform: var(--shop-heading-case); letter-spacing: var(--shop-heading-track) !important; }
-        .pub-header { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: rgba(9,9,11,.94); backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px); border-bottom: 1px solid rgba(255,255,255,.08); transition: box-shadow .2s; }
+        .pub-header { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: rgba(24,26,30,.95); backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px); border-bottom: 1px solid rgba(255,255,255,.08); transition: box-shadow .2s; }
         .pub-header.is-scrolled { box-shadow: 0 6px 24px rgba(0,0,0,.45); }
         .pub-header-inner { max-width: 1320px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 28px; min-height: 112px; }
         .pub-logo { flex-shrink: 0; display: flex; align-items: center; }
@@ -837,7 +839,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-cat-sale { display: inline-flex; align-items: center; gap: 8px; color: #FF8A94 !important; }
         .pub-cat-sale i { width: 8px; height: 8px; border-radius: 50%; background: #FF4D5E; box-shadow: 0 0 10px #FF4D5E; display: inline-block; }
         .pub-cat-phone { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; color: #E8B84B !important; font-weight: 600 !important; }
-        .pub-mega { position: absolute; left: 0; right: 0; top: 100%; background: #0F0F12; border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.08); box-shadow: 0 30px 60px rgba(0,0,0,.55); animation: fadeIn .15s ease; }
+        .pub-mega { position: absolute; left: 0; right: 0; top: 100%; background: var(--shop-deep); border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.08); box-shadow: 0 30px 60px rgba(0,0,0,.55); animation: fadeIn .15s ease; }
         .pub-mega-inner { max-width: 1320px; margin: 0 auto; padding: 30px 24px 34px; display: grid; grid-template-columns: 220px 1fr 300px; gap: 40px; }
         .pub-mega-title { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8A8A85; margin-bottom: 14px; }
         .pub-mega-side { display: flex; flex-direction: column; }
@@ -854,7 +856,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-mega-card-text small { font-size: 12px; color: #E8B84B; font-weight: 700; }
         .pub-mega-card-text strong { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
         .pub-mega-brands { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .pub-brand-card { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px; border-radius: 10px; background: #18181B; border: 1px solid rgba(255,255,255,.08); text-decoration: none; color: #A8A8A3; font-size: 14px; line-height: 1.55; min-height: 150px; }
+        .pub-brand-card { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px; border-radius: 10px; background: var(--shop-surface); border: 1px solid rgba(255,255,255,.08); text-decoration: none; color: #A8A8A3; font-size: 14px; line-height: 1.55; min-height: 150px; }
         .pub-brand-card:hover { border-color: rgba(232,184,75,.45); }
         .pub-brand-more { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; color: #E8B84B; font-weight: 700; font-size: 13px; }
         @media (max-width: 1180px) { .pub-cat-phone { display: none; } .pub-mega-inner { grid-template-columns: 200px 1fr; } .pub-mega-card { display: none; } }
@@ -862,12 +864,12 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-pill:hover { border-color: rgba(255,255,255,.3); }
         .pub-pill-sale { margin-left: auto; }
         .pub-pill-sale i { width: 9px; height: 9px; border-radius: 50%; background: #FF4D5E; box-shadow: 0 0 10px #FF4D5E; display: inline-block; }
-        .pub-drop { position: absolute; top: calc(100% + 6px); background: #18181B; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.5); overflow: hidden; z-index: 999; }
+        .pub-drop { position: absolute; top: calc(100% + 6px); background: var(--shop-surface); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.5); overflow: hidden; z-index: 999; }
         .pub-drop-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 12px 16px; background: transparent; border: none; font-size: 14px; color: #EDEDEA; cursor: pointer; text-align: left; text-decoration: none; font-family: inherit; box-sizing: border-box; }
         .pub-drop-item:hover { background: rgba(255,255,255,.06); }
         .pub-burger { display: none; }
         .pub-main { padding-top: 112px; }
-        .pub-mobile-menu { position: fixed; top: 64px; left: 0; right: 0; bottom: 0; background: #0D0D0F; z-index: 199; padding: 16px 20px 40px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; animation: fadeIn .15s ease; }
+        .pub-mobile-menu { position: fixed; top: 64px; left: 0; right: 0; bottom: 0; background: var(--shop-bg); z-index: 199; padding: 16px 20px 40px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; animation: fadeIn .15s ease; }
         .pub-mm-title { font-size: 11px; font-weight: 800; color: #8A8A85; text-transform: uppercase; letter-spacing: .12em; margin: 14px 4px 4px; }
         .pub-mm-link { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px; border-bottom: 1px solid rgba(255,255,255,.06); color: #EDEDEA; font-size: 16px; font-weight: 500; text-decoration: none; }
         .pub-mm-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 20px; margin-top: 8px; border-radius: 10px; background: transparent; border: 1px solid rgba(255,255,255,.16); color: #EDEDEA; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; }

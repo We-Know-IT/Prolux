@@ -5,7 +5,7 @@ import { netPrice, withVat } from '@/lib/pricing'
 import { usePublicCart, useLoginModal } from '@/components/layout/PublicShell'
 
 const SIZES = {
-  sm: { main: 15, sub: 10 },
+  sm: { main: 16, sub: 11 },
   md: { main: 18, sub: 11 },
   lg: { main: 32, sub: 13 },
 }

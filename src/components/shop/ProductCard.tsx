@@ -64,7 +64,7 @@ export default function ProductCard({ p }: { p: CardProduct }) {
           <Price listPrice={p.list_price} size="sm" showListPrice />
           {cart.canShop ? (
             <button type="button" onClick={add} aria-label={`Lägg ${p.name} i varukorgen`} className={`pcard-add${added ? ' is-added' : ''}`}>
-              {added ? <Check size={16} strokeWidth={2.5} /> : <ShoppingCart size={16} strokeWidth={2.2} />}
+              {added ? <Check size={16} strokeWidth={2.5} /> : <ShoppingCart size={16} strokeWidth={2.2} />}<span className="pcard-add-label">{added ? 'Tillagd' : 'Köp'}</span>
             </button>
           ) : cart.authUser ? (
             <Link href={href} aria-label={`Visa ${p.name}`} className="pcard-view"><ArrowRight size={16} /></Link>

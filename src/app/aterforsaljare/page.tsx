@@ -104,7 +104,7 @@ function Content() {
       <style>{`
         .rs { color: var(--shop-text); }
         .rs-wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
-        .rs-hero { background: radial-gradient(120% 140% at 85% 20%, #2a2210 0%, #0D0F13 55%); color: #F0EDE8; padding: 88px 0 80px; }
+        .rs-hero { background: radial-gradient(120% 140% at 85% 20%, #2a2210 0%, var(--shop-bg) 55%); color: #F0EDE8; padding: 88px 0 80px; }
         .rs-hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 56px; align-items: center; }
         .rs-eyebrow { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #E8B84B; }
         .rs-h1 { font-family: var(--shop-heading); font-weight: 900; letter-spacing: -.04em; font-size: clamp(34px, 4.6vw, 58px); line-height: 1.08; font-weight: 700; margin: 0 0 18px; letter-spacing: -.01em; }

@@ -11,7 +11,7 @@ import { guideStockImage } from '@/lib/stock-images'
 
 function guideBg(tag: string) {
   const color = TAG_COLORS[tag] || TAG_COLORS.Tips
-  return `linear-gradient(135deg, #0a0c10 0%, ${color}22 60%, #0a0c10 100%)`
+  return `linear-gradient(135deg, var(--shop-bg) 0%, ${color}22 60%, var(--shop-bg) 100%)`
 }
 
 export default function GuiderPage() {
@@ -35,7 +35,7 @@ function GuiderContent() {
   return (
     <>
       <style>{`
-        .guides-hero { background: #0D0F13; padding: 64px 0 48px; text-align: center; }
+        .guides-hero { background: var(--shop-bg); padding: 64px 0 48px; text-align: center; }
         .guides-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
         @media (max-width: 1100px) { .guides-grid { grid-template-columns: repeat(3, 1fr); } }
         @media (max-width: 760px) { .guides-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -48,7 +48,7 @@ function GuiderContent() {
           <p style={{ color: '#E8B84B', fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 16 }}>
             Kunskap & Inspiration
           </p>
-          <h1 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(40px, 6vw, 72px)', fontWeight: 900, letterSpacing: '-.04em', color: '#F0EDE8', marginBottom: 16, lineHeight: 1.15 }}>
+          <h1 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(40px, 6vw, 72px)', fontWeight: 900, letterSpacing: '-.04em', color: 'var(--shop-text)', marginBottom: 16, lineHeight: 1.15 }}>
             Guider & Tips
           </h1>
           <p style={{ color: '#9BA0AB', fontSize: 16, lineHeight: 1.7, marginBottom: 36 }}>
@@ -60,7 +60,7 @@ function GuiderContent() {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Sök guider..."
-              style={{ width: '100%', background: '#1E2128', border: '1px solid #2A2F3A', borderRadius: 8, padding: '12px 48px 12px 16px', color: '#F0EDE8', fontSize: 15, boxSizing: 'border-box', outline: 'none' }}
+              style={{ width: '100%', background: 'var(--shop-surface2)', border: '1px solid var(--shop-line)', borderRadius: 8, padding: '12px 48px 12px 16px', color: 'var(--shop-text)', fontSize: 15, boxSizing: 'border-box', outline: 'none' }}
             />
             {search && (
               <button onClick={() => setSearch('')} style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#9BA0AB', cursor: 'pointer', fontSize: 18 }}>×</button>
@@ -107,7 +107,7 @@ function GuiderContent() {
           ) : (
             <div className="guides-grid">
               {filtered.map(guide => { const at = guides.indexOf(guide); return (
-                <article key={guide.id} style={{ background: '#161920', borderRadius: 12, overflow: 'hidden', border: '1px solid #1E2128', transition: 'transform 0.2s, box-shadow 0.2s' }}
+                <article key={guide.id} style={{ background: 'var(--shop-surface)', borderRadius: 12, overflow: 'hidden', border: '1px solid var(--shop-line)', transition: 'transform 0.2s, box-shadow 0.2s' }}
                   onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = 'translateY(-4px)'; (e.currentTarget as HTMLElement).style.boxShadow = '0 8px 32px rgba(0,0,0,0.4)' }}
                   onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = 'none'; (e.currentTarget as HTMLElement).style.boxShadow = 'none' }}
                 >
@@ -126,7 +126,7 @@ function GuiderContent() {
                     <p style={{ color: '#E8B84B', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>
                       <EditableText doc="guides" path={`items.${at}.category`} value={guide.category} />
                     </p>
-                    <h3 style={{ color: '#F0EDE8', fontSize: 16, fontWeight: 600, marginBottom: 10, lineHeight: 1.4 }}>
+                    <h3 style={{ color: 'var(--shop-text)', fontSize: 16, fontWeight: 600, marginBottom: 10, lineHeight: 1.4 }}>
                       <EditableText doc="guides" path={`items.${at}.title`} value={guide.title} />
                     </h3>
                     <p style={{ color: '#9BA0AB', fontSize: 13, lineHeight: 1.6, marginBottom: 16 }}>
@@ -142,9 +142,9 @@ function GuiderContent() {
           )}
 
           {/* CTA */}
-          <div style={{ marginTop: 80, background: '#161920', border: '1px solid #1E2128', borderRadius: 16, padding: '48px 40px', textAlign: 'center' }}>
+          <div style={{ marginTop: 80, background: 'var(--shop-surface)', border: '1px solid var(--shop-line)', borderRadius: 16, padding: '48px 40px', textAlign: 'center' }}>
             <p style={{ color: '#E8B84B', fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>B2B-partner</p>
-            <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 32, fontWeight: 800, letterSpacing: '-.03em', color: '#F0EDE8', marginBottom: 12 }}>
+            <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 32, fontWeight: 800, letterSpacing: '-.03em', color: 'var(--shop-text)', marginBottom: 12 }}>
               Köp professionella produkter till grossistpris
             </h2>
             <p style={{ color: '#9BA0AB', fontSize: 15, marginBottom: 28, maxWidth: 480, margin: '0 auto 28px' }}>
