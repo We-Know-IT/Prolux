@@ -65,7 +65,7 @@ export interface CustomSection { type: CustomSectionType; eyebrow?: string; titl
 // Heading texts of the start page's sections, edited in "Redigera sida".
 // `gold` is shown after the title in gold; `cta` is the section's button/link.
 export const DEFAULT_SECTIONS: Record<string, Record<string, string>> = {
-  hero:      { cta: 'Se alla produkter', cta2: 'Bli återförsäljare' },
+  hero:      { cta: 'Upptäck sortimentet', cta2: 'Bli återförsäljare', badgeTop: 'Upp till', badge: '40 %', badgeBottom: 'B2B-rabatt' },
   brands:    { left: 'Officiell distributör i Norden', right: 'Italiensk kvalitet sedan 1957' },
   marquee:   { w1: 'Professionell bilvård', w2: 'Tillverkat i Italien', w3: 'pH-balanserat', w4: 'För proffs & entusiaster' },
   story:     { frescura: 'For car loving people', virtus: 'Italiensk nanoteknologi sedan 1957' },
@@ -147,7 +147,7 @@ export const DEFAULT_HOME: HomeContent = {
   promo: DEFAULT_PROMO,
   team: DEFAULT_TEAM,
   hero: [
-    { image_url: STOCK.heroFoam, label: 'Kvalitetsgaranti från Italien', heading: 'Glans på\nproffsnivå', sub: 'Premiumleverantör av italienska bilvårdsprodukter – skapade för proffs och entusiaster.' },
+    { image_url: STOCK.heroFoam, label: 'Frescura · Virtus · Sedan 1957', heading: 'Italiensk bilvård.\nFör dem som ser skillnaden.', sub: 'Professionella formuleringar från Italiens ledande kemister – för verkstäder, tvätthallar och detailers som inte kompromissar.' },
     { image_url: STOCK.heroDarkCar, label: 'Professionell bilvård', heading: 'Rätt teknik.\nRätt produkter.', sub: 'Komplett sortiment för handtvätt, maskinpolering och lackskydd.' },
     { image_url: STOCK.heroRedCar, label: 'Lackskydd & polering', heading: 'Djup glans.\nSkydd som håller.', sub: 'Polermedel och keramiskt lackskydd från Virtus – för en finish som stannar kvar.' },
   ],

@@ -45,7 +45,7 @@ function GuiderContent() {
       {/* Hero */}
       <div className="guides-hero">
         <div style={{ maxWidth: 800, margin: '0 auto', padding: '0 24px' }}>
-          <p style={{ color: '#E8B84B', fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 16 }}>
+          <p style={{ color: '#8A6A2C', fontSize: 12, fontWeight: 700, letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: 16 }}>
             <SiteText doc="guidesPage" path="eyebrow" fallback="Kunskap & inspiration" />
           </p>
           <h1 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(40px, 6vw, 72px)', fontWeight: 900, letterSpacing: '-.04em', color: 'var(--shop-text)', marginBottom: 16, lineHeight: 1.15 }}>
@@ -123,7 +123,7 @@ function GuiderContent() {
                     </span>
                   </div>
                   <div style={{ padding: 20 }}>
-                    <p style={{ color: '#E8B84B', fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>
+                    <p style={{ color: '#8A6A2C', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8 }}>
                       <EditableText doc="guides" path={`items.${at}.category`} value={guide.category} />
                     </p>
                     <h3 style={{ color: 'var(--shop-text)', fontSize: 16, fontWeight: 600, marginBottom: 10, lineHeight: 1.4 }}>
@@ -143,7 +143,7 @@ function GuiderContent() {
 
           {/* CTA */}
           <div style={{ marginTop: 80, background: 'var(--shop-surface)', border: '1px solid var(--shop-line)', borderRadius: 16, padding: '48px 40px', textAlign: 'center' }}>
-            <p style={{ color: '#E8B84B', fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}><SiteText doc="guidesPage" path="ctaKicker" fallback="B2B-partner" /></p>
+            <p style={{ color: '#8A6A2C', fontSize: 12, fontWeight: 700, letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: 12 }}><SiteText doc="guidesPage" path="ctaKicker" fallback="B2B-partner" /></p>
             <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 32, fontWeight: 800, letterSpacing: '-.03em', color: 'var(--shop-text)', marginBottom: 12 }}>
               <SiteText doc="guidesPage" path="ctaTitle" fallback="Köp professionella produkter till grossistpris" />
             </h2>
