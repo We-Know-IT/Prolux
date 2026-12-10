@@ -83,6 +83,7 @@ export default function PageBuilder({ blocks, labels, products }: {
     save(layout.filter((_, k) => k !== i))
   }
   function add(type: CustomSectionType, at: number) {
+    // eslint-disable-next-line react-hooks/purity -- runs on click, not during render
     const id = `c${Date.now().toString(36)}`
     update?.('home', `custom.${id}`, { ...TEMPLATES[type] })
     const next = [...layout]; next.splice(at, 0, { id }); save(next)
