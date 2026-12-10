@@ -3,14 +3,13 @@ export const dynamic = 'force-dynamic'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import { PublicShell, useLoginModal, usePublicCart } from '@/components/layout/PublicShell'
+import { PublicShell, useLoginModal, usePublicCart, FREE_SHIPPING_FROM } from '@/components/layout/PublicShell'
 import { fmt } from '@/lib/utils'
 import { withVat } from '@/lib/pricing'
 import { Package, Minus, Plus, Trash2, FileText, CheckCircle, ArrowLeft, Tag, X, Lock } from 'lucide-react'
 
 // Matches the free-shipping promise on the site. The cost below it is not
 // set yet, so it is shown as added on top.
-const FREE_SHIPPING_FROM = 2000
 
 interface Totals { subtotal: number; discount: number; vat: number; total: number }
 

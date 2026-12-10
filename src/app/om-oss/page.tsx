@@ -63,7 +63,7 @@ function OmOssContent() {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 12, color: 'rgba(240,237,232,.35)', marginBottom: 24 }}>
             <Link href="/" style={{ color: 'rgba(240,237,232,.5)', textDecoration: 'none' }}>Hem</Link>
             <ChevronRight size={12} />
-            <span>Om Prolux</span>
+            <span>Om ProLux Shine</span>
           </div>
           <p style={{ margin: '0 0 16px', fontSize: 11, fontWeight: 700, color: '#E8B84B', textTransform: 'uppercase', letterSpacing: '.22em' }}><EditableText doc="om_oss" path={'hero.label'} value={content.hero.label} /></p>
           <h1 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(40px,6vw,76px)', fontWeight: 900, letterSpacing: '-.04em', color: '#F0EDE8', margin: '0 0 20px', lineHeight: 1, whiteSpace: 'pre-line' }}>
@@ -172,12 +172,12 @@ function OmOssContent() {
                 Prata med oss
               </h2>
               <p style={{ fontSize: 15, color: 'var(--shop-text2)', lineHeight: 1.8, margin: '0 0 32px' }}>
-                Vill du bli kund, har frågor om sortimentet eller vill veta mer om våra B2B-avtal? Hör av dig — din personliga säljare svarar inom en arbetsdag.
+                Vill du bli kund, har frågor om sortimentet eller vill veta mer om våra B2B-avtal? Hör av dig – din personliga säljare svarar inom en arbetsdag.
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                 {[
                   { icon: Phone, label: 'Telefon', value: <EditableText doc="contact" path="phone" value={contact.phone} />, sub: <EditableText doc="contact" path="hours" value={contact.hours} /> },
-                  { icon: Mail,  label: 'E-post',  value: <EditableText doc="contact" path="email" value={contact.email} />, sub: 'Svar inom 24h' },
+                  { icon: Mail,  label: 'E-post',  value: <EditableText doc="contact" path="email" value={contact.email} />, sub: 'Svar inom 24 timmar' },
                   { icon: MapPin, label: 'Adress', value: <EditableText doc="contact" path="address" value={contact.address} />, sub: 'Lagerhållning & kontor' },
                 ].map(({ icon: Icon, label, value, sub }) => (
                   <div key={label} style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}>

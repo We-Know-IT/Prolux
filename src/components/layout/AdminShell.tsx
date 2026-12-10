@@ -115,7 +115,7 @@ export function AdminShell({ children, email }: { children: ReactNode; email: st
         </button>
         {/* Logo */}
         <Link href="/admin/dashboard" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0, marginRight: 4 }}>
-          <Image src="/logo.svg" alt="Prolux Shine" width={166} height={30} priority style={{ display: 'block', height: 30, width: 'auto' }} />
+          <Image src="/logo.svg" alt="ProLux Shine" width={166} height={30} priority style={{ display: 'block', height: 30, width: 'auto' }} />
         </Link>
 
         {/* Realtime toast */}

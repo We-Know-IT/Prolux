@@ -51,7 +51,7 @@ export default function B2BLeadForm() {
       ))}
       <div style={{ marginBottom: 20 }}>
         <label htmlFor="lead-message" style={LABEL_STYLE}>Meddelande</label>
-        <textarea id="lead-message" placeholder="Berätta kort om ditt företag och era behov..." rows={3} maxLength={2000} value={lead.message} onChange={set('message')} style={{ ...INPUT_STYLE, resize: 'vertical' }} />
+        <textarea id="lead-message" placeholder="Berätta kort om ert företag och era behov…" rows={3} maxLength={2000} value={lead.message} onChange={set('message')} style={{ ...INPUT_STYLE, resize: 'vertical' }} />
       </div>
       {/* Honeypot: hidden from people, bots fill it in. */}
       <div aria-hidden="true" style={{ position: 'absolute', left: -10000, width: 1, height: 1, overflow: 'hidden' }}>

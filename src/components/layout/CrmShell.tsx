@@ -101,7 +101,7 @@ export default function CrmShell({ children }: { children: ReactNode }) {
         </button>
         {/* Logo */}
         <Link href="/crm/dashboard" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none', flexShrink: 0, marginRight: 4 }}>
-          <Image src="/logo.svg" alt="Prolux Shine" width={166} height={30} priority style={{ display: 'block', height: 30, width: 'auto' }} />
+          <Image src="/logo.svg" alt="ProLux Shine" width={166} height={30} priority style={{ display: 'block', height: 30, width: 'auto' }} />
         </Link>
 
         {/* Right side */}

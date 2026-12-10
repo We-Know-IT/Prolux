@@ -3,7 +3,7 @@ import { ReactNode, useState, useEffect, createContext, useContext, useCallback,
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
-import { Menu, X, ChevronRight, ShoppingCart, User, LogOut, Package, ChevronDown, Minus, Plus, Trash2, FileText, MailCheck, Search, Phone, ArrowRight } from 'lucide-react'
+import { Menu, X, ChevronRight, ShoppingCart, User, LogOut, Package, ChevronDown, Minus, Plus, Trash2, MailCheck, Search, Phone, ArrowRight, Check } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { fmt } from '@/lib/utils'
 import { DEFAULT_CONTACT, ContactContent } from '@/lib/site-content'
@@ -13,7 +13,7 @@ import { SiteEditProvider, useSiteContent, EditableText } from '@/components/sit
 import type { User as SupaUser } from '@supabase/supabase-js'
 import { userRole } from '@/lib/roles'
 import { loginErrorMessage } from '@/lib/auth-errors'
-import { DISCOUNT, VAT_RATE, withVat, customerTypeOf, VISITOR_TYPE_KEY, type CustomerType } from '@/lib/pricing'
+import { DISCOUNT, VAT_RATE, withVat, netPrice, customerTypeOf, VISITOR_TYPE_KEY, type CustomerType } from '@/lib/pricing'
 import VisitorTypeModal from '@/components/shop/VisitorTypeModal'
 
 export const LoginModalContext = createContext<(startReg?: boolean, type?: 'business' | 'private') => void>(() => {})
@@ -73,6 +73,9 @@ const BRANDS = [
 
 // The shop's colours. "dark" is the webshop look (start page, products);
 // "light" is kept for the pages not yet moved over (Om oss, kassa …).
+// Orders from this amount (excl. VAT) ship free – same rule as the checkout.
+export const FREE_SHIPPING_FROM = 2000
+
 const TONES = {
   // Graphite rather than near-black: warmer and lighter, so the white product
   // stages and the gold stand out without the page feeling like a black hole.
@@ -338,6 +341,16 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   const displayName = staffName || customer?.contact_name || authUser?.user_metadata?.full_name || authUser?.email?.split('@')[0] || 'Kund'
   const showCart = canShop
 
+  // Products to suggest in the cart ("Passar bra med"), loaded the first time it opens.
+  const [suggestPool, setSuggestPool] = useState<{ id: string; name: string; brand: string; list_price: number; image_url: string | null; unit: string }[]>([])
+  useEffect(() => {
+    if (!cartOpen || suggestPool.length) return
+    createClient().from('products').select('id,name,brand,list_price,image_url,unit').eq('active', true).order('sort_order').limit(16)
+      .then(({ data }) => { if (data) setSuggestPool(data) })
+  }, [cartOpen, suggestPool.length])
+  const suggestions = suggestPool.filter(p => !pricedItems.some(i => i.id === p.id)).slice(0, 3)
+  const freeLeft = Math.max(0, FREE_SHIPPING_FROM - subtotal)
+
   const cartCtx: CartCtx = { items: pricedItems, addItem, removeItem, updateQty, clearCart, count, subtotal, openCart: () => setCartOpen(true), authUser, authLoading, customer, priceList, isPrivate, canShop }
   const dark = tone === 'dark'
   const goPortal = () => { sessionStorage.setItem('scrollToPortal', '1'); if (window.location.pathname === '/') document.getElementById('min-portal')?.scrollIntoView({ behavior: 'smooth' }); else window.location.href = '/' }
@@ -404,8 +417,8 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
              and the product categories under it ──────────────────────── */}
       <header className={`pub-header${scrolled ? ' is-scrolled' : ''}`}>
         <div className="pub-header-inner">
-          <Link href="/" className="pub-logo" aria-label="Prolux Shine – startsidan">
-            <Image src="/logo.svg" alt="Prolux Shine" width={166} height={30} priority style={{ display: 'block', height: 32, width: 'auto' }} />
+          <Link href="/" className="pub-logo" aria-label="ProLux Shine – startsidan">
+            <Image src="/logo.svg" alt="ProLux Shine" width={166} height={30} priority style={{ display: 'block', height: 32, width: 'auto' }} />
           </Link>
 
           <div className="pub-rows">
@@ -566,6 +579,14 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         ) : (
           <>
             <div style={{ flex: 1, overflowY: 'auto', padding: '16px 24px' }}>
+              <div className="cart-ship">
+                <div className="cart-ship-text">
+                  {freeLeft > 0
+                    ? <>Handla för <strong>{fmt(isPrivate ? withVat(freeLeft) : freeLeft)} kr</strong> till så får du <strong>fri frakt</strong></>
+                    : <><Check size={15} /> Du har <strong>fri frakt</strong> på den här ordern</>}
+                </div>
+                <div className="cart-ship-bar"><span style={{ width: `${Math.min(100, (subtotal / FREE_SHIPPING_FROM) * 100)}%` }} /></div>
+              </div>
               {pricedItems.map(item => (
                 <div key={item.id} style={{ display: 'flex', gap: 14, paddingBlock: 14, borderBottom: '1px solid rgba(255,255,255,.07)' }}>
                   <div style={{ width: 64, height: 64, borderRadius: 8, background: '#fff', overflow: 'hidden', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -576,11 +597,11 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                     <div style={{ fontSize: 13, fontWeight: 600, color: '#EDEDEA', lineHeight: 1.3, marginBottom: 8 }}>{item.name}</div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 0, border: '1px solid rgba(255,255,255,.14)', borderRadius: 7, overflow: 'hidden' }}>
-                        <button onClick={() => updateQty(item.id, item.qty - 1)} style={{ width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F5F3EE', border: 'none', cursor: 'pointer', color: '#555' }}>
+                        <button onClick={() => updateQty(item.id, item.qty - 1)} style={{ width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--shop-surface2)', border: 'none', cursor: 'pointer', color: '#EDEDEA' }}>
                           <Minus size={12} />
                         </button>
                         <span style={{ width: 32, textAlign: 'center', fontSize: 13, fontWeight: 600, color: '#EDEDEA' }}>{item.qty}</span>
-                        <button onClick={() => updateQty(item.id, item.qty + 1)} style={{ width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#F5F3EE', border: 'none', cursor: 'pointer', color: '#555' }}>
+                        <button onClick={() => updateQty(item.id, item.qty + 1)} style={{ width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--shop-surface2)', border: 'none', cursor: 'pointer', color: '#EDEDEA' }}>
                           <Plus size={12} />
                         </button>
                       </div>
@@ -597,6 +618,23 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                   </div>
                 </div>
               ))}
+              {suggestions.length > 0 && (
+                <div className="cart-sugg">
+                  <div className="cart-sugg-head">Passar bra med</div>
+                  {suggestions.map(p => (
+                    <div key={p.id} className="cart-sugg-item">
+                      <Link href={`/produkter/${p.id}`} onClick={() => setCartOpen(false)} className="cart-sugg-img">
+                        {p.image_url ? <img src={p.image_url} alt="" /> : <Package size={20} color="#8A8A85" strokeWidth={1} />}
+                      </Link>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <Link href={`/produkter/${p.id}`} onClick={() => setCartOpen(false)} className="cart-sugg-name">{p.name}</Link>
+                        <div className="cart-sugg-price">{fmt(isPrivate ? withVat(netPrice(p.list_price, priceList)) : netPrice(p.list_price, priceList))} kr {isPrivate ? 'inkl. moms' : 'exkl. moms'}</div>
+                      </div>
+                      <button type="button" onClick={() => addItem(p, priceList)} className="cart-sugg-add" aria-label={`Lägg ${p.name} i varukorgen`}><Plus size={14} /> Lägg till</button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div style={{ padding: '16px 24px 24px', borderTop: '1px solid rgba(255,255,255,.08)', flexShrink: 0 }}>
@@ -625,72 +663,55 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
       </div>
 
       {/* ── Footer ─────────────────────────────────────────── */}
-      <footer id="kontakt" style={{ background: 'var(--shop-deep)', borderTop: '1px solid rgba(255,255,255,.07)', color: '#fff', padding: '64px 24px 32px', position: 'relative', zIndex: 1 }}>
-        <div style={{ maxWidth: 1160, margin: '0 auto' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 1fr 1fr 1fr', gap: 40, marginBottom: 52 }}>
+      <footer id="kontakt" className="pub-foot">
+        <div className="pub-foot-cta">
+          <div>
+            <p className="pub-foot-kicker">För företag</p>
+            <h2 className="pub-foot-title">Handla till företagspris – upp till 40 % rabatt</h2>
+          </div>
+          <div className="pub-foot-cta-btns">
+            <Link href="/aterforsaljare" className="pub-foot-btn is-gold">Bli återförsäljare <ArrowRight size={16} /></Link>
+            <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className="pub-foot-btn"><Phone size={15} /> Ring oss</a>
+          </div>
+        </div>
 
-            {/* Col 1 — Brand */}
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 16 }}>
-                <Image src="/logo.svg" alt="Prolux Shine" width={188} height={34} style={{ display: 'block', height: 34, width: 'auto' }} />
-              </div>
-              <p style={{ fontSize: 14, color: 'rgba(255,255,255,.65)', lineHeight: 1.75, maxWidth: 240, marginBottom: 20 }}>
-                Exklusiv distributör för premium bilvårdssystem i Norden. Vi levererar prestanda och resultat till professionella användare.
-              </p>
-              <div style={{ marginBottom: 20 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,.6)', textTransform: 'uppercase', letterSpacing: '.12em', marginBottom: 10 }}>Officiell distributör av</div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                  <Image src="/brands/frescura.svg" alt="Frescura" width={110} height={10} style={{ display: 'block', height: 12, width: 'auto' }} />
-                  <Image src="/brands/virtus.svg" alt="Virtus" width={34} height={36} style={{ display: 'block', height: 36, width: 'auto' }} />
-                </div>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 20 }}>
-                <a href={`mailto:${contact.email}`} style={{ fontSize: 14, color: 'rgba(255,255,255,.6)', textDecoration: 'none' }}><EditableText doc="contact" path="email" value={contact.email} /></a>
-                <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} style={{ fontSize: 14, color: 'rgba(255,255,255,.6)', textDecoration: 'none' }}><EditableText doc="contact" path="phone" value={contact.phone} /></a>
-              </div>
-              <div style={{ display: 'flex', gap: 14 }}>
-                {['IG', 'FB', 'YT'].map(s => (
-                  <span key={s} style={{ fontSize: 12, color: 'rgba(255,255,255,.4)', fontWeight: 700, cursor: 'pointer' }}>{s}</span>
-                ))}
-              </div>
-            </div>
-
-            {/* Col 2 — Produkter */}
-            <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,.35)', textTransform: 'uppercase', letterSpacing: '.12em', marginBottom: 18 }}>Produkter</div>
-              {['Exteriör rengöring', 'Interiörvård', 'Polermedel & Trissor', 'Keramiskt Lackskydd', 'Paketerbjudanden'].map(c => (
-                <Link key={c} href="/produkter" style={{ display: 'block', fontSize: 14, color: 'rgba(255,255,255,.55)', textDecoration: 'none', marginBottom: 12, lineHeight: 1.5 }}>{c}</Link>
-              ))}
-            </div>
-
-            {/* Col 3 — Kundtjänst */}
-            <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,.35)', textTransform: 'uppercase', letterSpacing: '.12em', marginBottom: 18 }}>Kundtjänst</div>
-              {['Kontakta Oss', 'Köpvillkor & Returer', 'Frakt & Leverans', 'Vanliga Frågor (FAQ)', 'Säkerhetsdatablad'].map(c => (
-                <Link key={c} href="/om-oss" style={{ display: 'block', fontSize: 14, color: 'rgba(255,255,255,.55)', textDecoration: 'none', marginBottom: 12, lineHeight: 1.5 }}>{c}</Link>
-              ))}
-            </div>
-
-            {/* Col 4 — Betalning */}
-            <div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,.35)', textTransform: 'uppercase', letterSpacing: '.12em', marginBottom: 18 }}>Betalning</div>
-              <p style={{ fontSize: 13, color: 'rgba(255,255,255,.65)', lineHeight: 1.7, marginBottom: 20 }}>
-                Företag handlar mot faktura. Fakturan skickas när vi har bekräftat ordern.
-              </p>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, border: '1px solid rgba(255,255,255,.2)', borderRadius: 6, padding: '6px 14px', fontSize: 12, fontWeight: 700, color: '#fff' }}>
-                <FileText size={14} /> Faktura
-              </div>
+        <div className="pub-foot-grid">
+          <div className="pub-foot-brand">
+            <Image src="/logo.svg" alt="ProLux Shine" width={188} height={34} style={{ display: 'block', height: 34, width: 'auto' }} />
+            <p>Officiell distributör av Frescura och Virtus i Norden. Professionell bilvård från Italien – med personlig service och snabba leveranser.</p>
+            <div className="pub-foot-brands">
+              <Image src="/brands/frescura.svg" alt="Frescura" width={110} height={10} style={{ display: 'block', height: 12, width: 'auto' }} />
+              <Image src="/brands/virtus.svg" alt="Virtus" width={34} height={36} style={{ display: 'block', height: 36, width: 'auto' }} />
             </div>
           </div>
 
-          {/* Bottom bar */}
-          <div style={{ borderTop: '1px solid rgba(255,255,255,.07)', paddingTop: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap' }}>
-            <p style={{ margin: 0, fontSize: 12, color: 'rgba(255,255,255,.25)' }}>© {new Date().getFullYear()} ProLuxShine Sverige AB. Alla rättigheter reserverade.</p>
-            <div style={{ display: 'flex', gap: 20 }}>
-              <Link href="/om-oss" style={{ fontSize: 12, color: 'rgba(255,255,255,.25)', textDecoration: 'none' }}>Integritetspolicy</Link>
-              <Link href="/om-oss" style={{ fontSize: 12, color: 'rgba(255,255,255,.25)', textDecoration: 'none' }}>Allmänna villkor</Link>
-            </div>
+          <nav aria-label="Produkter">
+            <div className="pub-foot-head">Produkter</div>
+            {['Tvätt', 'Fälg', 'Vax & Polish', 'Exteriör', 'Interiör', 'Avfettning', 'Tillbehör'].map(c => (
+              <Link key={c} href={`/produkter?kat=${encodeURIComponent(c)}`}>{c}</Link>
+            ))}
+            <Link href="/produkter?kampanj=1" className="is-sale">Kampanjer</Link>
+          </nav>
+
+          <nav aria-label="ProLux Shine">
+            <div className="pub-foot-head">ProLux Shine</div>
+            <Link href="/om-oss">Om oss</Link>
+            <Link href="/aterforsaljare">Bli återförsäljare</Link>
+            <Link href="/guider">Guider & bilvårdstips</Link>
+            <Link href="/om-oss#kontakta-oss">Kontakta oss</Link>
+          </nav>
+
+          <div>
+            <div className="pub-foot-head">Kontakt</div>
+            <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className="pub-foot-contact"><Phone size={15} /> <EditableText doc="contact" path="phone" value={contact.phone} /></a>
+            <a href={`mailto:${contact.email}`} className="pub-foot-contact"><MailCheck size={15} /> <EditableText doc="contact" path="email" value={contact.email} /></a>
+            <p className="pub-foot-note">Företag handlar mot faktura. 1–2 dagars leverans och fri frakt över 2 000 kr.</p>
           </div>
+        </div>
+
+        <div className="pub-foot-bottom">
+          <p>© {new Date().getFullYear()} ProLux Shine Sverige AB</p>
+          <p>Priser för företag visas exkl. moms</p>
         </div>
       </footer>
 
@@ -711,7 +732,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
               <X size={18} />
             </button>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, marginBottom: 20 }}>
-              <Image src="/logo-full-light.svg" alt="Prolux Shine" width={124} height={91} style={{ display: 'block', height: 88, width: 'auto' }} />
+              <Image src="/logo-full-light.svg" alt="ProLux Shine" width={124} height={91} style={{ display: 'block', height: 88, width: 'auto' }} />
             </div>
 
             {/* Tabs */}
@@ -768,7 +789,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                   ))}
                 </div>
                 <p style={{ fontSize: 13, color: 'var(--shop-text2)', margin: '0 0 4px', textAlign: 'center' }}>
-                  {regType === 'private' ? 'Skapa ditt konto — priser visas inkl. moms' : 'Skapa ditt företagskonto — priser visas exkl. moms'}
+                  {regType === 'private' ? 'Skapa ditt konto – priser visas inkl. moms' : 'Skapa ditt företagskonto – priser visas exkl. moms'}
                 </p>
                 {(regType === 'private' ? [
                   { key: 'contact_name', label: 'Namn *', placeholder: 'Erik Lindgren', type: 'text' },
@@ -806,6 +827,44 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         html, body { overflow-x: clip; }
         .pub-main h1, .pub-main h2, .pub-main h3 { font-family: var(--shop-heading); }
         .pub-main h1, .pub-main h2 { text-transform: var(--shop-heading-case); letter-spacing: var(--shop-heading-track) !important; }
+        .cart-ship { padding: 14px 16px; margin-bottom: 6px; border-radius: 10px; background: var(--shop-surface2); }
+        .cart-ship-text { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13.5px; color: #EDEDEA; line-height: 1.4; }
+        .cart-ship-text strong { color: #E8B84B; }
+        .cart-ship-bar { margin-top: 10px; height: 6px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+        .cart-ship-bar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #B8862A, #E8B84B); transition: width .4s ease; }
+        .cart-sugg { margin-top: 22px; }
+        .cart-sugg-head { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #B9BBC1; margin-bottom: 10px; }
+        .cart-sugg-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.07); }
+        .cart-sugg-img { width: 48px; height: 48px; border-radius: 8px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+        .cart-sugg-img img { width: 88%; height: 88%; object-fit: contain; }
+        .cart-sugg-name { display: block; font-size: 13px; font-weight: 600; color: #EDEDEA; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .cart-sugg-price { font-size: 12px; color: #B9BBC1; margin-top: 2px; }
+        .cart-sugg-add { display: inline-flex; align-items: center; gap: 4px; padding: 8px 11px; border-radius: 8px; border: 1px solid rgba(232,184,75,.5); background: transparent; color: #E8B84B; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
+        .cart-sugg-add:hover { background: #E8B84B; color: #111; }
+        .pub-foot { background: var(--shop-deep); border-top: 1px solid rgba(255,255,255,.07); color: #F3F1EC; padding: 0 24px 28px; position: relative; z-index: 1; }
+        .pub-foot-cta { max-width: 1320px; margin: 0 auto; padding: 44px 0; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; border-bottom: 1px solid rgba(255,255,255,.08); }
+        .pub-foot-kicker { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: #E8B84B; }
+        .pub-foot-title { margin: 0; font-family: var(--shop-heading); font-size: clamp(22px, 2.6vw, 32px); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: #F3F1EC; max-width: 640px; }
+        .pub-foot-cta-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+        .pub-foot-btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,.22); color: #F3F1EC; font-size: 15px; font-weight: 700; text-decoration: none; transition: background .2s, border-color .2s; }
+        .pub-foot-btn:hover { border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.05); }
+        .pub-foot-btn.is-gold { background: #E8B84B; border-color: #E8B84B; color: #111; }
+        .pub-foot-btn.is-gold:hover { filter: brightness(1.06); background: #E8B84B; }
+        .pub-foot-grid { max-width: 1320px; margin: 0 auto; padding: 52px 0 44px; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.2fr; gap: 40px; }
+        .pub-foot-brand p { font-size: 14px; color: rgba(243,241,236,.72); line-height: 1.75; max-width: 320px; margin: 18px 0 22px; }
+        .pub-foot-brands { display: flex; align-items: center; gap: 18px; }
+        .pub-foot-head { font-size: 12px; font-weight: 800; color: rgba(243,241,236,.62); text-transform: uppercase; letter-spacing: .14em; margin-bottom: 18px; }
+        .pub-foot-grid nav a { display: block; font-size: 14.5px; color: rgba(243,241,236,.82); text-decoration: none; margin-bottom: 11px; line-height: 1.5; transition: color .15s; }
+        .pub-foot-grid nav a:hover { color: #E8B84B; }
+        .pub-foot-grid nav a.is-sale { color: #FF8590; }
+        .pub-foot-contact { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: #F3F1EC; text-decoration: none; margin-bottom: 12px; }
+        .pub-foot-contact svg { color: #E8B84B; flex-shrink: 0; }
+        .pub-foot-contact:hover { color: #E8B84B; }
+        .pub-foot-note { margin: 16px 0 0; font-size: 13.5px; line-height: 1.65; color: rgba(243,241,236,.68); }
+        .pub-foot-bottom { max-width: 1320px; margin: 0 auto; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.08); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+        .pub-foot-bottom p { margin: 0; font-size: 13px; color: rgba(243,241,236,.62); }
+        @media (max-width: 960px) { .pub-foot-grid { grid-template-columns: 1fr 1fr; } .pub-foot-brand { grid-column: 1 / -1; } }
+        @media (max-width: 520px) { .pub-foot-grid { grid-template-columns: 1fr 1fr; gap: 28px 20px; } .pub-foot-grid > div:last-child { grid-column: 1 / -1; } .pub-foot-cta-btns { width: 100%; } .pub-foot-btn { flex: 1; justify-content: center; } }
         .pub-header { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: rgba(24,26,30,.95); backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px); border-bottom: 1px solid rgba(255,255,255,.08); transition: box-shadow .2s; }
         .pub-header.is-scrolled { box-shadow: 0 6px 24px rgba(0,0,0,.45); }
         .pub-header-inner { max-width: 1320px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 28px; min-height: 112px; }

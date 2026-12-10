@@ -55,7 +55,7 @@ export default function ResetPasswordPage() {
 
       <div style={{ width: '100%', maxWidth: 400, position: 'relative' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, marginBottom: 36 }}>
-          <Image src="/logo-mark.svg" alt="Prolux Shine" width={72} height={100} priority style={{ display: 'block' }} />
+          <Image src="/logo-mark.svg" alt="ProLux Shine" width={72} height={100} priority style={{ display: 'block' }} />
         </div>
 
         <div style={{

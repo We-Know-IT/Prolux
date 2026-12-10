@@ -4,7 +4,7 @@ import { STOCK } from '@/lib/stock-images'
 // All editable marketing-site content lives in one Supabase table,
 // `site_content` (id text primary key, data jsonb). Each id below is one
 // row. Admin edits it under /admin/content/*, and the public pages read
-// it — falling back to the DEFAULT_* constants (today's hardcoded
+// it – falling back to the DEFAULT_* constants (today's hardcoded
 // copy) whenever a row hasn't been saved yet, so nothing breaks before
 // the first edit.
 
@@ -51,7 +51,29 @@ export interface HomeContent {
   trust?: TrustItem[]   // missing in content saved before the strip was editable
   promo?: PromoContent  // added later: older saved content falls back to the defaults
   team?: TeamContent
+  faq?: FaqItem[]       // questions and answers at the bottom of the start page
+  heroStats?: HeroStat[] // the three figures under the hero text
 }
+
+export interface HeroStat { value: string; label: string }
+export const DEFAULT_HERO_STATS: HeroStat[] = [
+  { value: '1957', label: 'Italiensk kvalitet sedan' },
+  { value: '1–2 dagar', label: 'Leverans i Sverige' },
+  { value: '2', label: 'Premiumvarumärken' },
+]
+
+export interface FaqItem { q: string; a: string }
+
+// Answers the questions buyers ask before their first order. Also published as
+// FAQPage data, so Google and AI assistants can quote the answers.
+export const DEFAULT_FAQ: FaqItem[] = [
+  { q: 'Hur blir jag företagskund?', a: 'Skapa ett företagskonto eller skicka en förfrågan under Bli återförsäljare. En säljare återkommer inom en arbetsdag och ger er en egen prislista med upp till 40 % rabatt på listpris.' },
+  { q: 'Hur snabbt får jag min order?', a: 'Vi levererar inom 1–2 dagar i hela Sverige. Beställningar över 2 000 kr exkl. moms skickas med fri frakt.' },
+  { q: 'Hur betalar jag?', a: 'Företag handlar mot faktura. Fakturan skickas när vi har bekräftat ordern.' },
+  { q: 'Varför ser jag inga priser?', a: 'Varje företag har en egen prislista, så priserna visas när du har loggat in. Det tar en minut att skapa ett konto.' },
+  { q: 'Kan privatpersoner handla?', a: 'Ja. Välj Privat när du skapar ditt konto, så visas priserna inklusive moms.' },
+  { q: 'Vad är skillnaden mellan Frescura och Virtus?', a: 'Frescura står för tvätt och rengöring: biologiskt nedbrytbara, pH-balanserade produkter för förtvätt, schampo, fälgar och interiör. Virtus står för polering och lackskydd: polermedel och nanoteknologiska skydd från italienska Allchem, som har utvecklat produkter sedan 1957.' },
+]
 
 // The campaign banner on the start page (picture + text + button).
 export interface PromoContent {
@@ -90,15 +112,17 @@ export const DEFAULT_TRUST: TrustItem[] = [
   { icon: 'truck',   title: '1–2 dagars leverans',     sub: 'Snabb och säker frakt' },
   { icon: 'package', title: 'Fri frakt över 2 000 kr', sub: 'Till valfritt ombud' },
   { icon: 'star',    title: 'Professionell kvalitet',  sub: 'Virtus & Frescura' },
-  { icon: 'phone',   title: 'Personlig säljare',       sub: 'Telefon & mail mån–fre' },
+  { icon: 'phone',   title: 'Personlig säljare',       sub: 'Telefon och e-post mån–fre' },
 ]
 
 export const DEFAULT_HOME: HomeContent = {
+  faq: DEFAULT_FAQ,
+  heroStats: DEFAULT_HERO_STATS,
   trust: DEFAULT_TRUST,
   promo: DEFAULT_PROMO,
   team: DEFAULT_TEAM,
   hero: [
-    { image_url: STOCK.heroFoam, label: 'Kvalitetsgaranti från Italien', heading: 'Glans på\nproffsnivå', sub: 'Premiumleverantör av italienska bilvårdsprodukter — skapade för proffs och entusiaster.' },
+    { image_url: STOCK.heroFoam, label: 'Kvalitetsgaranti från Italien', heading: 'Glans på\nproffsnivå', sub: 'Premiumleverantör av italienska bilvårdsprodukter – skapade för proffs och entusiaster.' },
     { image_url: STOCK.heroDarkCar, label: 'Professionell bilvård', heading: 'Rätt teknik.\nRätt produkter.', sub: 'Komplett sortiment för handtvätt, maskinpolering och lackskydd.' },
     { image_url: STOCK.heroRedCar, label: 'Lackskydd & polering', heading: 'Djup glans.\nSkydd som håller.', sub: 'Polermedel och keramiskt lackskydd från Virtus – för en finish som stannar kvar.' },
   ],
@@ -113,10 +137,10 @@ export const DEFAULT_HOME: HomeContent = {
     { name: 'Hemstäd',        img: 'https://fopshubqliboxgokbhnr.supabase.co/storage/v1/object/public/category-images/category-hemstad.png' },
   ],
   proCenter: {
-    eyebrow: 'B2B Portal',
+    eyebrow: 'B2B-portal',
     heading: 'Pro Center – för företag & proffs',
     sub: 'Vi erbjuder förmånliga priser, snabba leveranser och personlig service för verkstäder, bilvårdare och återförsäljare.',
-    bullets: ['Förmånliga villkor', 'Snabba leveranser', 'Dedikerad support', 'Prov & testprodukter'],
+    bullets: ['Förmånliga villkor', 'Snabba leveranser', 'Personlig support', 'Prover och testprodukter'],
     ctaLabel: 'Bli företagskund',
     badge: 'ProLuxShine',
   },
@@ -124,8 +148,8 @@ export const DEFAULT_HOME: HomeContent = {
     eyebrow: 'Exklusiva agenturer',
     heading: 'Italiensk passion & precision i varje droppe',
     paragraphs: [
-      'ProLux Shine är stor distributör av de anrika varumärkena Virtus och Frescura. Frescura har i över 50 år lett utvecklingen av biologiskt nedbrytbara, pH-balanserade rengöringssystem för fordon över hela Europa.',
-      'Tillsammans med Virtus avancerade polermedel och lackskydd erbjuder vi ett komplett system som tillgodoser bilvårdsförens extremaste krav på prestanda och finish.',
+      'ProLux Shine är officiell distributör av de anrika varumärkena Virtus och Frescura. Frescura har i över 50 år lett utvecklingen av biologiskt nedbrytbara, pH-balanserade rengöringssystem för fordon över hela Europa.',
+      'Tillsammans med Virtus avancerade polermedel och lackskydd erbjuder vi ett komplett system för proffs med högsta krav på prestanda och finish.',
     ],
     brand1: 'FRESCURA',
     brand2: 'VIRTUS PRO',
@@ -133,10 +157,10 @@ export const DEFAULT_HOME: HomeContent = {
   why: {
     heading: 'Varför välja ProLux Shine?',
     features: [
-      { icon: 'shield', title: 'Säker för alla ytor',   desc: 'Sammansättningarna ger extremt effektiva formuleringar utformade för att ge utmärkt skydd mot känsliga material.' },
-      { icon: 'flask', title: 'pH-balanserat',          desc: 'Perfekt komponerat pH-värden som inte skadar lackytan, även vid hög koncentration.' },
-      { icon: 'zap', title: 'Effektiv avfettning',     desc: 'Våra lättlösliga enskilda och kalklettnings löser på föroreningsrester med överväldigande kraft.' },
-      { icon: 'trophy', title: 'Högsta kvalitet',         desc: 'Formulerat och tillverkat i Italien av ledande kemister med högsta certifieringar.' },
+      { icon: 'shield', title: 'Säker för alla ytor',   desc: 'Effektiva formuleringar som är skonsamma mot känsliga material som lack, plast, gummi och krom.' },
+      { icon: 'flask', title: 'pH-balanserat',          desc: 'Noggrant balanserat pH-värde som inte skadar lacken, inte ens vid hög koncentration.' },
+      { icon: 'zap', title: 'Effektiv avfettning',     desc: 'Kraftfull avfettning och kalklösning som snabbt löser upp smuts, fett och föroreningar.' },
+      { icon: 'trophy', title: 'Högsta kvalitet',         desc: 'Utvecklat och tillverkat i Italien av ledande kemister.' },
     ],
   },
 }
@@ -194,18 +218,18 @@ export const DEFAULT_OM_OSS: OmOssContent = {
   hero: {
     label: 'Om oss',
     heading: 'Professionell bilvård,\ndirekt från källan',
-    sub: 'ProLuxShine är Sveriges exklusiva importör av Virtus och Frescura — två av Italiens ledande varumärken för professionell bilvård.',
+    sub: 'ProLux Shine är officiell distributör av Virtus och Frescura i Norden – två av Italiens ledande varumärken för professionell bilvård.',
   },
   historia: {
     heading: 'Grundat av proffs,\nför proffs',
     paragraphs: [
-      'ProLuxShine grundades med en enkel idé: att ge svenska bilverkstäder, bilvårdare och detailers tillgång till samma produkter som proffsen i Europa använder.',
-      'Genom exklusiva avtal med Virtus och Frescura kan vi erbjuda produkter av högsta kvalitet till konkurrenskraftiga B2B-priser — med personlig service och snabba leveranser som standard.',
+      'ProLux Shine grundades med en enkel idé: att ge svenska bilverkstäder, bilvårdare och detailers tillgång till samma produkter som proffsen i Europa använder.',
+      'Genom exklusiva avtal med Virtus och Frescura kan vi erbjuda produkter av högsta kvalitet till konkurrenskraftiga B2B-priser – med personlig service och snabba leveranser som standard.',
     ],
     punkter: [
-      'Exklusiv importör av Virtus & Frescura i Sverige',
+      'Officiell distributör av Virtus & Frescura i Norden',
       'Personlig säljare för varje kund',
-      'Prislista A, B eller C — anpassat för din volym',
+      'Prislista A, B eller C – anpassad efter er volym',
       '1–2 dagars leveranstid på hela sortimentet',
     ],
   },
@@ -219,21 +243,21 @@ export const DEFAULT_OM_OSS: OmOssContent = {
     {
       name: 'Virtus',
       tagline: 'Italiensk nanoteknologi sedan 1957',
-      desc: 'Virtus tillverkas av italienska Allchem, som sedan 1957 forskar fram och producerar professionella produkter för lackering, detailing och nanoteknologi. Med över 65 år i branschen används Virtus av proffs över hela världen. Nanopartiklarna i polermedlen ger ett hologramfritt resultat — med stor hänsyn till miljön.',
+      desc: 'Virtus tillverkas av italienska Allchem, som sedan 1957 forskar fram och producerar professionella produkter för lackering, detailing och nanoteknologi. Med nästan 70 år i branschen används Virtus av proffs över hela världen. Nanopartiklarna i polermedlen ger ett hologramfritt resultat – med stor hänsyn till miljön.',
       items: ['Polering utan hologram', 'Nanoteknologiskt lackskydd', 'Professionell detailing', 'Miljöanpassade formler'],
       img: '',
     },
     {
       name: 'Frescura',
       tagline: 'For car loving people',
-      desc: 'Frescura har skrivit historia inom bilvårdsprodukter i Italien och har i över femtio år varit ledande i branschen. Sortimentet ligger alltid i marknadens topp när det gäller innovation och kvalitet — ofta ett steg före bilvärldens nya krav. Framgångsreceptet har exporterats till de viktigaste marknaderna utomlands och gjort Frescura till en självklar referens för proffsen, med fortsatta satsningar på nya produkter och tjänster.',
+      desc: 'Frescura har skrivit historia inom bilvårdsprodukter i Italien och har i över femtio år varit ledande i branschen. Sortimentet ligger alltid i marknadens topp när det gäller innovation och kvalitet – ofta ett steg före bilvärldens nya krav. Framgångsreceptet har exporterats till de viktigaste marknaderna utomlands och gjort Frescura till en självklar referens för proffsen, med fortsatta satsningar på nya produkter och tjänster.',
       items: ['Tvätt & förtvätt', 'Fälg- och däckvård', 'Vax & glans', 'Glas, interiör & vinter'],
       img: '',
     },
   ],
   cta: {
     heading: 'Redo att komma igång?',
-    sub: 'Logga in på din portal eller kontakta oss för att diskutera ett B2B-avtal.',
+    sub: 'Logga in för att beställa, eller kontakta oss så hittar vi ett B2B-avtal som passar er.',
   },
 }
 

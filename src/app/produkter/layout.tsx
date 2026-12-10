@@ -1,15 +1,14 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Alla Produkter',
-  description: 'Handla professionella bilvårdsprodukter från Virtus & Frescura. Bilpolish, keramisk coating, fälgrengöring, bilschampo och mycket mer. B2B-priser för proffs.',
-  keywords: ['bilvårdsprodukter', 'bilpolish', 'keramisk coating', 'fälgrengöring', 'bilschampo', 'detailing produkter', 'Virtus', 'Frescura'],
+  title: { absolute: 'Bilvårdsprodukter – Frescura & Virtus | ProLux Shine', template: '%s | ProLux Shine' },
+  description: 'Handla professionella bilvårdsprodukter från Frescura och Virtus: bilschampo, avfettning, fälgrengöring, polermedel, vax och keramiskt lackskydd. B2B-priser upp till 40 % rabatt.',
+  alternates: { canonical: '/produkter' },
   openGraph: {
-    title: 'Alla Produkter | ProLuxShine',
-    description: 'Professionella bilvårdsprodukter från Virtus & Frescura. B2B-priser för detailingföretag och biltvättar.',
-    url: 'https://proluxshine.com/produkter',
+    title: 'Bilvårdsprodukter – Frescura & Virtus | ProLux Shine',
+    description: 'Professionella bilvårdsprodukter från Italien. B2B-priser för verkstäder, biltvättar och detailers.',
+    url: '/produkter',
   },
-  alternates: { canonical: 'https://proluxshine.com/produkter' },
 }
 
 export default function ProdukterLayout({ children }: { children: React.ReactNode }) {

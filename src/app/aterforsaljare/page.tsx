@@ -9,14 +9,14 @@ import { DEFAULT_CONTACT, ContactContent } from '@/lib/site-content'
 import { useSiteContent } from '@/components/site-edit/SiteEdit'
 
 const BENEFITS = [
-  { icon: BadgePercent, title: 'Priser efter volym', text: 'Prislista A, B eller C ger upp till 40 % rabatt på listpris — anpassat efter hur mycket ni köper.' },
+  { icon: BadgePercent, title: 'Priser efter volym', text: 'Prislista A, B eller C ger upp till 40 % rabatt på listpris – anpassat efter hur mycket ni köper.' },
   { icon: UserRound, title: 'Personlig säljare', text: 'En kontaktperson som känner er verksamhet, hjälper med sortimentet och kan besöka er.' },
   { icon: Truck, title: 'Snabba leveranser', text: '1–2 dagars leverans och fri frakt från 2 000 kr. Betala mot faktura.' },
   { icon: GraduationCap, title: 'Kunskap & stöd', text: 'Produktgenomgångar och guider så att ni får ut rätt resultat av varje produkt.' },
 ]
 
 const STEPS = [
-  { icon: Send, title: 'Skicka en förfrågan', text: 'Fyll i formuläret nedan — det tar en minut.' },
+  { icon: Send, title: 'Skicka en förfrågan', text: 'Fyll i formuläret nedan – det tar en minut.' },
   { icon: PhoneCall, title: 'Vi hör av oss', text: 'Inom en arbetsdag går vi igenom era behov och sätter er prislista.' },
   { icon: ShoppingBag, title: 'Beställ', text: 'Handla i webbshoppen med era priser eller via er säljare. Faktura och snabb leverans.' },
 ]
@@ -39,7 +39,7 @@ function Content() {
             <h1 className="rs-h1">Bli återförsäljare av Frescura och Virtus</h1>
             <p className="rs-lead">
               ProLuxShine är officiell distributör av två av Italiens ledande varumärken inom bilvård. För biltvättar,
-              detailers, verkstäder och butiker — med B2B-priser, personlig service och snabba leveranser.
+              detailers, verkstäder och butiker – med B2B-priser, personlig service och snabba leveranser.
             </p>
             <div className="rs-ctas">
               <button type="button" onClick={toForm} className="rs-btn rs-btn-gold">Ansök om B2B-konto <ArrowRight size={16} /></button>

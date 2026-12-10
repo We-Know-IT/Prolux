@@ -1,19 +1,21 @@
 'use client'
 export const dynamic = 'force-dynamic'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-import { PublicShell, usePublicCart } from '@/components/layout/PublicShell'
+import { PublicShell, usePublicCart, useLoginModal } from '@/components/layout/PublicShell'
 import { stockStatus } from '@/lib/stock'
-import { ShoppingCart, Truck, ShieldCheck, ChevronRight, Minus, Plus, Package } from 'lucide-react'
+import { ShoppingCart, Truck, ShieldCheck, ChevronRight, Minus, Plus, Package, Clock, Check } from 'lucide-react'
 import Link from 'next/link'
 import { popElement } from '@/lib/pop'
 import Price from '@/components/shop/Price'
+import ProductCard, { brandLabel } from '@/components/shop/ProductCard'
 
 
 function ProductDetailContent() {
   const { id } = useParams<{ id: string }>()
   const cart = usePublicCart()
+  const openLogin = useLoginModal()
   const router = useRouter()
 
   const [product, setProduct]   = useState<any>(null)
@@ -23,6 +25,14 @@ function ProductDetailContent() {
   const [qty, setQty]           = useState(1)
   const [activeTab, setActiveTab] = useState<'beskrivning'|'specifikationer'>('beskrivning')
   const [added, setAdded]       = useState(false)
+  // Show a buy bar at the bottom once the main buy button has scrolled out of view.
+  const buyRef = useRef<HTMLDivElement>(null)
+  const [showBar, setShowBar]   = useState(false)
+  useEffect(() => {
+    const el = buyRef.current; if (!el) return
+    const obs = new IntersectionObserver(([e]) => setShowBar(!e.isIntersecting && e.boundingClientRect.top < 0))
+    obs.observe(el); return () => obs.disconnect()
+  }, [product])
 
   useEffect(() => {
     const sb = createClient()
@@ -58,7 +68,7 @@ function ProductDetailContent() {
 
   if (loading) return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--shop-text2)' }}>
-      Laddar produkt...
+      Laddar produkt…
     </div>
   )
 
@@ -77,6 +87,22 @@ function ProductDetailContent() {
         @media (max-width: 860px) { .pd-grid { grid-template-columns: 1fr; gap: 32px; } }
         @media (max-width: 1200px) { .pd-card { margin: 24px 16px !important; padding: 28px 20px !important; } }
         @media (max-width: 720px) { .rel-grid { grid-template-columns: repeat(2,1fr); } }
+        .pd-login { margin: 0 0 24px; padding: 20px 22px; border-radius: 12px; border: 1px solid rgba(232,184,75,.35); background: linear-gradient(135deg, rgba(232,184,75,.12), rgba(232,184,75,.02)); max-width: 520px; }
+        .pd-login-title { font-size: 17px; font-weight: 800; color: var(--shop-text); }
+        .pd-login p { margin: 6px 0 16px; font-size: 14px; line-height: 1.6; color: var(--shop-text2); }
+        .pd-login-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+        .pd-login-main, .pd-login-alt { padding: 13px 20px; border-radius: 8px; font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit; }
+        .pd-login-main { background: #E8B84B; color: #111; border: none; }
+        .pd-login-alt { background: transparent; color: var(--shop-text); border: 1px solid var(--shop-line); }
+        .pd-login-alt:hover { border-color: rgba(255,255,255,.4); }
+        .pd-bar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 140%); z-index: 150; width: min(760px, calc(100vw - 24px)); box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 12px; border-radius: 14px; background: rgba(40,43,49,.96); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 18px 50px rgba(0,0,0,.45); backdrop-filter: blur(12px); transition: transform .35s cubic-bezier(.22,.68,0,1.1); }
+        .pd-bar.is-on { transform: translate(-50%, 0); }
+        .pd-bar-img { width: 44px; height: 44px; border-radius: 8px; background: #fff; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+        .pd-bar-img img { width: 88%; height: 88%; object-fit: contain; }
+        .pd-bar-name { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; color: var(--shop-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .pd-bar-btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 18px; border-radius: 10px; border: none; background: #E8B84B; color: #111; font-size: 14.5px; font-weight: 800; cursor: pointer; font-family: inherit; white-space: nowrap; }
+        .pd-bar-btn.is-added { background: #4CAF7D; }
+        @media (max-width: 560px) { .pd-bar-name, .pd-bar > div:nth-child(3) { display: none; } .pd-bar-btn { flex: 1; justify-content: center; } }
       `}</style>
 
       {/* Breadcrumb */}
@@ -85,8 +111,8 @@ function ProductDetailContent() {
         <ChevronRight size={12} color="#ccc" />
         <Link href="/produkter" style={{ color: 'var(--shop-text2)', fontSize: 13, textDecoration: 'none' }}>Produkter</Link>
         <ChevronRight size={12} color="#ccc" />
-        <Link href="/produkter" style={{ color: 'var(--shop-text2)', fontSize: 13, textDecoration: 'none' }}>Alla Produkter</Link>
-        <ChevronRight size={12} color="#ccc" />
+        {categoryName && <><Link href={`/produkter?kat=${encodeURIComponent(categoryName)}`} style={{ color: 'var(--shop-text2)', fontSize: 13, textDecoration: 'none' }}>{categoryName}</Link>
+        <ChevronRight size={12} color="#ccc" /></>}
         <span style={{ color: 'var(--shop-text)', fontSize: 13, fontWeight: 600 }}>{product.name}</span>
       </div>
 
@@ -94,7 +120,7 @@ function ProductDetailContent() {
       <div className="pd-card" style={{ maxWidth: 1160, margin: '24px auto', padding: '40px 32px', background: 'var(--shop-surface)', border: '1px solid var(--shop-line)', borderRadius: 10, boxShadow: '0 1px 6px rgba(0,0,0,.05)' }}>
         <div className="pd-grid">
 
-          {/* Left — Image */}
+          {/* Left – Image */}
           <div>
             <div style={{ background: '#fff', borderRadius: 8, aspectRatio: '1/1', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 40, overflow: 'hidden' }}>
               {product.image_url ? (
@@ -105,19 +131,19 @@ function ProductDetailContent() {
             </div>
           </div>
 
-          {/* Right — Info */}
+          {/* Right – Info */}
           <div>
             <p style={{ fontSize: 11, fontWeight: 700, color: 'var(--shop-text2)', textTransform: 'uppercase', letterSpacing: '.1em', margin: '0 0 8px' }}>
-              {product.brand || 'ProLuxShine'}
+              {brandLabel(product.brand)}
             </p>
-            <h1 style={{ fontSize: 'clamp(24px, 3vw, 36px)', fontWeight: 800, color: 'var(--shop-text)', margin: '0 0 10px', lineHeight: 1.15 }}>
+            <h1 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(26px, 3.2vw, 40px)', fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 10px', lineHeight: 1.15 }}>
               {product.name}
             </h1>
 
             {authUser && <p style={{ fontSize: 12, color: 'var(--shop-text2)', marginBottom: 16 }}>{isPrivate ? 'Inkl. moms' : 'Exkl. moms'} · Exkl. frakt</p>}
 
             {intro && (
-              <p style={{ fontSize: 14, color: '#444', lineHeight: 1.7, marginBottom: 28, maxWidth: 440 }}>{intro}</p>
+              <p style={{ fontSize: 15.5, color: 'var(--shop-text2)', lineHeight: 1.7, marginBottom: 28, maxWidth: 480 }}>{intro}</p>
             )}
 
             {/* Price + stock */}
@@ -127,7 +153,7 @@ function ProductDetailContent() {
             </div>
 
             {/* Qty + Add to cart (logged-in customers only) */}
-            {canShop && <div style={{ display: 'flex', gap: 12, marginBottom: 20, alignItems: 'center' }}>
+            {canShop && <div ref={buyRef} style={{ display: 'flex', gap: 12, marginBottom: 20, alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', border: '1px solid var(--shop-line)', borderRadius: 8, overflow: 'hidden' }}>
                 <button onClick={() => setQty(q => Math.max(1, q - 1))} style={{ width: 42, height: 52, border: 'none', background: 'var(--shop-surface2)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--shop-text2)' }}>
                   <Minus size={16} />
@@ -139,22 +165,32 @@ function ProductDetailContent() {
               </div>
               <button
                 onClick={e => { popElement(e.currentTarget); addToCart() }}
-                style={{ flex: 1, height: 52, background: added ? '#4CAF7D' : '#E8B84B', color: '#0F1115', border: 'none', borderRadius: 8, fontWeight: 700, fontSize: 15, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, letterSpacing: '.04em', textTransform: 'uppercase', transition: 'background .2s' }}
+                style={{ flex: 1, height: 52, background: added ? '#4CAF7D' : '#E8B84B', color: '#0F1115', border: 'none', borderRadius: 8, fontWeight: 800, fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, transition: 'background .2s' }}
               >
                 <ShoppingCart size={18} />
-                {added ? 'Tillagd!' : 'Lägg i varukorg'}
+                {added ? <><Check size={18} /> Tillagd i varukorgen</> : 'Lägg i varukorgen'}
               </button>
             </div>}
-            {!authUser && <p style={{ fontSize: 13, color: 'var(--shop-text2)', margin: '0 0 20px' }}>Logga in eller skapa ett konto för att se priset och beställa.</p>}
+            {!authUser && (
+              <div className="pd-login">
+                <div className="pd-login-title">Se ditt pris och beställ direkt</div>
+                <p>Företag får en egen prislista med upp till 40 % rabatt. Det tar en minut att skapa ett konto.</p>
+                <div className="pd-login-btns">
+                  <button type="button" onClick={() => openLogin(true, 'business')} className="pd-login-main">Skapa företagskonto</button>
+                  <button type="button" onClick={() => openLogin()} className="pd-login-alt">Logga in</button>
+                </div>
+              </div>
+            )}
 
             {/* Trust badges */}
             <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
               {[
+                { icon: Clock, text: '1–2 dagars leverans' },
                 { icon: Truck, text: 'Fri frakt över 2 000 kr' },
                 { icon: ShieldCheck, text: 'Betala mot faktura' },
               ].map(({ icon: Icon, text }) => (
-                <div key={text} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--shop-text2)' }}>
-                  <Icon size={14} color="var(--shop-text2)" />
+                <div key={text} style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13, color: 'var(--shop-text)' }}>
+                  <Icon size={15} color="#E8B84B" />
                   {text}
                 </div>
               ))}
@@ -178,7 +214,7 @@ function ProductDetailContent() {
         <div style={{ padding: '32px 0 48px', maxWidth: 600 }}>
           {activeTab === 'beskrivning' && (
             product.description ? (
-              <div style={{ fontSize: 14, color: '#444', lineHeight: 1.8, whiteSpace: 'pre-line' }}>{product.description}</div>
+              <div style={{ fontSize: 15, color: 'var(--shop-text)', opacity: .9, lineHeight: 1.8, whiteSpace: 'pre-line' }}>{product.description}</div>
             ) : (
               <p style={{ fontSize: 14, color: 'var(--shop-text2)', lineHeight: 1.8, margin: 0 }}>
                 Produktbeskrivning kommer snart. Kontakta oss om du har frågor om produkten.
@@ -207,45 +243,28 @@ function ProductDetailContent() {
         {related.length > 0 && (
           <div style={{ borderTop: '1px solid var(--shop-line)', paddingTop: 48 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
-              <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--shop-text)', margin: 0 }}>Kunder köpte även</h2>
+              <h2 style={{ fontSize: 22, fontWeight: 800, color: 'var(--shop-text)', margin: 0 }}>Andra kunder köpte även</h2>
               <Link href="/produkter" style={{ fontSize: 14, color: 'var(--shop-text2)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
                 Visa alla produkter <ChevronRight size={14} />
               </Link>
             </div>
             <div className="rel-grid">
-              {related.map(p => {
-                return (
-                  <div key={p.id} style={{ border: '1px solid var(--shop-line)', borderRadius: 8, overflow: 'hidden', background: 'var(--shop-surface)' }}>
-                    <Link href={`/produkter/${p.id}`} style={{ textDecoration: 'none', display: 'block' }}>
-                      <div style={{ background: '#fff', aspectRatio: '1/1', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-                        {p.image_url ? (
-                          <img src={p.image_url} alt={p.name} style={{ maxWidth: '80%', maxHeight: '80%', objectFit: 'contain' }} />
-                        ) : <Package size={40} strokeWidth={1} color="#bbb" />}
-                      </div>
-                    </Link>
-                    <div style={{ padding: '12px 16px' }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                        <p style={{ fontSize: 10, fontWeight: 700, color: 'var(--shop-text2)', textTransform: 'uppercase', letterSpacing: '.08em', margin: 0 }}>{p.brand || 'ProLuxShine'}</p>
-                        {(() => { const st = stockStatus(p.stock_qty); return <span style={{ fontSize: 10, fontWeight: 700, color: st.color, background: st.bg, padding: '2px 8px', borderRadius: 20 }}>{st.label}</span> })()}
-                      </div>
-                      <Link href={`/produkter/${p.id}`} style={{ textDecoration: 'none' }}>
-                        <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--shop-text)', margin: '4px 0 12px', lineHeight: 1.3 }}>{p.name}</p>
-                      </Link>
-                      <div style={{ marginBottom: 10 }}><Price listPrice={p.list_price} size="sm" /></div>
-                      {canShop && <button
-                        onClick={e => { popElement(e.currentTarget); cart.addItem({ id: p.id, name: p.name, brand: p.brand, list_price: p.list_price, image_url: p.image_url, unit: p.unit }, priceList) }}
-                        style={{ width: '100%', padding: '8px 0', background: '#E8B84B', border: 'none', borderRadius: 6, fontWeight: 700, fontSize: 13, cursor: 'pointer', color: '#0F1115', letterSpacing: '.04em', textTransform: 'uppercase' }}
-                      >
-                        KÖP NU
-                      </button>}
-                    </div>
-                  </div>
-                )
-              })}
+              {related.map(p => <ProductCard key={p.id} p={p} />)}
             </div>
           </div>
         )}
       </div>
+
+      {canShop && (
+        <div className={`pd-bar${showBar ? ' is-on' : ''}`} aria-hidden={!showBar}>
+          <div className="pd-bar-img">{product.image_url ? <img src={product.image_url} alt="" /> : <Package size={20} color="#8A8A85" strokeWidth={1} />}</div>
+          <div className="pd-bar-name">{product.name}</div>
+          <Price listPrice={product.list_price} size="sm" />
+          <button type="button" tabIndex={showBar ? 0 : -1} onClick={e => { popElement(e.currentTarget); addToCart() }} className={`pd-bar-btn${added ? ' is-added' : ''}`}>
+            {added ? <><Check size={16} /> Tillagd</> : <><ShoppingCart size={16} /> Lägg i varukorgen</>}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

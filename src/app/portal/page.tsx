@@ -139,7 +139,7 @@ function PortalContent({ user }: { user: SupaUser }) {
             </div>
             <div style={{ display: 'flex', gap: 1, background: 'var(--shop-surface2)', borderRadius: 10, overflow: 'hidden', flexWrap: 'wrap' }}>
               {[
-                { label: 'Total inköpt',  value: totalSpend ? `${fmt(totalSpend)} kr` : '—' },
+                { label: 'Totalt inköpt',  value: totalSpend ? `${fmt(totalSpend)} kr` : '—' },
                 { label: 'Ordrar i år',   value: `${ordersYear}` },
                 { label: 'Besparingar',   value: savings ? `${fmt(savings)} kr` : '—' },
               ].map(({ label, value }) => (

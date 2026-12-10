@@ -39,7 +39,7 @@ export default function VisitorTypeModal({ onChoose, onClose, onLogin, onSignup 
           <X size={18} />
         </button>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 18 }}>
-          <Image src="/logo-full-light.svg" alt="Prolux Shine" width={110} height={81} style={{ display: 'block', height: 72, width: 'auto' }} />
+          <Image src="/logo-full-light.svg" alt="ProLux Shine" width={110} height={81} style={{ display: 'block', height: 72, width: 'auto' }} />
         </div>
 
         {!perks ? (

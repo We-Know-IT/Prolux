@@ -77,7 +77,7 @@ export default function LoginPage() {
 
         {/* Logo */}
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, marginBottom: 36 }}>
-          <Image src="/logo-mark.svg" alt="Prolux Shine" width={72} height={100} priority style={{ display: 'block' }} />
+          <Image src="/logo-mark.svg" alt="ProLux Shine" width={72} height={100} priority style={{ display: 'block' }} />
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
             <span style={{ fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 400, letterSpacing: '.18em', color: 'var(--text)', textTransform: 'uppercase' }}>Prolux</span>
             <span style={{ fontFamily: 'var(--font-sans)', fontSize: 10, fontWeight: 700, letterSpacing: '.45em', color: 'var(--gold)', textTransform: 'uppercase' }}>Shine</span>

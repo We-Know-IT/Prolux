@@ -1,36 +1,31 @@
 import type { Metadata } from 'next'
 import './globals.css'
+import { SITE_URL, SITE_NAME, SHOP_LIVE } from '@/lib/seo'
 
-const BASE_URL = 'https://proluxshine.com'
+const TITLE = 'ProLux Shine – professionell bilvård från Italien'
+const DESCRIPTION = 'Officiell distributör av Frescura och Virtus i Norden. Bilschampo, avfettning, fälgrengöring, polermedel och keramiskt lackskydd för verkstäder, biltvättar och detailers. Upp till 40 % B2B-rabatt, 1–2 dagars leverans.'
 
 export const metadata: Metadata = {
-  metadataBase: new URL(BASE_URL),
-  title: {
-    default: 'ProLuxShine — Premium Bilvård för Proffs',
-    template: '%s | ProLuxShine',
-  },
-  description: 'Professionella bilvårdsprodukter för detailingföretag, biltvättar och bilverkstäder. Distributör av Virtus & Frescura i Sverige. B2B-priser, snabb leverans.',
-  keywords: ['bilvård', 'detailing', 'bilpolish', 'keramisk coating', 'bilvårdsprodukter', 'Virtus', 'Frescura', 'B2B', 'bilschampo', 'fälgrengöring'],
-  authors: [{ name: 'ProLuxShine' }],
-  creator: 'ProLuxShine',
-  publisher: 'ProLuxShine AB',
-  robots: { index: true, follow: true },
+  metadataBase: new URL(SITE_URL),
+  title: { default: TITLE, template: `%s | ${SITE_NAME}` },
+  description: DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: 'Prolux Shine AB',
+  // The new webshop is only previewed until it goes live on www: keep it out of search until then.
+  robots: SHOP_LIVE ? { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } : { index: false, follow: false },
   openGraph: {
     type: 'website',
     locale: 'sv_SE',
-    url: BASE_URL,
-    siteName: 'ProLuxShine',
-    title: 'ProLuxShine — Premium Bilvård för Proffs',
-    description: 'Professionella bilvårdsprodukter för detailingföretag, biltvättar och bilverkstäder. Distributör av Virtus & Frescura i Sverige.',
-    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'ProLuxShine' }],
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [{ url: '/og-image.jpg', width: 1200, height: 630, alt: 'ProLux Shine – professionell bilvård från Italien' }],
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'ProLuxShine — Premium Bilvård för Proffs',
-    description: 'Professionella bilvårdsprodukter för detailingföretag och biltvättar.',
-    images: ['/og-image.jpg'],
-  },
-  alternates: { canonical: BASE_URL },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: ['/og-image.jpg'] },
+  alternates: { canonical: '/' },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

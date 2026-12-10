@@ -59,7 +59,7 @@ function GuiderContent() {
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Sök guider..."
+              placeholder="Sök guider…"
               style={{ width: '100%', background: 'var(--shop-surface2)', border: '1px solid var(--shop-line)', borderRadius: 8, padding: '12px 48px 12px 16px', color: 'var(--shop-text)', fontSize: 15, boxSizing: 'border-box', outline: 'none' }}
             />
             {search && (
