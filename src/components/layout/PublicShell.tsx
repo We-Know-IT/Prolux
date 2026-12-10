@@ -128,6 +128,15 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   useEffect(() => { setMega(null) }, [pathname])
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
+  // A gold line that slides under the menu item the mouse is on (or the current page).
+  const navRef = useRef<HTMLElement>(null)
+  const [ind, setInd] = useState<{ left: number; width: number; on: boolean; sale: boolean }>({ left: 0, width: 0, on: false, sale: false })
+  const moveInd = useCallback((el: Element | null) => {
+    const nav = navRef.current
+    if (!nav || !(el instanceof HTMLElement)) { setInd(i => ({ ...i, on: false })); return }
+    setInd({ left: el.offsetLeft + 14, width: Math.max(0, el.offsetWidth - 28), on: true, sale: el.classList.contains('pub-cat-sale') })
+  }, [])
+  const restInd = useCallback(() => moveInd(navRef.current?.querySelector('.pub-cat.is-active') ?? null), [moveInd])
   // The chosen category, marked in the menu (read after load: the address is not known on the server).
   const [activeCat, setActiveCat] = useState<string | null>(null)
   useEffect(() => {
@@ -199,6 +208,8 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
       setStaffName(staff?.full_name || null)
     }
   }
+
+  useEffect(() => { const t = setTimeout(restInd, 50); return () => clearTimeout(t) }, [pathname, restInd])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40)
@@ -363,14 +374,14 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
       <button onClick={() => setUserDropOpen(o => !o)} aria-label="Mitt konto" className="pub-icon-btn" style={{ gap: 8, width: 'auto', padding: '0 10px' }}>
         <User size={20} />
         <span className="pub-user-name">{displayName}</span>
-        {priceList && priceList !== 'Standard' && <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 4, background: 'rgba(232,184,75,.18)', color: '#E8B84B', fontWeight: 800 }}>{priceList}</span>}
+        {priceList && priceList !== 'Standard' && <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 4, background: 'rgba(232,184,75,.22)', color: '#8A6410', fontWeight: 800 }}>{priceList}</span>}
         <ChevronDown size={14} />
       </button>
       {userDropOpen && (
         <div className="pub-drop" style={{ right: 0, width: 230 }}>
-          <div style={{ padding: '12px 16px', borderBottom: '1px solid rgba(255,255,255,.08)', fontSize: 12, color: '#A8A8A3' }}>
+          <div style={{ padding: '12px 16px', borderBottom: '1px solid rgba(22,23,27,.08)', fontSize: 12, color: '#6B6E75' }}>
             {authUser.email}
-            {customer?.company && <div style={{ fontWeight: 700, color: '#EDEDEA', marginTop: 2 }}>{customer.company}</div>}
+            {customer?.company && <div style={{ fontWeight: 700, color: '#16171B', marginTop: 2 }}>{customer.company}</div>}
           </div>
           {isCustomer && <>
             <button className="pub-drop-item" onClick={() => { setUserDropOpen(false); goPortal() }}><Package size={15} color="#E8B84B" /> Min portal</button>
@@ -378,7 +389,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
           </>}
           {role === 'admin' && <button className="pub-drop-item" onClick={goToPortal}><Package size={15} color="#E8B84B" /> Admin</button>}
           {role === 'crm' && <button className="pub-drop-item" onClick={goToPortal}><Package size={15} color="#E8B84B" /> CRM</button>}
-          <button className="pub-drop-item" onClick={handleLogout} style={{ color: '#FF6B6B', borderTop: '1px solid rgba(255,255,255,.08)' }}><LogOut size={15} /> Logga ut</button>
+          <button className="pub-drop-item" onClick={handleLogout} style={{ color: '#C62F3E', borderTop: '1px solid rgba(22,23,27,.08)' }}><LogOut size={15} /> Logga ut</button>
         </div>
       )}
     </div>
@@ -390,7 +401,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
 
   return (
     <CartContext.Provider value={cartCtx}>
-    <div style={{ minHeight: '100vh', background: 'var(--shop-bg)', display: 'flex', flexDirection: 'column', color: 'var(--shop-text)', position: 'relative', ...(TONES[tone] as unknown as React.CSSProperties),
+    <div className={pathname === '/' ? 'pub-home' : undefined} style={{ minHeight: '100vh', background: 'var(--shop-bg)', display: 'flex', flexDirection: 'column', color: 'var(--shop-text)', position: 'relative', ...(TONES[tone] as unknown as React.CSSProperties),
       ['--shop-heading' as string]: headingFont.family, ['--font-sans' as string]: bodyFont.family, fontFamily: bodyFont.family,
       ['--shop-heading-case' as string]: headingFont.upper ? 'uppercase' : 'none', ['--shop-heading-track' as string]: headingFont.upper ? '.01em' : '-.03em' }}>
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
@@ -416,7 +427,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
 
       {/* ── Header: a thin info bar, then one clean row – logo, the menu in
              the middle, and search, account, cart and the reseller button ── */}
-      <header className={`pub-header${scrolled ? ' is-scrolled' : ''}`}>
+      <header className={`pub-header${scrolled ? ' is-scrolled' : ''}${pathname === '/' && !scrolled && !mega && !searchOpen && !menuOpen ? ' is-over' : ''}`}>
         <div className="pub-bar">
           <div className="pub-bar-inner">
             <span className={`pub-bar-usp${authUser ? '' : ' pub-hide-xs'}`}><Check size={13} /> Fri frakt över 2 000 kr</span>
@@ -430,11 +441,13 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
 
         <div className="pub-header-inner">
           <Link href="/" className="pub-logo" aria-label="ProLux Shine – startsidan">
-            <Image src="/logo.svg" alt="ProLux Shine" width={166} height={30} priority style={{ display: 'block', height: 30, width: 'auto' }} />
+            <Image src="/logo-dark.svg" alt="ProLux Shine" width={166} height={30} priority className="pub-logo-dark" style={{ height: 30, width: 'auto' }} />
+            <Image src="/logo.svg" alt="" aria-hidden width={166} height={30} priority className="pub-logo-light" style={{ height: 30, width: 'auto' }} />
           </Link>
 
           {/* Main menu: Produkter and Varumärken open a big menu */}
-          <nav className="pub-cats" aria-label="Huvudmeny" onMouseLeave={closeMegaSoon}>
+          <nav ref={navRef} className="pub-cats" aria-label="Huvudmeny" onMouseLeave={() => { closeMegaSoon(); restInd() }} onMouseOver={e => moveInd((e.target as Element).closest('.pub-cat'))}>
+            <span className={`pub-ind${ind.on ? ' is-on' : ''}${ind.sale ? ' is-sale' : ''}`} style={{ transform: `translateX(${ind.left}px)`, width: ind.width }} aria-hidden />
             <button className={`pub-cat pub-cat-btn${mega === 'products' || pathname.startsWith('/produkter') ? ' is-active' : ''}${mega === 'products' ? ' is-open' : ''}`} aria-expanded={mega === 'products'}
               onMouseEnter={() => openMega('products')} onClick={() => setMega(m => m === 'products' ? null : 'products')}>
               Produkter <ChevronDown size={14} className="pub-chev" />
@@ -443,7 +456,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
               onMouseEnter={() => openMega('brands')} onClick={() => setMega(m => m === 'brands' ? null : 'brands')}>
               Varumärken <ChevronDown size={14} className="pub-chev" />
             </button>
-            <Link href="/produkter?kampanj=1" className="pub-cat pub-cat-sale" onMouseEnter={closeMegaSoon}>Kampanj <i /></Link>
+            <Link href="/produkter?kampanj=1" className="pub-cat pub-cat-sale" onMouseEnter={closeMegaSoon}>Kampanj</Link>
             {NAV_MORE.filter(n => n.href !== '/aterforsaljare').map(n => (
               <Link key={n.href} href={n.href} onMouseEnter={closeMegaSoon}
                 className={`pub-cat${!n.href.includes('#') && pathname.startsWith(n.href) ? ' is-active' : ''}`}>{n.label}</Link>
@@ -463,7 +476,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                 {count > 0 && <span className="pub-count">{count}</span>}
               </button>
             )}
-            {!authUser && <Link href="/aterforsaljare" className="pub-cta pub-hide-md">Bli återförsäljare</Link>}
+            {!authUser && <Link href="/aterforsaljare" className="pub-cta pub-hide-md">Bli återförsäljare <ArrowRight size={15} /></Link>}
             <button onClick={() => setMenuOpen(o => !o)} className="pub-icon-btn pub-burger" aria-label="Meny" aria-expanded={menuOpen}>
               {menuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
@@ -492,7 +505,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                 <div className="pub-mega-side">
                   <div className="pub-mega-title">Handla</div>
                   <Link href="/produkter" className="pub-mega-big">Alla produkter <ArrowRight size={16} /></Link>
-                  <Link href="/produkter?kampanj=1" className="pub-mega-big" style={{ color: '#FF6B76' }}>Kampanjer <ArrowRight size={16} /></Link>
+                  <Link href="/produkter?kampanj=1" className="pub-mega-big" style={{ color: '#C62F3E' }}>Kampanjer <ArrowRight size={16} /></Link>
                   <Link href="/aterforsaljare" className="pub-mega-big">Företagspriser <ArrowRight size={16} /></Link>
                 </div>
                 <div className="pub-mega-cats">
@@ -518,7 +531,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                   </Link>
                 ))}
                 <Link href="/om-oss" className="pub-brand-card">
-                  <Image src="/logo.svg" alt="ProLux Shine" width={166} height={30} style={{ height: 28, width: 'auto' }} />
+                  <Image src="/logo-dark.svg" alt="ProLux Shine" width={166} height={30} style={{ height: 28, width: 'auto' }} />
                   <span>Officiell distributör i Norden – personlig service och snabba leveranser.</span>
                   <span className="pub-brand-more">Om ProLux Shine <ArrowRight size={14} /></span>
                 </Link>
@@ -538,7 +551,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
           <div className="pub-mm-title">Produkter</div>
           <Link href="/produkter" onClick={() => setMenuOpen(false)} className="pub-mm-link">Alla produkter <ChevronRight size={16} /></Link>
           {navCats.map(c => <Link key={c.id} href={`/produkter?kategori=${c.id}`} onClick={() => setMenuOpen(false)} className="pub-mm-link">{c.name} <ChevronRight size={16} /></Link>)}
-          <Link href="/produkter?kampanj=1" onClick={() => setMenuOpen(false)} className="pub-mm-link" style={{ color: '#FF6B76' }}>Kampanj <ChevronRight size={16} /></Link>
+          <Link href="/produkter?kampanj=1" onClick={() => setMenuOpen(false)} className="pub-mm-link" style={{ color: '#C62F3E' }}>Kampanj <ChevronRight size={16} /></Link>
           <div className="pub-mm-title">Varumärken</div>
           {BRANDS.map(b => <Link key={b.q} href={`/produkter?q=${b.q}`} onClick={() => setMenuOpen(false)} className="pub-mm-link">{b.q} <ChevronRight size={16} /></Link>)}
           <div className="pub-mm-title">ProLux Shine</div>
@@ -551,7 +564,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                 <button onClick={() => { setCartOpen(true); setMenuOpen(false) }} className="pub-mm-btn"><ShoppingCart size={17} /> Varukorg {count > 0 && `(${count})`}</button>
               )}
               <button onClick={() => { goToPortal(); setMenuOpen(false) }} className="pub-mm-btn is-gold"><Package size={17} /> {role === 'admin' ? 'Admin' : role === 'crm' ? 'CRM' : 'Min portal'}</button>
-              <button onClick={handleLogout} className="pub-mm-btn" style={{ color: '#FF6B6B', borderColor: 'rgba(255,107,107,.35)' }}><LogOut size={15} /> Logga ut</button>
+              <button onClick={handleLogout} className="pub-mm-btn" style={{ color: '#C62F3E', borderColor: 'rgba(198,47,62,.35)' }}><LogOut size={15} /> Logga ut</button>
             </>
           ) : (
             <>
@@ -882,60 +895,85 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-foot-bottom p { margin: 0; font-size: 13px; color: rgba(243,241,236,.62); }
         @media (max-width: 960px) { .pub-foot-grid { grid-template-columns: 1fr 1fr; } .pub-foot-brand { grid-column: 1 / -1; } }
         @media (max-width: 520px) { .pub-foot-grid { grid-template-columns: 1fr 1fr; gap: 28px 20px; } .pub-foot-grid > div:last-child { grid-column: 1 / -1; } .pub-foot-cta-btns { width: 100%; } .pub-foot-btn { flex: 1; justify-content: center; } }
-        .pub-header { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: rgba(24,26,30,.92); backdrop-filter: saturate(160%) blur(18px); -webkit-backdrop-filter: saturate(160%) blur(18px); border-bottom: 1px solid rgba(255,255,255,.07); transition: box-shadow .25s, background .25s; }
-        .pub-header.is-scrolled { background: rgba(22,23,27,.97); box-shadow: 0 10px 30px rgba(0,0,0,.4); }
-        .pub-bar { background: #121316; border-bottom: 1px solid rgba(255,255,255,.06); }
-        .pub-bar-inner { max-width: 1320px; margin: 0 auto; padding: 0 24px; height: 36px; display: flex; align-items: center; justify-content: center; gap: 34px; }
-        .pub-bar-usp { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 500; letter-spacing: .02em; color: rgba(243,241,236,.82); white-space: nowrap; background: none; border: none; padding: 0; font-family: inherit; }
-        .pub-bar-usp svg { color: #E8B84B; }
-        .pub-bar-offer { cursor: pointer; color: #F3F1EC; }
-        .pub-bar-offer u { text-decoration-color: #E8B84B; text-underline-offset: 3px; color: #E8B84B; }
-        .pub-bar-phone { position: absolute; right: max(24px, calc((100vw - 1320px) / 2 + 24px)); display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: rgba(243,241,236,.82); text-decoration: none; }
-        .pub-bar-phone:hover { color: #E8B84B; }
-        .pub-header-inner { position: relative; max-width: 1320px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; height: 76px; }
+        .pub-header { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: rgba(251,250,247,.97); backdrop-filter: saturate(160%) blur(18px); -webkit-backdrop-filter: saturate(160%) blur(18px); border-bottom: 1px solid rgba(22,23,27,.08); color: #16171B; transition: background .45s ease, box-shadow .45s ease, border-color .45s ease; }
+        .pub-header.is-scrolled { box-shadow: 0 8px 30px rgba(22,23,27,.12); }
+        .pub-bar { background: #EDE5D3; border-bottom: 1px solid rgba(22,23,27,.06); overflow: hidden; }
+        .pub-bar-inner { position: relative; max-width: 1320px; margin: 0 auto; padding: 0 24px; height: 36px; display: flex; align-items: center; justify-content: center; gap: 36px; transition: height .4s cubic-bezier(.2,.7,.2,1); }
+        .pub-bar-usp { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; color: #3B3429; white-space: nowrap; background: none; border: none; padding: 0; font-family: inherit; }
+        .pub-bar-usp svg { color: #A47712; }
+        .pub-bar-offer { cursor: pointer; }
+        .pub-bar-offer u { text-decoration-color: #A47712; text-underline-offset: 3px; font-weight: 700; }
+        .pub-bar-phone { position: absolute; right: 24px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #3B3429; text-decoration: none; }
+        .pub-bar-phone:hover { color: #A47712; }
+        .pub-header-inner { position: relative; max-width: 1320px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; height: 76px; transition: height .4s cubic-bezier(.2,.7,.2,1); }
         .pub-logo { display: flex; align-items: center; justify-self: start; }
-        .pub-cats { display: flex; align-items: center; gap: 6px; height: 76px; }
-        .pub-cat { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 76px; padding: 0 12px; font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: rgba(243,241,236,.86); text-decoration: none; white-space: nowrap; background: none; border: none; cursor: pointer; font-family: inherit; transition: color .2s; }
-        .pub-cat::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 20px; height: 1.5px; background: #E8B84B; transform: scaleX(0); transform-origin: left; transition: transform .25s ease; }
-        .pub-cat:hover, .pub-cat.is-open { color: #fff; }
-        .pub-cat:hover::after, .pub-cat.is-active::after, .pub-cat.is-open::after { transform: scaleX(1); }
-        .pub-cat.is-active { color: #fff; }
-        .pub-chev { opacity: .6; transition: transform .2s; margin-right: -2px; }
+        .pub-cats { position: relative; display: flex; align-items: center; gap: 4px; height: 100%; }
+        .pub-cat { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 100%; padding: 0 14px; font-size: 15.5px; font-weight: 500; color: #2A2C31; text-decoration: none; white-space: nowrap; background: none; border: none; cursor: pointer; font-family: inherit; transition: color .2s; }
+                .pub-cat:hover, .pub-cat.is-open, .pub-cat.is-active { color: #000; }
+                .pub-chev { opacity: .55; transition: transform .2s; }
         .pub-cat-btn[aria-expanded="true"] .pub-chev { transform: rotate(180deg); }
-        .pub-cat-sale { color: #FF8A94; }
-        .pub-cat-sale:hover { color: #FFB0B7; }
-        .pub-cat-sale i { width: 6px; height: 6px; border-radius: 50%; background: #FF4D5E; box-shadow: 0 0 8px #FF4D5E; display: inline-block; margin-top: -10px; }
-        .pub-cat-sale::after { background: #FF4D5E; }
-        .pub-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; justify-self: end; }
-        .pub-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; background: transparent; border: none; color: #F3F1EC; cursor: pointer; font-size: 14px; font-weight: 600; font-family: inherit; white-space: nowrap; transition: background .2s, color .2s; }
-        .pub-icon-btn:hover, .pub-icon-btn.is-on { background: rgba(255,255,255,.08); color: #E8B84B; }
+        .pub-cat-sale { color: #C62F3E; font-weight: 600; }
+        .pub-cat-sale:hover { color: #A21F2D; }
+                .pub-actions { display: flex; align-items: center; justify-content: flex-end; gap: 2px; justify-self: end; }
+        .pub-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; background: transparent; border: none; color: #16171B; cursor: pointer; font-size: 14.5px; font-weight: 600; font-family: inherit; white-space: nowrap; transition: background .2s, color .2s; }
+        .pub-icon-btn:hover, .pub-icon-btn.is-on { background: rgba(22,23,27,.06); }
         .pub-user-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
-        .pub-count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #E8B84B; color: #111; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-sizing: border-box; box-shadow: 0 0 0 2px #1E2025; }
-        .pub-cta { margin-left: 10px; display: inline-flex; align-items: center; height: 40px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(232,184,75,.65); color: #E8B84B; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: background .2s, color .2s; }
+        .pub-count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: #E8B84B; color: #111; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; box-sizing: border-box; box-shadow: 0 0 0 2px #FBFAF7; }
+        .pub-cta { margin-left: 12px; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 999px; background: #16171B; color: #fff; font-size: 14.5px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background .2s, color .2s; }
         .pub-cta:hover { background: #E8B84B; color: #111; }
-        .pub-search { display: flex; align-items: center; border: 1px solid rgba(255,255,255,.16); border-radius: 12px; padding: 0 6px 0 14px; background: rgba(255,255,255,.04); }
+        .pub-ind { position: absolute; left: 0; bottom: calc(50% - 17px); height: 2px; border-radius: 2px; background: #E8B84B; opacity: 0; pointer-events: none; transition: transform .35s cubic-bezier(.2,.7,.2,1), width .35s cubic-bezier(.2,.7,.2,1), opacity .25s, background .25s; }
+        .pub-ind.is-on { opacity: 1; }
+        .pub-ind.is-sale { background: #C62F3E; }
+        .pub-logo-light { display: none !important; }
+        .pub-logo-dark { display: block; }
+        .pub-header.is-scrolled .pub-bar-inner { height: 0; }
+        .pub-header.is-scrolled .pub-header-inner { height: 64px; }
+        /* Start page: see-through over the hero until you scroll */
+        .pub-header.is-over { background: linear-gradient(to bottom, rgba(12,13,15,.55), rgba(12,13,15,0)); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom-color: rgba(255,255,255,.14); }
+        .pub-header.is-over .pub-logo-dark { display: none !important; }
+        .pub-header.is-over .pub-logo-light { display: block !important; }
+        .pub-header.is-over .pub-cat { color: rgba(255,255,255,.92); }
+        .pub-header.is-over .pub-cat:hover, .pub-header.is-over .pub-cat.is-active { color: #fff; }
+        .pub-header.is-over .pub-cat-sale { color: #FF9AA3; }
+        .pub-header.is-over .pub-icon-btn { color: #fff; }
+        .pub-header.is-over .pub-icon-btn:hover { background: rgba(255,255,255,.14); }
+        .pub-header.is-over .pub-count { box-shadow: none; }
+        .pub-header.is-over .pub-cta { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); backdrop-filter: blur(8px); }
+        .pub-header.is-over .pub-cta:hover { background: #E8B84B; color: #111; box-shadow: none; }
+        .pub-home .pub-main { padding-top: 36px !important; }
+        @keyframes megaIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+        .pub-mega { animation: megaIn .3s cubic-bezier(.2,.7,.2,1) both !important; transform-origin: top; }
+        .pub-mega-inner > * { animation: megaIn .45s cubic-bezier(.2,.7,.2,1) both; }
+        .pub-mega-inner > *:nth-child(2) { animation-delay: .06s; }
+        .pub-mega-inner > *:nth-child(3) { animation-delay: .12s; }
+        .pub-mega-grid > *, .pub-mega-side > a { animation: megaIn .4s cubic-bezier(.2,.7,.2,1) both; }
+        .pub-mega-grid > *:nth-child(2), .pub-mega-side > a:nth-of-type(2) { animation-delay: .04s; } .pub-mega-grid > *:nth-child(3), .pub-mega-side > a:nth-of-type(3) { animation-delay: .08s; }
+        .pub-mega-grid > *:nth-child(4) { animation-delay: .12s; } .pub-mega-grid > *:nth-child(5) { animation-delay: .16s; } .pub-mega-grid > *:nth-child(6) { animation-delay: .2s; } .pub-mega-grid > *:nth-child(7) { animation-delay: .24s; } .pub-mega-grid > *:nth-child(n+8) { animation-delay: .28s; }
+        @media (prefers-reduced-motion: reduce) { .pub-mega, .pub-mega-inner > *, .pub-mega-grid > *, .pub-mega-side > a { animation: none !important; } .pub-ind, .pub-header, .pub-header-inner, .pub-bar-inner { transition: none; } }
+        .pub-search { display: flex; align-items: center; border: 1px solid rgba(22,23,27,.14); border-radius: 12px; padding: 0 6px 0 14px; background: #fff; }
         .pub-search:focus-within { border-color: #E8B84B; }
-        .pub-search input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #EDEDEA; font-size: 16px; padding: 14px 2px; font-family: inherit; }
+        .pub-search input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #16171B; font-size: 16px; padding: 14px 2px; font-family: inherit; }
         .pub-search input::placeholder { color: #8A8C93; }
-        .pub-search button { background: none; border: none; color: #C9C9C4; cursor: pointer; padding: 8px; display: flex; }
-        .pub-searchpanel { border-top: 1px solid rgba(255,255,255,.06); background: var(--shop-deep); padding: 26px 24px 28px; animation: fadeIn .15s ease; }
-        .pub-searchpanel-form { max-width: 820px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 0 6px 0 18px; height: 60px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); color: #B9BBC1; }
+        .pub-search button { background: none; border: none; color: #4A4D55; cursor: pointer; padding: 8px; display: flex; }
+        .pub-searchpanel { border-top: 1px solid rgba(22,23,27,.07); background: #F4F1EB; padding: 26px 24px 28px; animation: fadeIn .15s ease; }
+        .pub-searchpanel-form { max-width: 820px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 0 6px 0 18px; height: 60px; border-radius: 14px; background: #fff; border: 1px solid rgba(22,23,27,.12); color: #6B6E75; box-shadow: 0 8px 24px rgba(22,23,27,.06); }
         .pub-searchpanel-form:focus-within { border-color: #E8B84B; }
-        .pub-searchpanel-form input { flex: 1; min-width: 0; height: 100%; background: transparent; border: none; outline: none; color: #F3F1EC; font-size: 17px; font-family: inherit; }
+        .pub-searchpanel-form input { flex: 1; min-width: 0; height: 100%; background: transparent; border: none; outline: none; color: #16171B; font-size: 17px; font-family: inherit; }
         .pub-searchpanel-form input::placeholder { color: #8A8C93; }
-        .pub-searchpanel-btn { height: 46px; padding: 0 22px; border-radius: 10px; border: none; background: #E8B84B; color: #111; font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit; }
-        .pub-searchpanel-tags { max-width: 820px; margin: 14px auto 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: #8A8C93; }
-        .pub-searchpanel-tags a { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); color: #D5D6DA; text-decoration: none; }
-        .pub-searchpanel-tags a:hover { border-color: #E8B84B; color: #E8B84B; }
-        .pub-mega { position: absolute; left: 0; right: 0; top: 100%; background: var(--shop-deep); border-top: 1px solid rgba(255,255,255,.06); border-bottom: 1px solid rgba(255,255,255,.08); box-shadow: 0 30px 60px rgba(0,0,0,.55); animation: fadeIn .15s ease; }
+        .pub-searchpanel-btn { height: 46px; padding: 0 22px; border-radius: 10px; border: none; background: #16171B; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .pub-searchpanel-btn:hover { background: #E8B84B; color: #111; }
+        .pub-searchpanel-tags { max-width: 820px; margin: 14px auto 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: #6B6E75; }
+        .pub-searchpanel-tags a { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(22,23,27,.14); background: #fff; color: #2A2C31; text-decoration: none; }
+        .pub-searchpanel-tags a:hover { border-color: #E8B84B; color: #000; }
+        .pub-mega { position: absolute; left: 0; right: 0; top: 100%; background: #FBFAF7; border-top: 1px solid rgba(22,23,27,.07); border-bottom: 1px solid rgba(22,23,27,.08); box-shadow: 0 30px 60px rgba(22,23,27,.18); animation: fadeIn .15s ease; }
         .pub-mega-inner { max-width: 1320px; margin: 0 auto; padding: 30px 24px 34px; display: grid; grid-template-columns: 220px 1fr 300px; gap: 40px; }
-        .pub-mega-title { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8A8A85; margin-bottom: 14px; }
+        .pub-mega-title { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8A6410; margin-bottom: 14px; }
         .pub-mega-side { display: flex; flex-direction: column; }
-        .pub-mega-big { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; font-size: 18px; font-weight: 700; color: #EDEDEA; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.07); }
-        .pub-mega-big:hover { color: #E8B84B; }
+        .pub-mega-big { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; font-size: 18px; font-weight: 700; color: #16171B; text-decoration: none; border-bottom: 1px solid rgba(22,23,27,.08); }
+        .pub-mega-big:hover { color: #A47712; }
         .pub-mega-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 24px; }
-        .pub-mega-link { padding: 9px 0; font-size: 15px; color: #C9C9C4; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.05); }
-        .pub-mega-link:hover { color: #fff; padding-left: 4px; transition: padding .15s; }
+        .pub-mega-link { padding: 9px 0; font-size: 15px; color: #3A3D44; text-decoration: none; border-bottom: 1px solid rgba(22,23,27,.06); }
+        .pub-mega-link:hover { color: #000; padding-left: 4px; transition: padding .15s; }
         .pub-mega-card { position: relative; display: block; border-radius: 8px; overflow: hidden; min-height: 200px; text-decoration: none; }
         .pub-mega-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
         .pub-mega-card:hover img { transform: scale(1.05); }
@@ -944,23 +982,23 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-mega-card-text small { font-size: 12px; color: #E8B84B; font-weight: 700; }
         .pub-mega-card-text strong { font-size: 20px; font-weight: 800; letter-spacing: -.01em; }
         .pub-mega-brands { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .pub-brand-card { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px; border-radius: 10px; background: var(--shop-surface); border: 1px solid rgba(255,255,255,.08); text-decoration: none; color: #A8A8A3; font-size: 14px; line-height: 1.55; min-height: 150px; }
+        .pub-brand-card { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px; border-radius: 10px; background: #fff; border: 1px solid rgba(22,23,27,.08); text-decoration: none; color: #5E6168; font-size: 14px; line-height: 1.55; min-height: 150px; }
         .pub-brand-card:hover { border-color: rgba(232,184,75,.45); }
-        .pub-brand-more { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; color: #E8B84B; font-weight: 700; font-size: 13px; }
+        .pub-brand-more { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; color: #8A6410; font-weight: 700; font-size: 13px; }
         .pub-pill { display: inline-flex; align-items: center; gap: 7px; margin-left: 8px; padding: 7px 16px; border-radius: 999px; background: linear-gradient(#2A2A2F, #1B1B1F); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); color: #EDEDEA; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; font-family: inherit; }
         .pub-pill:hover { border-color: rgba(255,255,255,.3); }
         .pub-pill-sale { margin-left: auto; }
         .pub-pill-sale i { width: 9px; height: 9px; border-radius: 50%; background: #FF4D5E; box-shadow: 0 0 10px #FF4D5E; display: inline-block; }
-        .pub-drop { position: absolute; top: calc(100% + 6px); background: var(--shop-surface); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.5); overflow: hidden; z-index: 999; }
-        .pub-drop-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 12px 16px; background: transparent; border: none; font-size: 14px; color: #EDEDEA; cursor: pointer; text-align: left; text-decoration: none; font-family: inherit; box-sizing: border-box; }
-        .pub-drop-item:hover { background: rgba(255,255,255,.06); }
+        .pub-drop { position: absolute; top: calc(100% + 6px); background: #fff; border: 1px solid rgba(22,23,27,.1); border-radius: 12px; box-shadow: 0 16px 40px rgba(22,23,27,.16); overflow: hidden; z-index: 999; }
+        .pub-drop-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 12px 16px; background: transparent; border: none; font-size: 14px; color: #16171B; cursor: pointer; text-align: left; text-decoration: none; font-family: inherit; box-sizing: border-box; }
+        .pub-drop-item:hover { background: rgba(22,23,27,.05); }
         .pub-burger { display: none; }
-        @media (max-width: 1180px) { .pub-hide-md { display: none !important; } .pub-mega-inner { grid-template-columns: 200px 1fr; } .pub-mega-card { display: none; } .pub-cat { padding: 0 9px; letter-spacing: .07em; } .pub-cat::after { left: 9px; right: 9px; } }
+        @media (max-width: 1180px) { .pub-hide-md { display: none !important; } .pub-mega-inner { grid-template-columns: 200px 1fr; } .pub-mega-card { display: none; } .pub-cat { padding: 0 10px; font-size: 15px; } }
         .pub-main { padding-top: 112px; }
-        .pub-mobile-menu { position: fixed; top: 64px; left: 0; right: 0; bottom: 0; background: var(--shop-bg); z-index: 199; padding: 16px 20px 40px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; animation: fadeIn .15s ease; }
-        .pub-mm-title { font-size: 11px; font-weight: 800; color: #8A8A85; text-transform: uppercase; letter-spacing: .12em; margin: 14px 4px 4px; }
-        .pub-mm-link { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px; border-bottom: 1px solid rgba(255,255,255,.06); color: #EDEDEA; font-size: 16px; font-weight: 500; text-decoration: none; }
-        .pub-mm-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 20px; margin-top: 8px; border-radius: 10px; background: transparent; border: 1px solid rgba(255,255,255,.16); color: #EDEDEA; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .pub-mobile-menu { position: fixed; top: 64px; left: 0; right: 0; bottom: 0; background: #FBFAF7; z-index: 199; padding: 16px 20px 40px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; animation: fadeIn .15s ease; }
+        .pub-mm-title { font-size: 11px; font-weight: 800; color: #8A6410; text-transform: uppercase; letter-spacing: .12em; margin: 14px 4px 4px; }
+        .pub-mm-link { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px; border-bottom: 1px solid rgba(22,23,27,.07); color: #16171B; font-size: 16px; font-weight: 500; text-decoration: none; }
+        .pub-mm-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 15px 20px; margin-top: 8px; border-radius: 10px; background: transparent; border: 1px solid rgba(22,23,27,.16); color: #16171B; font-size: 16px; font-weight: 700; cursor: pointer; font-family: inherit; }
         .pub-mm-btn.is-gold { background: #E8B84B; border-color: #E8B84B; color: #111; }
         @media (max-width: 1020px) {
           .pub-header-inner { grid-template-columns: auto 1fr; height: 64px; gap: 12px; padding: 0 14px; }
@@ -970,6 +1008,8 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
           .pub-burger { display: inline-flex; }
           .pub-main { padding-top: 96px; }
           .pub-mobile-menu { top: 96px !important; }
+          .pub-home .pub-main { padding-top: 32px !important; }
+          .pub-header.is-scrolled .pub-header-inner { height: 64px; }
         }
         @media (max-width: 600px) {
           .pub-hide-xs { display: none !important; }

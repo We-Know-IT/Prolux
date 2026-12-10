@@ -325,6 +325,15 @@ input, select, textarea, button { font-family: inherit; }
   .pcard-add-label { display: none; }
 }
 
+/* Mouse tilt with a light sweep on the product cards (pointer devices only). */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pcard { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .25s ease, box-shadow .25s ease; }
+  .pcard:hover { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px); transition: transform .12s linear, border-color .25s ease, box-shadow .25s ease; }
+  .pcard::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.22), rgba(255,255,255,0) 45%); }
+  .pcard:hover::after { opacity: 1; }
+}
+
 /* A light section inside the dark shop (e.g. the start page's product band):
    white cards on warm off-white, so the products are what the eye lands on. */
 .tone-light { --shop-bg: #F1EEE7; --shop-surface: #FFFFFF; --shop-surface2: #F4F1EB; --shop-line: rgba(30,32,37,.09);

@@ -396,14 +396,36 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLo
 
   const slide = heroText[current]
 
+  // Parallax: the picture moves at a third of the scroll speed and the text
+  // fades out a little as the hero leaves the screen.
+  const layerRef = useRef<HTMLDivElement>(null)
+  const textRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    const onScroll = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        const y = Math.min(window.scrollY, 1000)
+        if (layerRef.current) layerRef.current.style.transform = `translate3d(0, ${y * 0.32}px, 0)`
+        if (textRef.current) { textRef.current.style.transform = `translate3d(0, ${y * 0.12}px, 0)`; textRef.current.style.opacity = String(Math.max(0, 1 - y / 700)) }
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf) }
+  }, [])
+
   return (
     <section className="hero">
-      {/* Background images – smooth crossfade, all always mounted */}
+      {/* Background images – smooth crossfade, all always mounted; the layer
+          drifts slower than the page when scrolling (parallax). */}
+      <div ref={layerRef} className="hero-layer">
       {slides.map((src, i) => (
         <div key={i} style={{ position: 'absolute', inset: 0, opacity: i === current ? 1 : 0, transition: 'opacity 1.2s ease-in-out', zIndex: i === current ? 1 : 0, overflow: 'hidden' }}>
           <img src={src} alt="" className={i === current ? 'hero-kb' : undefined} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'right center', display: 'block' }} />
         </div>
       ))}
+      </div>
 
       <EditableImage doc="home" path={`hero.${current}.image_url`} bucket="hero-images" top={140} />
 
@@ -413,7 +435,7 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLo
       <div style={{ position: 'absolute', inset: 0, zIndex: 2, background: 'linear-gradient(90deg, rgba(24,26,30,.88) 0%, rgba(24,26,30,.62) 40%, rgba(24,26,30,.12) 72%, rgba(24,26,30,0) 100%)' }} />
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 160, zIndex: 2, background: 'linear-gradient(to top, var(--shop-bg), transparent)' }} />
 
-      <div className="hero-inner">
+      <div className="hero-inner" ref={textRef}>
         <div key={current} style={{ animation: 'fadeUp .5s ease', maxWidth: 760 }}>
           <p className="hero-label"><EditableText doc="home" path={`hero.${current}.label`} value={slide.label} /></p>
           <h1 className="hero-title"><EditableText doc="home" path={`hero.${current}.heading`} value={slide.heading} multiline /></h1>
@@ -889,6 +911,16 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
   const team = siteHome.team ?? DEFAULT_TEAM
   const faq = (siteHome.faq ?? DEFAULT_FAQ).map((f, at) => ({ ...f, at })).filter(f => editingSite || f.q.trim())
   const [openFaq, setOpenFaq] = useState<number | null>(0)
+
+  // Sections below the fold glide in as they scroll into view.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
+    const els = Array.from(document.querySelectorAll<HTMLElement>('.home-sec, .prod-band-inner, .statement-inner, .brand-strip'))
+      .filter(el => el.getBoundingClientRect().top > window.innerHeight * 0.9)
+    const obs = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-in'); obs.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' })
+    els.forEach(el => { el.classList.add('rv'); obs.observe(el) })
+    return () => obs.disconnect()
+  }, [])
   const guides = useSiteContent<GuidesContent>('guides', DEFAULT_GUIDES).items.slice(0, 3)
   // Newest first (products marked "Ny" lead), and best sellers (marked "Storsäljare" first).
   const newest = [...products].sort((a, b) => Number(b.badge === 'new') - Number(a.badge === 'new') || String(b.created_at || '').localeCompare(String(a.created_at || ''))).slice(0, 12)
@@ -1199,7 +1231,9 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .statement-sub { margin: 0 0 30px; max-width: 520px; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.6; color: rgba(237,237,234,.85); }
         .pcard-row { mask-image: linear-gradient(90deg, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); }
         @media (max-width: 860px) {
-          .hero-stats { margin-top: 28px; }
+          .hero-stats { margin-top: 28px; gap: 18px; }
+          .hero-stats strong { font-size: 20px; white-space: nowrap; }
+          .hero-stats span { font-size: 11.5px; }
           .hero-scroll { display: none; }
           .statement { margin-top: 60px; }
           .pcard-row { mask-image: none; -webkit-mask-image: none; }
@@ -1212,8 +1246,8 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .hero-offer:hover { border-color: #E8B84B; }
         .hero-offer-tag { padding: 4px 10px; border-radius: 999px; background: #E8B84B; color: #111; font-size: 12px; font-weight: 800; }
         .hero-offer-cta { display: inline-flex; align-items: center; gap: 4px; color: #E8B84B; font-weight: 700; }
-        .hero { position: relative; min-height: clamp(560px, 82vh, 840px); display: flex; overflow: hidden; background: var(--shop-bg); }
-        .hero-inner { position: relative; z-index: 3; display: flex; align-items: center; width: 100%; max-width: 1320px; margin: 0 auto; padding: 64px 24px 104px; box-sizing: border-box; }
+        .hero { position: relative; min-height: clamp(620px, 92vh, 940px); display: flex; overflow: hidden; background: var(--shop-bg); }
+        .hero-inner { position: relative; z-index: 3; display: flex; align-items: center; width: 100%; max-width: 1320px; margin: 0 auto; padding: 140px 24px 104px; box-sizing: border-box; }
         .hero-label { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: #E8B84B; text-transform: uppercase; letter-spacing: .2em; }
         .hero-title { margin: 0 0 18px; font-family: var(--shop-heading); font-size: clamp(42px, 6.4vw, 100px); font-weight: 900; line-height: .95; letter-spacing: -.035em; color: #fff; white-space: pre-line; }
         .hero-sub { margin: 0 0 32px; max-width: 560px; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.55; color: rgba(237,237,234,.88); }
@@ -1282,6 +1316,17 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .faq-item.is-open .faq-icon { transform: rotate(45deg); }
         .faq-a { padding: 0 48px 24px 0; font-size: 15.5px; line-height: 1.75; color: var(--shop-text2); }
         @media (max-width: 900px) { .faq { grid-template-columns: 1fr; } .faq-a { padding-right: 0; } .faq-q { font-size: 16px; } }
+        .hero-layer { position: absolute; inset: -6% 0 0 0; will-change: transform; }
+        .hero-inner { will-change: transform, opacity; }
+        .rv { opacity: 0; transform: translateY(40px); transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1); }
+        .rv.is-in { opacity: 1; transform: none; }
+        @keyframes rvIn { from { opacity: 0; transform: translateY(26px); } }
+        .rv:not(.is-in) :is(.pcard, .cat-tile, .guide-card, .why-item, .spot) { opacity: 0; }
+        .rv.is-in :is(.pcard, .cat-tile, .guide-card, .why-item, .spot) { animation: rvIn .75s cubic-bezier(.2,.7,.2,1) backwards; }
+        .rv.is-in :is(.pcard, .cat-tile, .guide-card, .spot):nth-child(2) { animation-delay: .08s; }
+        .rv.is-in :is(.pcard, .cat-tile, .guide-card, .spot):nth-child(3) { animation-delay: .16s; }
+        .rv.is-in :is(.pcard, .cat-tile, .guide-card, .spot):nth-child(4) { animation-delay: .24s; }
+        .rv.is-in :is(.pcard, .cat-tile, .guide-card, .spot):nth-child(n+5) { animation-delay: .32s; }
         .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
         .sec-head-split { align-items: flex-end; margin-bottom: 36px; }
         .sec-title { margin: 0; font-family: var(--shop-heading); font-size: clamp(30px, 4vw, 52px); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; color: var(--shop-text); }
@@ -1336,7 +1381,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           .sec-head-split { flex-direction: column; align-items: flex-start; }
           .cat-row { grid-auto-columns: 46%; }
           .home-sec { padding-top: 64px; }
-          .hero-inner { align-items: flex-end; padding: 36px 18px 72px; }
+          .hero-inner { align-items: flex-end; padding: 110px 18px 72px; }
           .hero-offer { font-size: 13px; }
           .hero-offer-cta { display: none; }
         }

@@ -44,8 +44,22 @@ export default function ProductCard({ p }: { p: CardProduct }) {
     setTimeout(() => setAdded(false), 1400)
   }
 
+  // A slight tilt towards the mouse with a soft light sweep (mouse only).
+  function tilt(e: React.MouseEvent<HTMLElement>) {
+    const el = e.currentTarget, r = el.getBoundingClientRect()
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
+    el.style.setProperty('--rx', `${(0.5 - y) * 6}deg`)
+    el.style.setProperty('--ry', `${(x - 0.5) * 8}deg`)
+    el.style.setProperty('--mx', `${x * 100}%`)
+    el.style.setProperty('--my', `${y * 100}%`)
+  }
+  function untilt(e: React.MouseEvent<HTMLElement>) {
+    const el = e.currentTarget
+    el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg')
+  }
+
   return (
-    <article className="pcard">
+    <article className="pcard" onMouseMove={tilt} onMouseLeave={untilt}>
       <Link href={href} className="pcard-stage" aria-label={p.name}>
         {p.image_url
           ? <img src={p.image_url} alt="" loading="lazy" className="pcard-img" />
