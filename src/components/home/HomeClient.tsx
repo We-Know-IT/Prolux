@@ -404,66 +404,74 @@ const HERO_TEXT = [
   { label: 'Fälg & Exteriör', heading: 'Rena fälgar.\nKlara resultat.', sub: 'Starka rengöringsmedel formulerade för professionella biltvättar och detailingföretag.' },
 ]
 
-function HeroSlider({ loggedIn, heroImages, heroText, paused = false, stage = [] }: { openLogin: () => void; loggedIn?: boolean; heroImages: string[]; heroText: typeof HERO_TEXT; paused?: boolean; stage?: string[] }) {
-  // Gallery hero (A+C): text on the left; on the right an arch with the slide's
-  // picture and three products on a pedestal that float and follow the mouse.
+function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLogin: () => void; loggedIn?: boolean; heroImages: string[]; heroText: typeof HERO_TEXT; paused?: boolean }) {
+  // The figures under the text are edited with the page; empty ones are hidden from visitors.
   const editing = useIsEditingSite()
-  const homeDoc = useSiteContent<SiteHomeContent>('home', DEFAULT_HOME)
-  const stats = (homeDoc.heroStats ?? DEFAULT_HERO_STATS).map((st, at) => ({ ...st, at })).filter(st => editing || st.value.trim())
-  const showBadge = editing || !!(homeDoc.sections?.hero?.badge ?? DEFAULT_SECTIONS.hero?.badge)
+  const stats = (useSiteContent<SiteHomeContent>('home', DEFAULT_HOME).heroStats ?? DEFAULT_HERO_STATS).map((st, at) => ({ ...st, at })).filter(st => editing || st.value.trim())
   const [current, setCurrent] = useState(0)
   const slides = heroImages.length >= 3 ? heroImages.slice(0, 3) : heroImages.length > 0 ? [heroImages[0], heroImages[0], heroImages[0]] : []
   const total = heroText.length
 
   useEffect(() => {
     if (paused) return   // hold the slide still while an admin edits it
-    const t = setInterval(() => setCurrent(c => (c + 1) % total), 7000)
+    const t = setInterval(() => {
+      setCurrent(c => (c + 1) % total)
+    }, 6500)
     return () => clearInterval(t)
   }, [total, paused])
 
   const slide = heroText[current]
-  const lines = (slide.heading || '').split('\n')
 
-  // Mouse parallax on the stage (layers move by different amounts) and a slow
-  // drift as the page scrolls.
-  const stageRef = useRef<HTMLDivElement>(null)
+  // Parallax: the picture moves at a third of the scroll speed and the text
+  // fades out a little as the hero leaves the screen.
+  const layerRef = useRef<HTMLDivElement>(null)
+  const textRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const el = stageRef.current
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let raf = 0
-    const onMove = (e: PointerEvent) => {
-      if (e.pointerType !== 'mouse') return
+    const onScroll = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
-        el.style.setProperty('--mx', String((e.clientX / window.innerWidth - 0.5) * 2))
-        el.style.setProperty('--my', String((e.clientY / window.innerHeight - 0.5) * 2))
+        const y = Math.min(window.scrollY, 1000)
+        if (layerRef.current) layerRef.current.style.transform = `translate3d(0, ${y * 0.32}px, 0)`
+        if (textRef.current) { textRef.current.style.transform = `translate3d(0, ${y * 0.12}px, 0)`; textRef.current.style.opacity = String(Math.max(0, 1 - y / 700)) }
       })
     }
-    const onScroll = () => el.style.setProperty('--sy', String(Math.min(window.scrollY, 900)))
-    window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf) }
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf) }
   }, [])
 
-  const [p1, p2, p3] = stage
-
   return (
-    <section className="gh">
-      <div className="gh-inner">
-        <div className="gh-text" key={current}>
-          <p className="gh-label"><EditableText doc="home" path={`hero.${current}.label`} value={slide.label} /></p>
-          <h1 className="gh-title">
-            {editing
-              ? <EditableText doc="home" path={`hero.${current}.heading`} value={slide.heading} multiline />
-              : lines.map((l, i) => i === lines.length - 1 && lines.length > 1 ? <em key={i}>{l}</em> : <span key={i}>{l}<br /></span>)}
-          </h1>
-          <p className="gh-sub"><EditableText doc="home" path={`hero.${current}.sub`} value={slide.sub} multiline /></p>
-          <div className="gh-btns">
-            <Link href="/produkter" className="gh-b1"><SecText k="hero" f="cta" /> <ArrowRight size={16} /></Link>
-            {!loggedIn && <Link href="/aterforsaljare" className="gh-b2"><SecText k="hero" f="cta2" /></Link>}
+    <section className="hero">
+      {/* Background images – smooth crossfade, all always mounted; the layer
+          drifts slower than the page when scrolling (parallax). */}
+      <div ref={layerRef} className="hero-layer">
+      {slides.map((src, i) => (
+        <div key={i} style={{ position: 'absolute', inset: 0, opacity: i === current ? 1 : 0, transition: 'opacity 1.2s ease-in-out', zIndex: i === current ? 1 : 0, overflow: 'hidden' }}>
+          <img src={src} alt="" className={i === current ? 'hero-kb' : undefined} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'right center', display: 'block' }} />
+        </div>
+      ))}
+      </div>
+
+      <EditableImage doc="home" path={`hero.${current}.image_url`} bucket="hero-images" top={140} />
+
+      {slides.length === 0 && <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(80% 90% at 80% 40%, #3a2a08 0%, var(--shop-bg) 70%)' }} />}
+
+      {/* Dark on the left, where the text is */}
+      <div style={{ position: 'absolute', inset: 0, zIndex: 2, background: 'linear-gradient(90deg, rgba(24,26,30,.88) 0%, rgba(24,26,30,.62) 40%, rgba(24,26,30,.12) 72%, rgba(24,26,30,0) 100%)' }} />
+      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 160, zIndex: 2, background: 'linear-gradient(to top, rgba(22,23,27,.55), transparent)' }} />
+
+      <div className="hero-inner" ref={textRef}>
+        <div key={current} style={{ animation: 'fadeUp .5s ease', maxWidth: 760 }}>
+          <p className="hero-label"><EditableText doc="home" path={`hero.${current}.label`} value={slide.label} /></p>
+          <h1 className="hero-title"><EditableText doc="home" path={`hero.${current}.heading`} value={slide.heading} multiline /></h1>
+          <p className="hero-sub"><EditableText doc="home" path={`hero.${current}.sub`} value={slide.sub} multiline /></p>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <Link href="/produkter" className="btn-white"><SecText k="hero" f="cta" /> <ArrowRight size={17} /></Link>
+            {!loggedIn && <Link href="/aterforsaljare" className="btn-ghost"><SecText k="hero" f="cta2" /></Link>}
           </div>
           {stats.length > 0 && (
-            <div className="gh-stats">
+            <div className="hero-stats">
               {stats.map(({ value, label, at }) => (
                 <div key={at}>
                   <strong><EditableText doc="home" path={`heroStats.${at}.value`} value={value} /></strong>
@@ -472,38 +480,18 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, stage = []
               ))}
             </div>
           )}
-          {total > 1 && (
-            <div className="gh-progress" role="tablist" aria-label="Bilder">
-              {Array.from({ length: total }).map((_, i) => (
-                <button key={i} role="tab" aria-selected={i === current} onClick={() => setCurrent(i)} aria-label={`Bild ${i + 1}`} className="hero-bar">
-                  <span key={`${i}-${current}`} className={i === current && !paused ? 'is-run' : i < current ? 'is-done' : ''} />
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="gh-stage" ref={stageRef}>
-          <div className="gh-arch">
-            {slides.map((src, i) => (
-              <img key={i} src={src} alt="" className={i === current ? 'is-on hero-kb' : ''} />
-            ))}
-            <span className="gh-arch-shade" />
-            <EditableImage doc="home" path={`hero.${current}.image_url`} bucket="hero-images" top={40} />
-          </div>
-          <div className="gh-ped" />
-          {p1 && <img className="gh-p gh-p1" src={p1} alt="" />}
-          {p2 && <img className="gh-p gh-p2" src={p2} alt="" />}
-          {p3 && <img className="gh-p gh-p3" src={p3} alt="" />}
-          {showBadge && (
-            <div className="gh-badge">
-              <small><SecText k="hero" f="badgeTop" /></small>
-              <b><SecText k="hero" f="badge" /></b>
-              <small><SecText k="hero" f="badgeBottom" /></small>
-            </div>
-          )}
         </div>
       </div>
+
+      {total > 1 && (
+        <div className="hero-progress" role="tablist" aria-label="Bilder">
+          {Array.from({ length: total }).map((_, i) => (
+            <button key={i} role="tab" aria-selected={i === current} onClick={() => setCurrent(i)} aria-label={`Bild ${i + 1}`} className="hero-bar">
+              <span key={`${i}-${current}`} className={i === current && !paused ? 'is-run' : i < current ? 'is-done' : ''} />
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   )
 }
@@ -1291,7 +1279,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
   return (
     <>
       {/* ── HERO – image slider ── */}
-      <HeroSlider openLogin={openLogin} loggedIn={!!authUser} heroImages={siteHome.hero.map(h => h.image_url)} heroText={siteHome.hero} paused={editingSite} stage={bestsellers.filter(p => p.image_url).slice(0, 3).map(p => p.image_url)} />
+      <HeroSlider openLogin={openLogin} loggedIn={!!authUser} heroImages={siteHome.hero.map(h => h.image_url)} heroText={siteHome.hero} paused={editingSite} />
 
       <PageBuilder blocks={blocks} labels={SECTION_LABELS} products={products} />
 
@@ -1306,8 +1294,8 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         @keyframes fadeUp  { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
         @keyframes slideIn { from{opacity:0;transform:scale(1.04)} to{opacity:1;transform:scale(1)} }
         @keyframes pulse   { 0%,100%{opacity:1} 50%{opacity:.4} }
-        .eyebrow { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: #8A6A2C; display: flex; align-items: center; gap: 10px; }
-        .eyebrow::before { content: ''; width: 28px; height: 1px; background: #9C7A33; display: inline-block; }
+        .eyebrow { margin: 0 0 12px; font-size: 12px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: #E8B84B; display: flex; align-items: center; gap: 10px; }
+        .eyebrow::before { content: ''; width: 22px; height: 2px; background: #E8B84B; display: inline-block; }
         .gold-text { background: linear-gradient(100deg, #F7D98B 0%, #E8B84B 45%, #B8862A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .hero-kb { animation: kenburns 9s ease-out forwards; transform-origin: 70% 50%; }
         @keyframes kenburns { from { transform: scale(1.12); } to { transform: scale(1); } }
@@ -1358,16 +1346,12 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .hero-offer-cta { display: inline-flex; align-items: center; gap: 4px; color: #E8B84B; font-weight: 700; }
         .hero { position: relative; min-height: clamp(620px, 92vh, 940px); display: flex; overflow: hidden; background: var(--shop-bg); }
         .hero-inner { position: relative; z-index: 3; display: flex; align-items: center; width: 100%; max-width: 1320px; margin: 0 auto; padding: 140px 24px 104px; box-sizing: border-box; }
-        .hero-label { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: #8A6A2C; text-transform: uppercase; letter-spacing: .2em; }
+        .hero-label { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: #E8B84B; text-transform: uppercase; letter-spacing: .2em; }
         .hero-title { margin: 0 0 18px; font-family: var(--shop-heading); font-size: clamp(42px, 6.4vw, 100px); font-weight: 900; line-height: .95; letter-spacing: -.035em; color: #fff; white-space: pre-line; }
         .hero-sub { margin: 0 0 32px; max-width: 560px; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.55; color: rgba(237,237,234,.88); }
         .hero-dots { position: absolute; bottom: 32px; right: 32px; z-index: 4; display: flex; gap: 8px; }
-        .btn-white { display: inline-flex; align-items: center; gap: 10px; padding: 17px 28px; background: #17181C; color: #fff; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; transition: background .25s, gap .25s; }
-        .btn-white:hover { background: #9C7A33; gap: 14px; }
-        .statement .eyebrow, .finder .eyebrow, .cs-banner .eyebrow, .promo-img .eyebrow { color: #E8B84B; }
-        .statement .eyebrow::before, .finder .eyebrow::before, .cs-banner .eyebrow::before { background: #E8B84B; }
-        .statement .btn-white, .cs-banner .btn-white, .finder .btn-white { background: #fff; color: #111; }
-        .statement .btn-white:hover, .cs-banner .btn-white:hover { background: #E8B84B; }
+        .btn-white { display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border-radius: 8px; background: #fff; color: #111; font-size: 16px; font-weight: 700; text-decoration: none; }
+        .btn-white:hover { background: #E8B84B; }
         .btn-ghost { display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border-radius: 4px; border: 1px solid rgba(255,255,255,.35); color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; }
         .btn-ghost:hover { border-color: #fff; }
         .usp-band { background: #FBFAF7; border-bottom: 1px solid rgba(22,23,27,.07); }
@@ -1465,48 +1449,6 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .le-add { align-self: center; justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; margin: 8px; border-radius: 999px; border: 1px dashed rgba(232,184,75,.9); background: rgba(17,20,24,.85); color: #E8B84B; font-size: 13px; font-weight: 700; cursor: pointer; font-family: system-ui, sans-serif; white-space: nowrap; }
         .le-add:hover { background: #E8B84B; color: #111; }
         .usp, .team-card, .faq-item, .cat-tile { position: relative; }
-        /* ── Gallery hero (A+C) ── */
-        .gh { position: relative; overflow: hidden; background: radial-gradient(70% 70% at 78% 45%, rgba(233,222,200,.75) 0%, rgba(245,241,234,0) 65%); }
-        .gh-inner { max-width: 1320px; margin: 0 auto; padding: 40px 24px 56px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 40px; align-items: center; min-height: clamp(600px, 84vh, 820px); box-sizing: border-box; }
-        .gh-text { animation: ghIn .8s cubic-bezier(.2,.7,.2,1) both; }
-        @keyframes ghIn { from { opacity: 0; transform: translateY(24px); } }
-        .gh-label { margin: 0 0 22px; font-size: 12px; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; color: #8A6A2C; }
-        .gh-title { margin: 0 0 26px; font-family: var(--shop-heading); font-size: calc(clamp(42px, 5.4vw, 80px) * var(--shop-heading-scale, 1)); line-height: .98; color: #17181C; }
-        .gh-title em { display: block; font-style: italic; color: #9C7A33; }
-        .gh-sub { margin: 0; max-width: 480px; font-size: 17px; line-height: 1.75; color: #4C4A45; font-weight: 300; }
-        .gh-btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 36px; }
-        .gh-b1, .gh-b2 { display: inline-flex; align-items: center; gap: 10px; padding: 18px 30px; font-size: 13px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; text-decoration: none; transition: background .25s, color .25s, gap .25s; }
-        .gh-b1 { background: #17181C; color: #fff; }
-        .gh-b1:hover { background: #9C7A33; gap: 14px; }
-        .gh-b2 { color: #17181C; box-shadow: inset 0 0 0 1px #17181C; }
-        .gh-b2:hover { background: #17181C; color: #fff; }
-        .gh-stats { display: flex; gap: clamp(24px, 4vw, 52px); margin-top: 44px; padding-top: 22px; border-top: 1px solid rgba(23,24,28,.12); max-width: 520px; }
-        .gh-stats strong { display: block; font-family: var(--shop-heading); font-size: calc(30px * var(--shop-heading-scale, 1)); font-weight: var(--shop-heading-weight, 700); color: #17181C; }
-        .gh-stats span { font-size: 12.5px; color: #6A655C; }
-        .gh-progress { display: flex; gap: 8px; width: 220px; margin-top: 30px; }
-        .gh-progress .hero-bar > span { background: rgba(23,24,28,.15); }
-        .gh-stage { --mx: 0; --my: 0; --sy: 0; position: relative; height: clamp(460px, 62vh, 640px); transform: translate3d(0, calc(var(--sy) * -0.06px), 0); }
-        .gh-arch { position: absolute; left: 12%; right: 4%; top: 0; bottom: 44px; border-radius: 999px 999px 0 0; overflow: hidden; background: linear-gradient(180deg, #EDE5D6, #E2D6C0); transform: translate3d(calc(var(--mx) * -10px), calc(var(--my) * -8px), 0); transition: transform .6s cubic-bezier(.2,.7,.2,1); box-shadow: inset 0 0 0 1px rgba(156,122,51,.18); }
-        .gh-arch img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.4s ease; }
-        .gh-arch img.is-on { opacity: 1; }
-        .gh-arch-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(245,241,234,0) 45%, rgba(245,241,234,.85) 100%); }
-        .gh-ped { position: absolute; left: 6%; right: -2%; bottom: 18px; height: 78px; border-radius: 50%; background: radial-gradient(ellipse at 50% 30%, #fff 0%, #E9DFCD 70%); box-shadow: 0 34px 60px rgba(80,60,20,.2); }
-        .gh-p { position: absolute; bottom: 60px; filter: drop-shadow(0 34px 30px rgba(60,40,10,.28)); animation: ghFloat 6s ease-in-out infinite; will-change: transform; }
-        .gh-p1 { left: 15%; height: 52%; animation-delay: -1.5s; --d: 14px; }
-        .gh-p2 { left: 36%; height: 68%; z-index: 2; --d: 22px; }
-        .gh-p3 { left: 63%; height: 54%; animation-delay: -3s; --d: 16px; }
-        @keyframes ghFloat { 0%, 100% { translate: calc(var(--mx) * var(--d)) calc(var(--my) * var(--d) * .6); } 50% { translate: calc(var(--mx) * var(--d)) calc(var(--my) * var(--d) * .6 - 12px); } }
-        .gh-badge { position: absolute; right: 2%; top: 8%; z-index: 3; width: 132px; height: 132px; border-radius: 50%; background: #17181C; color: #E9DFC9; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transform: rotate(10deg); box-shadow: 0 18px 40px rgba(0,0,0,.25); animation: ghBadge 9s ease-in-out infinite; }
-        .gh-badge b { font-family: var(--shop-heading); font-size: 34px; font-weight: 600; color: #E8B84B; line-height: 1; }
-        .gh-badge small { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; margin: 3px 0; }
-        @keyframes ghBadge { 0%, 100% { transform: rotate(10deg); } 50% { transform: rotate(4deg) scale(1.04); } }
-        @media (max-width: 960px) {
-          .gh-inner { grid-template-columns: 1fr; padding-top: 28px; min-height: 0; }
-          .gh-stage { height: 420px; order: -1; }
-          .gh-badge { width: 104px; height: 104px; } .gh-badge b { font-size: 26px; }
-        }
-        @media (max-width: 520px) { .gh-stage { height: 340px; } .gh-stats { gap: 18px; } .gh-stats strong { font-size: 24px; white-space: nowrap; } }
-        @media (prefers-reduced-motion: reduce) { .gh-p, .gh-badge, .gh-text { animation: none; } .gh-arch, .gh-stage { transform: none; } }
         .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
         .sec-head-split { align-items: flex-end; margin-bottom: 36px; }
         .sec-title { margin: 0; font-family: var(--shop-heading); font-size: clamp(30px, 4vw, 52px); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; color: var(--shop-text); }

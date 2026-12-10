@@ -101,26 +101,25 @@ function Content() {
       <style>{`
         .rs { color: var(--shop-text); }
         .rs-wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
-        .rs-hero { background: radial-gradient(70% 90% at 80% 40%, rgba(233,222,200,.8) 0%, rgba(245,241,234,0) 65%); color: var(--shop-text); padding: 88px 0 80px; }
+        .rs-hero { background: radial-gradient(120% 140% at 85% 20%, #2a2210 0%, var(--shop-bg) 55%); color: #F0EDE8; padding: 88px 0 80px; }
         .rs-hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 56px; align-items: center; }
-        .rs-eyebrow { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: #8A6A2C; }
-        .rs-h1 { font-family: var(--shop-heading); font-weight: 900; letter-spacing: -.04em; font-size: calc(clamp(34px, 4.6vw, 58px) * var(--shop-heading-scale, 1)); line-height: 1.05; font-weight: 700; margin: 0 0 18px; letter-spacing: -.01em; }
-        .rs-lead { font-size: 17px; line-height: 1.75; color: var(--shop-text2); margin: 0 0 32px; max-width: 580px; }
+        .rs-eyebrow { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #E8B84B; }
+        .rs-h1 { font-family: var(--shop-heading); font-weight: 900; letter-spacing: -.04em; font-size: clamp(34px, 4.6vw, 58px); line-height: 1.08; font-weight: 700; margin: 0 0 18px; letter-spacing: -.01em; }
+        .rs-lead { font-size: 17px; line-height: 1.7; color: rgba(240,237,232,.82); margin: 0 0 32px; max-width: 580px; }
         .rs-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
-        .rs-btn { display: inline-flex; align-items: center; gap: 8px; padding: 17px 28px; border-radius: 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; text-decoration: none; cursor: pointer; border: none; }
-        .rs-btn-gold { background: #17181C; color: #fff; }
-        .rs-btn-gold:hover { background: #9C7A33; }
-        .rs-btn-ghost { background: transparent; color: var(--shop-text); box-shadow: inset 0 0 0 1px var(--shop-text); }
+        .rs-btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 26px; border-radius: 40px; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; border: none; }
+        .rs-btn-gold { background: #E8B84B; color: #0F1115; }
+        .rs-btn-ghost { background: rgba(255,255,255,.08); color: #F0EDE8; border: 1px solid rgba(255,255,255,.25); }
         .rs-brands { display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 40px 28px; border-radius: 20px;
-          background: #FBF9F5; border: 1px solid var(--shop-line); box-shadow: 0 24px 60px rgba(80,60,20,.1); }
-        .rs-brands-label { font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--shop-text2); }
+          background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); }
+        .rs-brands-label { font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(240,237,232,.7); }
         .rs-section { padding-top: 72px; }
         .rs-h2 { font-family: var(--shop-heading); letter-spacing: -.03em; font-size: clamp(26px, 3vw, 38px); font-weight: 700; margin: 0 0 28px; text-align: center; }
         .rs-benefits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
         .rs-card { background: var(--shop-surface); border: 1px solid var(--shop-line); border-radius: 16px; padding: 24px 22px; }
         .rs-card h3, .rs-step h3 { font-size: 16px; font-weight: 700; margin: 14px 0 6px; }
         .rs-card p, .rs-step p { font-size: 14px; line-height: 1.6; color: var(--shop-text2); margin: 0; }
-        .rs-icon { display: inline-flex; width: 42px; height: 42px; border-radius: 12px; align-items: center; justify-content: center; background: rgba(232,184,75,.16); color: #8A6A2C; }
+        .rs-icon { display: inline-flex; width: 42px; height: 42px; border-radius: 12px; align-items: center; justify-content: center; background: rgba(232,184,75,.12); color: #E8B84B; }
         .rs-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; counter-reset: s; }
         .rs-step { position: relative; background: var(--shop-surface); border: 1px solid var(--shop-line); border-radius: 16px; padding: 26px 22px 24px; }
         .rs-step-nr { position: absolute; top: 18px; right: 20px; font-family: var(--shop-heading); font-weight: 900; font-size: 34px; font-weight: 700; color: rgba(232,184,75,.25); }

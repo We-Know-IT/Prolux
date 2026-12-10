@@ -83,8 +83,7 @@ export const FREE_SHIPPING_FROM = 2000
 const TONES = {
   // Graphite rather than near-black: warmer and lighter, so the white product
   // stages and the gold stand out without the page feeling like a black hole.
-  // Ivory gallery look (A+C): warm light background, white cards, ink text, gold accents.
-  dark:  { '--shop-bg': '#F5F1EA', '--shop-surface': '#FBF9F5', '--shop-surface2': '#EFE9DE', '--shop-deep': '#17181C', '--shop-line': 'rgba(23,24,28,.10)', '--shop-text': '#17181C', '--shop-text2': '#5A5750', '--shop-accent': '#E8B84B', '--shop-sale': '#B8322A' },
+  dark:  { '--shop-bg': '#1E2025', '--shop-surface': '#282B31', '--shop-surface2': '#33363D', '--shop-deep': '#16171B', '--shop-line': 'rgba(255,255,255,.10)', '--shop-text': '#F3F1EC', '--shop-text2': '#B9BBC1', '--shop-accent': '#E8B84B', '--shop-sale': '#FF5C6B' },
   light: { '--shop-bg': '#e8e4dc', '--shop-surface': '#ffffff', '--shop-surface2': '#F5F3EE', '--shop-deep': '#1E2025', '--shop-line': 'rgba(0,0,0,.08)', '--shop-text': '#111111', '--shop-text2': '#666666', '--shop-accent': '#C9971A', '--shop-sale': '#C0392B' },
 } as const
 
@@ -411,16 +410,15 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
     <CartContext.Provider value={cartCtx}>
     <div className={pathname === '/' ? 'pub-home' : undefined} style={{ minHeight: '100vh', background: 'var(--shop-bg)', display: 'flex', flexDirection: 'column', color: 'var(--shop-text)', position: 'relative', ...(TONES[tone] as unknown as React.CSSProperties),
       ['--shop-heading' as string]: headingFont.family, ['--font-sans' as string]: bodyFont.family, fontFamily: bodyFont.family,
-      ['--shop-heading-case' as string]: headingFont.upper ? 'uppercase' : 'none', ['--shop-heading-track' as string]: headingFont.upper ? '.01em' : headingFont.serif ? '-.01em' : '-.03em',
-      ['--shop-heading-weight' as string]: headingFont.serif ? 500 : 800, ['--shop-h3' as string]: headingFont.serif ? bodyFont.family : headingFont.family, ['--shop-heading-scale' as string]: headingFont.serif ? 1.14 : 1 }}>
+      ['--shop-heading-case' as string]: headingFont.upper ? 'uppercase' : 'none', ['--shop-heading-track' as string]: headingFont.upper ? '.01em' : '-.03em' }}>
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       {<link rel="stylesheet" href={googleFontsHref([headingFont.id, bodyFont.id])} />}
 
-      {/* ── Faceted background on every page, drifting slowly ── */}
-      {(
-      <div className="pub-facets" aria-hidden style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden' }}>
+      {/* ── Polygon background (light pages) ───────────────── */}
+      {!dark && (
+      <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden' }}>
         <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" style={{ width: '100%', height: '100%', position: 'absolute', inset: 0 }} xmlns="http://www.w3.org/2000/svg">
-          <rect width="1440" height="900" style={{ fill: 'var(--shop-bg)' }}/>
+          <rect width="1440" height="900" fill="#e8e4dc"/>
           <polygon points="0,0 320,0 180,200" fill="rgba(232,184,75,0.18)"/>
           <polygon points="320,0 600,0 500,180 180,200" fill="rgba(232,184,75,0.10)"/>
           <polygon points="600,0 900,0 820,220 500,180" fill="rgba(200,160,60,0.12)"/>
@@ -436,7 +434,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
 
       {/* ── Header: a thin info bar, then one clean row – logo, the menu in
              the middle, and search, account, cart and the reseller button ── */}
-      <header className={`pub-header${scrolled ? ' is-scrolled' : ''}`}>
+      <header className={`pub-header${scrolled ? ' is-scrolled' : ''}${pathname === '/' && !scrolled && !mega && !searchOpen && !menuOpen ? ' is-over' : ''}`}>
         <div className="pub-bar">
           <div className="pub-bar-inner">
             <span className={`pub-bar-usp${authUser ? '' : ' pub-hide-xs'}`}><Check size={13} /> <SiteText doc="shell" path="bar1" fallback="Fri frakt över 2 000 kr" /></span>
@@ -608,7 +606,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
 
       {/* ── CART DRAWER ──────────────────────────────────────── */}
       {cartOpen && <div onClick={() => setCartOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.3)', zIndex: 300, backdropFilter: 'blur(4px)' }} />}
-      <div style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(440px, 100vw)', background: '#1C1D22', color: '#EDEDEA', ['--shop-text' as string]: '#EDEDEA', ['--shop-text2' as string]: '#B9BBC1', ['--shop-surface2' as string]: '#2A2C32', ['--shop-line' as string]: 'rgba(255,255,255,.12)', boxShadow: '-8px 0 40px rgba(0,0,0,.5)', zIndex: 301, display: 'flex', flexDirection: 'column', transform: cartOpen ? 'translateX(0)' : 'translateX(100%)', transition: 'transform .3s cubic-bezier(.22,.68,0,1.1)' }}>
+      <div style={{ position: 'fixed', top: 0, right: 0, bottom: 0, width: 'min(440px, 100vw)', background: 'var(--shop-surface)', color: '#EDEDEA', boxShadow: '-8px 0 40px rgba(0,0,0,.5)', zIndex: 301, display: 'flex', flexDirection: 'column', transform: cartOpen ? 'translateX(0)' : 'translateX(100%)', transition: 'transform .3s cubic-bezier(.22,.68,0,1.1)' }}>
         <div style={{ padding: '20px 24px', borderBottom: '1px solid rgba(255,255,255,.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
           <div>
             <div style={{ fontSize: 17, fontWeight: 700, color: '#EDEDEA' }}>Varukorg</div>
@@ -877,9 +875,8 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
       <style>{`
         /* The closed cart drawer and decorative shapes sit off-screen; never let them scroll the page sideways. */
         html, body { overflow-x: clip; }
-        .pub-main h1, .pub-main h2 { font-family: var(--shop-heading); }
-        .pub-main h3 { font-family: var(--shop-h3); }
-        .pub-main h1, .pub-main h2 { text-transform: var(--shop-heading-case); letter-spacing: var(--shop-heading-track) !important; font-weight: var(--shop-heading-weight) !important; }
+        .pub-main h1, .pub-main h2, .pub-main h3 { font-family: var(--shop-heading); }
+        .pub-main h1, .pub-main h2 { text-transform: var(--shop-heading-case); letter-spacing: var(--shop-heading-track) !important; }
         .cart-ship { padding: 14px 16px; margin-bottom: 6px; border-radius: 10px; background: var(--shop-surface2); }
         .cart-ship-text { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13.5px; color: #EDEDEA; line-height: 1.4; }
         .cart-ship-text strong { color: #E8B84B; }
@@ -918,16 +915,16 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-foot-bottom p { margin: 0; font-size: 13px; color: rgba(243,241,236,.62); }
         @media (max-width: 960px) { .pub-foot-grid { grid-template-columns: 1fr 1fr; } .pub-foot-brand { grid-column: 1 / -1; } }
         @media (max-width: 520px) { .pub-foot-grid { grid-template-columns: 1fr 1fr; gap: 28px 20px; } .pub-foot-grid > div:last-child { grid-column: 1 / -1; } .pub-foot-cta-btns { width: 100%; } .pub-foot-btn { flex: 1; justify-content: center; } }
-        .pub-header { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: rgba(245,241,234,.94); backdrop-filter: saturate(160%) blur(18px); -webkit-backdrop-filter: saturate(160%) blur(18px); border-bottom: 1px solid rgba(22,23,27,.08); color: #16171B; transition: background .45s ease, box-shadow .45s ease, border-color .45s ease; }
+        .pub-header { position: fixed; top: 0; left: 0; right: 0; z-index: 200; background: rgba(251,250,247,.97); backdrop-filter: saturate(160%) blur(18px); -webkit-backdrop-filter: saturate(160%) blur(18px); border-bottom: 1px solid rgba(22,23,27,.08); color: #16171B; transition: background .45s ease, box-shadow .45s ease, border-color .45s ease; }
         .pub-header.is-scrolled { box-shadow: 0 8px 30px rgba(22,23,27,.12); }
-        .pub-bar { background: #17181C; overflow: hidden; }
+        .pub-bar { background: #EDE5D3; border-bottom: 1px solid rgba(22,23,27,.06); overflow: hidden; }
         .pub-bar-inner { position: relative; max-width: 1320px; margin: 0 auto; padding: 0 24px; height: 36px; display: flex; align-items: center; justify-content: center; gap: 36px; transition: height .4s cubic-bezier(.2,.7,.2,1); }
-        .pub-bar-usp { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: #E9DFC9; white-space: nowrap; background: none; border: none; padding: 0; font-family: inherit; }
-        .pub-bar-usp svg { color: #E8B84B; }
+        .pub-bar-usp { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 500; color: #3B3429; white-space: nowrap; background: none; border: none; padding: 0; font-family: inherit; }
+        .pub-bar-usp svg { color: #A47712; }
         .pub-bar-offer { cursor: pointer; }
-        .pub-bar-offer u { text-decoration-color: #E8B84B; text-underline-offset: 3px; font-weight: 700; color: #E8B84B; }
-        .pub-bar-phone { position: absolute; right: 24px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; letter-spacing: .08em; font-weight: 500; color: #E9DFC9; text-decoration: none; }
-        .pub-bar-phone:hover { color: #E8B84B; }
+        .pub-bar-offer u { text-decoration-color: #A47712; text-underline-offset: 3px; font-weight: 700; }
+        .pub-bar-phone { position: absolute; right: 24px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #3B3429; text-decoration: none; }
+        .pub-bar-phone:hover { color: #A47712; }
         .pub-header-inner { position: relative; max-width: 1320px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; height: 76px; transition: height .4s cubic-bezier(.2,.7,.2,1); }
         .pub-logo { display: flex; align-items: center; justify-self: start; }
         .pub-cats { position: relative; display: flex; align-items: center; gap: 4px; height: 100%; }
@@ -963,7 +960,8 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-header.is-over .pub-count { box-shadow: none; }
         .pub-header.is-over .pub-cta { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); backdrop-filter: blur(8px); }
         .pub-header.is-over .pub-cta:hover { background: #E8B84B; color: #111; box-shadow: none; }
-                @keyframes megaIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+        .pub-home .pub-main { padding-top: 36px !important; }
+        @keyframes megaIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
         .pub-mega { animation: megaIn .3s cubic-bezier(.2,.7,.2,1) both !important; transform-origin: top; }
         .pub-mega-inner > * { animation: megaIn .45s cubic-bezier(.2,.7,.2,1) both; }
         .pub-mega-inner > *:nth-child(2) { animation-delay: .06s; }
@@ -983,9 +981,6 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-mega-finder { width: 100%; background: none; border-left: none; border-right: none; border-top: none; cursor: pointer; font-family: inherit; text-align: left; }
         .pub-mega-finder > span { display: inline-flex; align-items: center; gap: 8px; color: #8A6410; }
         .pub-mm-finder { width: 100%; background: rgba(232,184,75,.14); border: none; border-radius: 10px; cursor: pointer; font-family: inherit; margin-bottom: 6px; color: #6E500C !important; font-weight: 700 !important; }
-        .pub-facets svg { animation: facetDrift 60s ease-in-out infinite alternate; transform-origin: 30% 20%; }
-        @keyframes facetDrift { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.1) translate3d(-2%, 1.5%, 0); } }
-        @media (prefers-reduced-motion: reduce) { .pub-facets svg { animation: none; } }
         .pub-search { display: flex; align-items: center; border: 1px solid rgba(22,23,27,.14); border-radius: 12px; padding: 0 6px 0 14px; background: #fff; }
         .pub-search:focus-within { border-color: #E8B84B; }
         .pub-search input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #16171B; font-size: 16px; padding: 14px 2px; font-family: inherit; }
@@ -1044,6 +1039,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
           .pub-burger { display: inline-flex; }
           .pub-main { padding-top: 96px; }
           .pub-mobile-menu { top: 96px !important; }
+          .pub-home .pub-main { padding-top: 32px !important; }
           .pub-header.is-scrolled .pub-header-inner { height: 64px; }
         }
         @media (max-width: 600px) {
