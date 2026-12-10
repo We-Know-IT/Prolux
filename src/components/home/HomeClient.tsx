@@ -433,7 +433,7 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLo
 
       {/* Dark on the left, where the text is */}
       <div style={{ position: 'absolute', inset: 0, zIndex: 2, background: 'linear-gradient(90deg, rgba(24,26,30,.88) 0%, rgba(24,26,30,.62) 40%, rgba(24,26,30,.12) 72%, rgba(24,26,30,0) 100%)' }} />
-      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 160, zIndex: 2, background: 'linear-gradient(to top, var(--shop-bg), transparent)' }} />
+      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 160, zIndex: 2, background: 'linear-gradient(to top, rgba(22,23,27,.55), transparent)' }} />
 
       <div className="hero-inner" ref={textRef}>
         <div key={current} style={{ animation: 'fadeUp .5s ease', maxWidth: 760 }}>
@@ -935,7 +935,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         <div className="usp-grid" style={{ gridTemplateColumns: `repeat(${Math.max(trust.length, 1)}, minmax(0, 1fr))` }}>
           {trust.map(({ icon, title, sub, at }) => { const Icon = featureIcon(icon); return (
             <div key={at} className="usp">
-              <span className="usp-icon"><Icon size={18} color="#E8B84B" strokeWidth={1.8} /></span>
+              <span className="usp-icon"><Icon size={19} color="#8A6410" strokeWidth={1.8} /></span>
               <div>
                 <div className="usp-title"><EditableText doc="home" path={`trust.${at}.title`} value={title} /></div>
                 {(sub || editingSite) && <div className="usp-sub"><EditableText doc="home" path={`trust.${at}.sub`} value={sub} /></div>}
@@ -1251,12 +1251,12 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .btn-white:hover { background: #E8B84B; }
         .btn-ghost { display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border-radius: 4px; border: 1px solid rgba(255,255,255,.35); color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; }
         .btn-ghost:hover { border-color: #fff; }
-        .usp-band { background: var(--shop-surface); border-top: 1px solid rgba(255,255,255,.07); border-bottom: 1px solid rgba(255,255,255,.07); }
+        .usp-band { background: #FBFAF7; border-bottom: 1px solid rgba(22,23,27,.07); }
         .usp-grid { max-width: 1320px; margin: 0 auto; padding: 0 24px; display: grid; }
         .usp { display: flex; align-items: center; gap: 14px; padding: 24px 12px; }
-        .usp-icon { width: 42px; height: 42px; border-radius: 50%; background: rgba(255,255,255,.05); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        .usp-title { font-size: 14px; font-weight: 600; color: var(--shop-text); }
-        .usp-sub { font-size: 13px; color: var(--shop-text2); margin-top: 2px; }
+        .usp-icon { width: 44px; height: 44px; border-radius: 50%; background: rgba(232,184,75,.16); box-shadow: inset 0 0 0 1px rgba(164,119,18,.18); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .usp-title { font-size: 14.5px; font-weight: 700; color: #16171B; }
+        .usp-sub { font-size: 13px; color: #5E6168; margin-top: 2px; }
         .home-sec { max-width: 1320px; margin: 0 auto; padding: 104px 24px 0; }
         .prod-band { background: var(--shop-bg); padding: 76px 0 84px; }
         .prod-band-inner { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
