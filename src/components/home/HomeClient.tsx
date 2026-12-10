@@ -466,7 +466,6 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLo
           ))}
         </div>
       )}
-      <span className="hero-scroll" aria-hidden><i /></span>
     </section>
   )
 }
@@ -1207,9 +1206,6 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .hero-bar span.is-run { animation: barfill 6.5s linear forwards; }
         .hero-bar span.is-done { width: 100%; }
         @keyframes barfill { to { width: 100%; } }
-        .hero-scroll { position: absolute; right: 32px; bottom: 26px; z-index: 4; width: 24px; height: 38px; border: 2px solid rgba(255,255,255,.45); border-radius: 14px; }
-        .hero-scroll i { position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #E8B84B; animation: scrollcue 1.8s ease-in-out infinite; }
-        @keyframes scrollcue { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
         .marquee { overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.07); background: var(--shop-deep); padding: 18px 0; }
         .marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
         .marquee-track > span { display: flex; }
@@ -1234,12 +1230,11 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           .hero-stats { margin-top: 28px; gap: 18px; }
           .hero-stats strong { font-size: 20px; white-space: nowrap; }
           .hero-stats span { font-size: 11.5px; }
-          .hero-scroll { display: none; }
-          .statement { margin-top: 60px; }
+            .statement { margin-top: 60px; }
           .pcard-row { mask-image: none; -webkit-mask-image: none; }
         }
         @media (prefers-reduced-motion: reduce) {
-          .hero-kb, .marquee-track, .hero-scroll i { animation: none !important; }
+          .hero-kb, .marquee-track { animation: none !important; }
           .hero-bar span.is-run { animation: none; width: 100%; }
         }
         .hero-offer { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; padding: 6px 8px 6px 6px; border-radius: 999px; background: rgba(9,9,11,.55); border: 1px solid rgba(232,184,75,.45); color: #EDEDEA; font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); text-align: left; }
