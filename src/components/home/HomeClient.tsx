@@ -4,14 +4,14 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { reorderToCart } from '@/lib/reorder'
-import { PublicShell, useLoginModal, usePublicCart } from '@/components/layout/PublicShell'
+import { PublicShell, useLoginModal, usePublicCart, useProductFinder } from '@/components/layout/PublicShell'
 import Price from '@/components/shop/Price'
 import ProductCard, { brandLabel } from '@/components/shop/ProductCard'
 import { fmt, formatDate } from '@/lib/utils'
-import { DEFAULT_FAQ, DEFAULT_HERO_STATS, DEFAULT_HOME, DEFAULT_TRUST, DEFAULT_PROMO, DEFAULT_TEAM, DEFAULT_GUIDES, TAG_COLORS, HomeContent as SiteHomeContent, GuidesContent } from '@/lib/site-content'
+import { DEFAULT_FAQ, DEFAULT_HERO_STATS, DEFAULT_SECTIONS, DEFAULT_HOME, DEFAULT_TRUST, DEFAULT_PROMO, DEFAULT_TEAM, DEFAULT_GUIDES, TAG_COLORS, HomeContent as SiteHomeContent, GuidesContent } from '@/lib/site-content'
 import { useSiteContent, useIsEditingSite, EditableText, EditableImage } from '@/components/site-edit/SiteEdit'
 import {
-  ArrowRight, ChevronRight, Package,
+  ArrowRight, ChevronRight, Package, Sparkles, Droplets, CircleDot, Gem,
   ShoppingCart, ShoppingBag, ExternalLink, User, Lock, Save, Check, ClipboardList, RefreshCw
 } from 'lucide-react'
 import type { User as SupaUser } from '@supabase/supabase-js'
@@ -24,6 +24,13 @@ import { PRODUCT_BADGE } from '@/lib/product-badge'
 import AddProductCard from '@/components/site-edit/AddProductCard'
 
 const DISCOUNT: Record<string, number> = { A: 0.40, B: 0.30, C: 0.20, Standard: 0 }
+
+/* One editable heading text of a start-page section (Redigera sida). */
+function SecText({ k, f, multiline }: { k: string; f: 'eyebrow' | 'title' | 'gold' | 'lead' | 'cta'; multiline?: boolean }) {
+  const home = useSiteContent<SiteHomeContent>('home', DEFAULT_HOME)
+  const value = home.sections?.[k]?.[f] ?? DEFAULT_SECTIONS[k]?.[f] ?? ''
+  return <EditableText doc="home" path={`sections.${k}.${f}`} value={value} multiline={multiline} />
+}
 
 /* ─── Scroll-reveal ───────────────────────────────────── */
 function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
@@ -910,6 +917,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
   const team = siteHome.team ?? DEFAULT_TEAM
   const faq = (siteHome.faq ?? DEFAULT_FAQ).map((f, at) => ({ ...f, at })).filter(f => editingSite || f.q.trim())
   const [openFaq, setOpenFaq] = useState<number | null>(0)
+  const openFinder = useProductFinder()
 
   // Sections below the fold glide in as they scroll into view.
   useEffect(() => {
@@ -950,8 +958,8 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         <section className="prod-band tone-light">
           <div className="prod-band-inner">
             <div className="sec-head">
-              <div><p className="eyebrow">Mest köpta</p><h2 className="sec-title">Bästsäljare</h2></div>
-              <Link href="/produkter" className="sec-link">Se alla produkter</Link>
+              <div><p className="eyebrow"><SecText k="best" f="eyebrow" /></p><h2 className="sec-title"><SecText k="best" f="title" /></h2></div>
+              <Link href="/produkter" className="sec-link"><SecText k="best" f="cta" /></Link>
             </div>
             <div className="spot-grid">
               <FeaturedProduct p={bestsellers[0]} />
@@ -996,8 +1004,8 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
       {/* ── CATEGORIES: from dirty to showroom ── */}
       <section className="home-sec">
         <div className="sec-head sec-head-split">
-          <div><p className="eyebrow">Steg för steg</p><h2 className="sec-title sec-title-xl">Från smutsig<br />till <span className="gold-text">showroom</span></h2></div>
-          <p className="sec-lead">Välj var du vill börja. Vi har produkterna för varje steg – från förtvätt och avfettning till polering och lackskydd.</p>
+          <div><p className="eyebrow"><SecText k="steps" f="eyebrow" /></p><h2 className="sec-title sec-title-xl" style={{ whiteSpace: 'pre-line' }}><SecText k="steps" f="title" multiline /> <span className="gold-text"><SecText k="steps" f="gold" /></span></h2></div>
+          <p className="sec-lead"><SecText k="steps" f="lead" multiline /></p>
         </div>
         <div className="cat-row">
           {siteHome.categories.map((cat, i) => (
@@ -1009,6 +1017,28 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
               <EditableImage doc="home" path={`categories.${i}.img`} bucket="category-images" />
             </Link>
           ))}
+        </div>
+      </section>
+
+      {/* ── PRODUKTGUIDEN – two questions to a finished routine ── */}
+      <section className="home-sec">
+        <div className="finder">
+          <div className="finder-text">
+            <p className="eyebrow"><SecText k="finder" f="eyebrow" /></p>
+            <h2 className="sec-title"><SecText k="finder" f="title" /></h2>
+            <p className="sec-lead" style={{ marginTop: 18 }}><SecText k="finder" f="lead" multiline /></p>
+            <button type="button" onClick={openFinder} className="finder-btn"><Sparkles size={18} /> <SecText k="finder" f="cta" /> <ArrowRight size={17} /></button>
+          </div>
+          <div className="finder-art" aria-hidden>
+            <div className="finder-chip c1"><span><Droplets size={18} /></span>Tvätta bilen</div>
+            <div className="finder-chip c2"><span><CircleDot size={18} /></span>Fälgar & däck</div>
+            <div className="finder-chip c3"><span><Gem size={18} /></span>Polera & skydda</div>
+            <div className="finder-card">
+              <small>Din rutin</small>
+              <b>1 · Förtvätt</b><b>2 · Schampo</b><b>3 · Glans & skydd</b>
+              <i>Lägg hela rutinen i varukorgen</i>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1035,8 +1065,8 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
       {(newest.length > 0 || editingSite) && (
         <section className="home-sec">
           <div className="sec-head">
-            <div><p className="eyebrow">Nyheter</p><h2 className="sec-title">Senast inkommet</h2></div>
-            <Link href="/produkter" className="sec-link">Se alla produkter</Link>
+            <div><p className="eyebrow"><SecText k="newest" f="eyebrow" /></p><h2 className="sec-title"><SecText k="newest" f="title" /></h2></div>
+            <Link href="/produkter" className="sec-link"><SecText k="newest" f="cta" /></Link>
           </div>
           <div className="pcard-row">
             {newest.map(p => <ProductCard key={p.id} p={p} />)}
@@ -1049,10 +1079,10 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
       <section className="statement">
         <img src={STOCK.pressureWash} alt="" loading="lazy" />
         <div className="statement-inner">
-          <p className="eyebrow">Frescura · Virtus · ProLux Shine</p>
-          <h2 className="statement-title">Glans som <span className="gold-text">håller.</span></h2>
-          <p className="statement-sub">Samma produkter som Europas bilvårdare och biltvättar använder varje dag – nu direkt till din verkstad.</p>
-          <Link href="/produkter" className="btn-white">Hitta dina produkter <ArrowRight size={17} /></Link>
+          <p className="eyebrow"><SecText k="statement" f="eyebrow" /></p>
+          <h2 className="statement-title"><SecText k="statement" f="title" /> <span className="gold-text"><SecText k="statement" f="gold" /></span></h2>
+          <p className="statement-sub"><SecText k="statement" f="lead" multiline /></p>
+          <Link href="/produkter" className="btn-white"><SecText k="statement" f="cta" /> <ArrowRight size={17} /></Link>
         </div>
       </section>
 
@@ -1105,8 +1135,8 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
       {guides.length > 0 && (
         <section className="home-sec">
           <div className="sec-head">
-            <div><p className="eyebrow">Lär dig mer</p><h2 className="sec-title">Bilvårdstips</h2></div>
-            <Link href="/guider" className="sec-link">Alla guider</Link>
+            <div><p className="eyebrow"><SecText k="guides" f="eyebrow" /></p><h2 className="sec-title"><SecText k="guides" f="title" /></h2></div>
+            <Link href="/guider" className="sec-link"><SecText k="guides" f="cta" /></Link>
           </div>
           <div className="guide-row">
             {guides.map((g, i) => { const Icon = featureIcon(g.emoji); const color = TAG_COLORS[g.tag] || TAG_COLORS.Tips; return (
@@ -1130,7 +1160,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
       {/* ── TEAM ── */}
       <section className="home-sec">
         <div className="sec-head sec-head-split">
-          <div><p className="eyebrow">Personlig service</p><h2 className="sec-title"><EditableText doc="home" path="team.heading" value={team.heading} /></h2></div>
+          <div><p className="eyebrow"><SecText k="team" f="eyebrow" /></p><h2 className="sec-title"><EditableText doc="home" path="team.heading" value={team.heading} /></h2></div>
           <p className="sec-lead"><EditableText doc="home" path="team.sub" value={team.sub} multiline /></p>
         </div>
         <div className="team-row">
@@ -1145,9 +1175,9 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
             </div>
           ))}
           <a href="/om-oss#kontakta-oss" className="team-card team-contact">
-            <span className="team-contact-title">Vill du ha ett besök?</span>
-            <span className="team-contact-sub">Vi kommer ut till din verkstad eller tvätthall och visar produkterna på plats.</span>
-            <span className="sec-link" style={{ marginTop: 'auto' }}>Kontakta oss</span>
+            <span className="team-contact-title"><SecText k="team" f="title" /></span>
+            <span className="team-contact-sub"><SecText k="team" f="lead" multiline /></span>
+            <span className="sec-link" style={{ marginTop: 'auto' }}><SecText k="team" f="cta" /></span>
           </a>
         </div>
       </section>
@@ -1157,10 +1187,10 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         <section className="home-sec">
           <div className="faq">
             <div>
-              <p className="eyebrow">Vanliga frågor</p>
-              <h2 className="sec-title">Bra att veta innan du beställer</h2>
-              <p className="sec-lead" style={{ marginTop: 18 }}>Hittar du inte svaret? Ring eller mejla oss – vi svarar inom en arbetsdag.</p>
-              <Link href="/om-oss#kontakta-oss" className="btn-white" style={{ marginTop: 26 }}>Kontakta oss <ArrowRight size={17} /></Link>
+              <p className="eyebrow"><SecText k="faq" f="eyebrow" /></p>
+              <h2 className="sec-title"><SecText k="faq" f="title" /></h2>
+              <p className="sec-lead" style={{ marginTop: 18 }}><SecText k="faq" f="lead" multiline /></p>
+              <Link href="/om-oss#kontakta-oss" className="btn-white" style={{ marginTop: 26 }}><SecText k="faq" f="cta" /> <ArrowRight size={17} /></Link>
             </div>
             <div className="faq-list">
               {faq.map(({ q, a, at }) => {
@@ -1322,6 +1352,26 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .rv.is-in :is(.pcard, .cat-tile, .guide-card, .spot):nth-child(3) { animation-delay: .16s; }
         .rv.is-in :is(.pcard, .cat-tile, .guide-card, .spot):nth-child(4) { animation-delay: .24s; }
         .rv.is-in :is(.pcard, .cat-tile, .guide-card, .spot):nth-child(n+5) { animation-delay: .32s; }
+        .finder { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; padding: clamp(36px, 5vw, 64px); border-radius: 24px; overflow: hidden; background: radial-gradient(120% 140% at 100% 0%, #3A3020 0%, #24262B 45%, #1E2025 100%); border: 1px solid rgba(232,184,75,.22); }
+        .finder::before { content: ''; position: absolute; width: 520px; height: 520px; right: -140px; top: -200px; background: radial-gradient(circle, rgba(232,184,75,.28), rgba(232,184,75,0) 65%); pointer-events: none; animation: finderGlow 7s ease-in-out infinite alternate; }
+        @keyframes finderGlow { to { transform: translate(-60px, 60px) scale(1.15); } }
+        .finder-text { position: relative; z-index: 1; }
+        .finder-btn { margin-top: 28px; display: inline-flex; align-items: center; gap: 10px; padding: 17px 26px; border-radius: 999px; border: none; background: linear-gradient(135deg, #F7D98B, #E8B84B 55%, #C99628); color: #111; font-size: 16px; font-weight: 800; cursor: pointer; font-family: inherit; box-shadow: 0 14px 34px rgba(232,184,75,.28); transition: transform .2s ease, box-shadow .2s ease; }
+        .finder-btn:hover { transform: translateY(-2px); box-shadow: 0 20px 44px rgba(232,184,75,.38); }
+        .finder-art { position: relative; height: 320px; z-index: 1; }
+        .finder-chip { position: absolute; display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px 10px 10px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(10px); color: #F3F1EC; font-size: 14.5px; font-weight: 600; white-space: nowrap; animation: finderFloat 6s ease-in-out infinite; }
+        .finder-chip span { width: 34px; height: 34px; border-radius: 50%; background: rgba(232,184,75,.2); color: #E8B84B; display: flex; align-items: center; justify-content: center; }
+        .finder-chip.c1 { left: 0; top: 18px; }
+        .finder-chip.c2 { left: 22%; top: 112px; animation-delay: -2s; }
+        .finder-chip.c3 { left: 4%; top: 210px; animation-delay: -4s; }
+        @keyframes finderFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .finder-card { position: absolute; right: 0; top: 40px; width: 250px; padding: 22px; border-radius: 18px; background: #FBFAF7; color: #16171B; box-shadow: 0 30px 70px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 10px; transform: rotate(3deg); animation: finderFloat 7s ease-in-out infinite; animation-delay: -1s; }
+        .finder-card small { font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #8A6410; }
+        .finder-card b { font-size: 15px; font-weight: 700; padding: 10px 12px; border-radius: 10px; background: #F1EDE5; }
+        .finder-card i { font-style: normal; margin-top: 4px; padding: 11px 12px; border-radius: 999px; background: #16171B; color: #fff; font-size: 13px; font-weight: 700; text-align: center; }
+        @media (max-width: 900px) { .finder { grid-template-columns: 1fr; } .finder-art { height: 290px; } .finder-card { width: 220px; } }
+        @media (max-width: 480px) { .finder-chip.c2 { left: 8%; } .finder-card { right: -10px; top: 70px; width: 200px; } }
+        @media (prefers-reduced-motion: reduce) { .finder::before, .finder-chip, .finder-card { animation: none; } }
         .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
         .sec-head-split { align-items: flex-end; margin-bottom: 36px; }
         .sec-title { margin: 0; font-family: var(--shop-heading); font-size: clamp(30px, 4vw, 52px); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; color: var(--shop-text); }

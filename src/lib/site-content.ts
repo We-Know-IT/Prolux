@@ -53,6 +53,21 @@ export interface HomeContent {
   team?: TeamContent
   faq?: FaqItem[]       // questions and answers at the bottom of the start page
   heroStats?: HeroStat[] // the three figures under the hero text
+  sections?: Record<string, Partial<SectionText>> // headings of the start page's sections
+}
+
+// Heading texts of the start page's sections, edited in "Redigera sida".
+// `gold` is shown after the title in gold; `cta` is the section's button/link.
+export interface SectionText { eyebrow: string; title: string; gold: string; lead: string; cta: string }
+export const DEFAULT_SECTIONS: Record<string, Partial<SectionText>> = {
+  best:      { eyebrow: 'Mest köpta', title: 'Bästsäljare', cta: 'Se alla produkter' },
+  steps:     { eyebrow: 'Steg för steg', title: 'Från smutsig\ntill', gold: 'showroom', lead: 'Välj var du vill börja. Vi har produkterna för varje steg – från förtvätt och avfettning till polering och lackskydd.' },
+  newest:    { eyebrow: 'Nyheter', title: 'Senast inkommet', cta: 'Se alla produkter' },
+  statement: { eyebrow: 'Frescura · Virtus · ProLux Shine', title: 'Glans som', gold: 'håller.', lead: 'Samma produkter som Europas bilvårdare och biltvättar använder varje dag – nu direkt till din verkstad.', cta: 'Hitta dina produkter' },
+  finder:    { eyebrow: 'Produktguiden', title: 'Osäker på vad du behöver?', lead: 'Svara på två frågor så sätter vi ihop en färdig rutin med rätt produkter i rätt storlek – på 30 sekunder.', cta: 'Starta produktguiden' },
+  guides:    { eyebrow: 'Lär dig mer', title: 'Bilvårdstips', cta: 'Alla guider' },
+  team:      { eyebrow: 'Personlig service', title: 'Vill du ha ett besök?', lead: 'Vi kommer ut till din verkstad eller tvätthall och visar produkterna på plats.', cta: 'Kontakta oss' },
+  faq:       { eyebrow: 'Vanliga frågor', title: 'Bra att veta innan du beställer', lead: 'Hittar du inte svaret? Ring eller mejla oss – vi svarar inom en arbetsdag.', cta: 'Kontakta oss' },
 }
 
 export interface HeroStat { value: string; label: string }
@@ -116,6 +131,7 @@ export const DEFAULT_TRUST: TrustItem[] = [
 ]
 
 export const DEFAULT_HOME: HomeContent = {
+  sections: DEFAULT_SECTIONS,
   faq: DEFAULT_FAQ,
   heroStats: DEFAULT_HERO_STATS,
   trust: DEFAULT_TRUST,

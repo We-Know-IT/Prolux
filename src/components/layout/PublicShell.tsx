@@ -3,11 +3,12 @@ import { ReactNode, useState, useEffect, createContext, useContext, useCallback,
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
-import { Menu, X, ChevronRight, ShoppingCart, User, LogOut, Package, ChevronDown, Minus, Plus, Trash2, MailCheck, Search, Phone, ArrowRight, Check } from 'lucide-react'
+import { Menu, X, ChevronRight, ShoppingCart, User, LogOut, Package, ChevronDown, Minus, Plus, Trash2, MailCheck, Search, Phone, ArrowRight, Check, Sparkles } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { fmt } from '@/lib/utils'
 import { DEFAULT_CONTACT, ContactContent } from '@/lib/site-content'
 import { STOCK } from '@/lib/stock-images'
+import ProductFinder from '@/components/shop/ProductFinder'
 import { DEFAULT_THEME, SiteTheme, fontById, googleFontsHref } from '@/lib/site-fonts'
 import { SiteEditProvider, useSiteContent, EditableText } from '@/components/site-edit/SiteEdit'
 import type { User as SupaUser } from '@supabase/supabase-js'
@@ -18,6 +19,9 @@ import VisitorTypeModal from '@/components/shop/VisitorTypeModal'
 
 export const LoginModalContext = createContext<(startReg?: boolean, type?: 'business' | 'private') => void>(() => {})
 export function useLoginModal() { return useContext(LoginModalContext) }
+// Opens Produktguiden (components/shop/ProductFinder).
+export const ProductFinderContext = createContext<() => void>(() => {})
+export function useProductFinder() { return useContext(ProductFinderContext) }
 
 /* ── Cart context ───────────────────────────────────────── */
 interface CartItem { id: string; name: string; brand: string; unit_price: number; qty: number; image_url: string | null; unit: string; list_price: number }
@@ -128,6 +132,8 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   useEffect(() => { setMega(null) }, [pathname])
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
+  const [finderOpen, setFinderOpen] = useState(false)
+  const openFinder = useCallback(() => { setFinderOpen(true); setMenuOpen(false); setMega(null); setSearchOpen(false) }, [])
   // A gold line that slides under the menu item the mouse is on (or the current page).
   const navRef = useRef<HTMLElement>(null)
   const [ind, setInd] = useState<{ left: number; width: number; on: boolean; sale: boolean }>({ left: 0, width: 0, on: false, sale: false })
@@ -507,6 +513,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                   <Link href="/produkter" className="pub-mega-big">Alla produkter <ArrowRight size={16} /></Link>
                   <Link href="/produkter?kampanj=1" className="pub-mega-big" style={{ color: '#C62F3E' }}>Kampanjer <ArrowRight size={16} /></Link>
                   <Link href="/aterforsaljare" className="pub-mega-big">Företagspriser <ArrowRight size={16} /></Link>
+                  <button type="button" onClick={openFinder} className="pub-mega-big pub-mega-finder"><span><Sparkles size={16} /> Produktguiden</span> <ArrowRight size={16} /></button>
                 </div>
                 <div className="pub-mega-cats">
                   <div className="pub-mega-title">Kategorier</div>
@@ -549,6 +556,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
             <button type="submit" aria-label="Sök"><Search size={17} /></button>
           </form>
           <div className="pub-mm-title">Produkter</div>
+          <button type="button" onClick={openFinder} className="pub-mm-link pub-mm-finder"><span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Sparkles size={16} /> Hitta rätt produkt</span> <ChevronRight size={16} /></button>
           <Link href="/produkter" onClick={() => setMenuOpen(false)} className="pub-mm-link">Alla produkter <ChevronRight size={16} /></Link>
           {navCats.map(c => <Link key={c.id} href={`/produkter?kategori=${c.id}`} onClick={() => setMenuOpen(false)} className="pub-mm-link">{c.name} <ChevronRight size={16} /></Link>)}
           <Link href="/produkter?kampanj=1" onClick={() => setMenuOpen(false)} className="pub-mm-link" style={{ color: '#C62F3E' }}>Kampanj <ChevronRight size={16} /></Link>
@@ -579,10 +587,21 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
       {userDropOpen && <div onClick={() => setUserDropOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 198 }} />}
 
       <LoginModalContext.Provider value={openLogin}>
-        <main className="pub-main" style={{ flex: 1, position: 'relative', zIndex: 1 }}>
-          {children}
-        </main>
+        <ProductFinderContext.Provider value={openFinder}>
+          <main className="pub-main" style={{ flex: 1, position: 'relative', zIndex: 1 }}>
+            {children}
+          </main>
+          <ProductFinder open={finderOpen} onClose={() => setFinderOpen(false)} />
+        </ProductFinderContext.Provider>
       </LoginModalContext.Provider>
+
+      {/* Floating way into Produktguiden (not where a buy bar or the checkout sits at the bottom) */}
+      {!/^\/(produkter\/|kassa)/.test(pathname) && (
+        <button type="button" onClick={openFinder} className={`pf-launch${scrolled && !cartOpen && !menuOpen && !finderOpen ? ' is-on' : ''}`} aria-label="Öppna produktguiden">
+          <span className="pf-launch-icon"><Sparkles size={17} /></span>
+          <span className="pf-launch-text">Hitta rätt produkt</span>
+        </button>
+      )}
 
       {/* ── CART DRAWER ──────────────────────────────────────── */}
       {cartOpen && <div onClick={() => setCartOpen(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.3)', zIndex: 300, backdropFilter: 'blur(4px)' }} />}
@@ -950,6 +969,17 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-mega-grid > *:nth-child(2), .pub-mega-side > a:nth-of-type(2) { animation-delay: .04s; } .pub-mega-grid > *:nth-child(3), .pub-mega-side > a:nth-of-type(3) { animation-delay: .08s; }
         .pub-mega-grid > *:nth-child(4) { animation-delay: .12s; } .pub-mega-grid > *:nth-child(5) { animation-delay: .16s; } .pub-mega-grid > *:nth-child(6) { animation-delay: .2s; } .pub-mega-grid > *:nth-child(7) { animation-delay: .24s; } .pub-mega-grid > *:nth-child(n+8) { animation-delay: .28s; }
         @media (prefers-reduced-motion: reduce) { .pub-mega, .pub-mega-inner > *, .pub-mega-grid > *, .pub-mega-side > a { animation: none !important; } .pub-ind, .pub-header, .pub-header-inner, .pub-bar-inner { transition: none; } }
+        .pf-launch { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 150; display: inline-flex; align-items: center; gap: 10px; padding: 7px 18px 7px 7px; border-radius: 999px; border: none; background: #16171B; color: #fff; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; box-shadow: 0 14px 40px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08); opacity: 0; transform: translateY(16px) scale(.96); pointer-events: none; transition: opacity .35s ease, transform .35s cubic-bezier(.2,.7,.2,1), background .2s; }
+        .pf-launch.is-on { opacity: 1; transform: none; pointer-events: auto; }
+        .pf-launch:hover { background: #000; }
+        .pf-launch-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #F7D98B, #E8B84B 55%, #B8862A); color: #111; display: flex; align-items: center; justify-content: center; position: relative; }
+        .pf-launch-icon::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid rgba(232,184,75,.55); animation: pfPulse 2.4s ease-out infinite; }
+        @keyframes pfPulse { 0% { transform: scale(.9); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
+        @media (max-width: 600px) { .pf-launch-text { display: none; } .pf-launch { padding: 7px; } }
+        @media (prefers-reduced-motion: reduce) { .pf-launch-icon::after { animation: none; } }
+        .pub-mega-finder { width: 100%; background: none; border-left: none; border-right: none; border-top: none; cursor: pointer; font-family: inherit; text-align: left; }
+        .pub-mega-finder > span { display: inline-flex; align-items: center; gap: 8px; color: #8A6410; }
+        .pub-mm-finder { width: 100%; background: rgba(232,184,75,.14); border: none; border-radius: 10px; cursor: pointer; font-family: inherit; margin-bottom: 6px; color: #6E500C !important; font-weight: 700 !important; }
         .pub-search { display: flex; align-items: center; border: 1px solid rgba(22,23,27,.14); border-radius: 12px; padding: 0 6px 0 14px; background: #fff; }
         .pub-search:focus-within { border-color: #E8B84B; }
         .pub-search input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #16171B; font-size: 16px; padding: 14px 2px; font-family: inherit; }
