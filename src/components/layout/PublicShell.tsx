@@ -414,11 +414,11 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       {<link rel="stylesheet" href={googleFontsHref([headingFont.id, bodyFont.id])} />}
 
-      {/* ── Polygon background (light pages) ───────────────── */}
-      {!dark && (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden' }}>
+      {/* ── Faceted background on every page, drifting slowly ── */}
+      {(
+      <div className={`pub-facets${dark ? ' is-dark' : ''}`} aria-hidden style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden' }}>
         <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" style={{ width: '100%', height: '100%', position: 'absolute', inset: 0 }} xmlns="http://www.w3.org/2000/svg">
-          <rect width="1440" height="900" fill="#e8e4dc"/>
+          <rect width="1440" height="900" style={{ fill: dark ? 'transparent' : '#e8e4dc' }}/>
           <polygon points="0,0 320,0 180,200" fill="rgba(232,184,75,0.18)"/>
           <polygon points="320,0 600,0 500,180 180,200" fill="rgba(232,184,75,0.10)"/>
           <polygon points="600,0 900,0 820,220 500,180" fill="rgba(200,160,60,0.12)"/>
@@ -981,6 +981,10 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-mega-finder { width: 100%; background: none; border-left: none; border-right: none; border-top: none; cursor: pointer; font-family: inherit; text-align: left; }
         .pub-mega-finder > span { display: inline-flex; align-items: center; gap: 8px; color: #8A6410; }
         .pub-mm-finder { width: 100%; background: rgba(232,184,75,.14); border: none; border-radius: 10px; cursor: pointer; font-family: inherit; margin-bottom: 6px; color: #6E500C !important; font-weight: 700 !important; }
+        .pub-facets svg { animation: facetDrift 60s ease-in-out infinite alternate; transform-origin: 30% 20%; }
+        .pub-facets.is-dark svg { opacity: .22; mix-blend-mode: screen; }
+        @keyframes facetDrift { from { transform: scale(1.02) translate3d(0, 0, 0); } to { transform: scale(1.1) translate3d(-2%, 1.5%, 0); } }
+        @media (prefers-reduced-motion: reduce) { .pub-facets svg { animation: none; } }
         .pub-search { display: flex; align-items: center; border: 1px solid rgba(22,23,27,.14); border-radius: 12px; padding: 0 6px 0 14px; background: #fff; }
         .pub-search:focus-within { border-color: #E8B84B; }
         .pub-search input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #16171B; font-size: 16px; padding: 14px 2px; font-family: inherit; }
