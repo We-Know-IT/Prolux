@@ -378,7 +378,7 @@ const HERO_TEXT = [
   { label: 'Fälg & Exteriör', heading: 'Rena fälgar.\nKlara resultat.', sub: 'Starka rengöringsmedel formulerade för professionella biltvättar och detailingföretag.' },
 ]
 
-function HeroSlider({ openLogin, loggedIn, heroImages, heroText, paused = false }: { openLogin: () => void; loggedIn?: boolean; heroImages: string[]; heroText: typeof HERO_TEXT; paused?: boolean }) {
+function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLogin: () => void; loggedIn?: boolean; heroImages: string[]; heroText: typeof HERO_TEXT; paused?: boolean }) {
   // The figures under the text are edited with the page; empty ones are hidden from visitors.
   const editing = useIsEditingSite()
   const stats = (useSiteContent<SiteHomeContent>('home', DEFAULT_HOME).heroStats ?? DEFAULT_HERO_STATS).map((st, at) => ({ ...st, at })).filter(st => editing || st.value.trim())
@@ -415,11 +415,6 @@ function HeroSlider({ openLogin, loggedIn, heroImages, heroText, paused = false 
 
       <div className="hero-inner">
         <div key={current} style={{ animation: 'fadeUp .5s ease', maxWidth: 760 }}>
-          {!loggedIn && (
-            <button type="button" onClick={() => openLogin()} className="hero-offer">
-              <span className="hero-offer-tag">Företag</span> Upp till 40 % rabatt för företagskunder <span className="hero-offer-cta">Registrera dig <ArrowRight size={14} /></span>
-            </button>
-          )}
           <p className="hero-label"><EditableText doc="home" path={`hero.${current}.label`} value={slide.label} /></p>
           <h1 className="hero-title"><EditableText doc="home" path={`hero.${current}.heading`} value={slide.heading} multiline /></h1>
           <p className="hero-sub"><EditableText doc="home" path={`hero.${current}.sub`} value={slide.sub} multiline /></p>
