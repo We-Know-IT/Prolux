@@ -9,9 +9,9 @@ import Price from '@/components/shop/Price'
 import ProductCard, { brandLabel } from '@/components/shop/ProductCard'
 import { fmt, formatDate } from '@/lib/utils'
 import { DEFAULT_FAQ, DEFAULT_HERO_STATS, DEFAULT_SECTIONS, DEFAULT_HOME, DEFAULT_TRUST, DEFAULT_PROMO, DEFAULT_TEAM, DEFAULT_GUIDES, TAG_COLORS, HomeContent as SiteHomeContent, GuidesContent } from '@/lib/site-content'
-import { useSiteContent, useIsEditingSite, EditableText, EditableImage } from '@/components/site-edit/SiteEdit'
+import { useSiteContent, useIsEditingSite, useSiteUpdater, EditableText, EditableImage } from '@/components/site-edit/SiteEdit'
 import {
-  ArrowRight, ChevronRight, Package, Sparkles, Droplets, CircleDot, Gem,
+  ArrowRight, ChevronRight, Package, Sparkles, Droplets, CircleDot, Gem, Plus, X,
   ShoppingCart, ShoppingBag, ExternalLink, User, Lock, Save, Check, ClipboardList, RefreshCw
 } from 'lucide-react'
 import type { User as SupaUser } from '@supabase/supabase-js'
@@ -22,14 +22,33 @@ import { popElement } from '@/lib/pop'
 import { STOCK, guideStockImage } from '@/lib/stock-images'
 import { PRODUCT_BADGE } from '@/lib/product-badge'
 import AddProductCard from '@/components/site-edit/AddProductCard'
+import PageBuilder from '@/components/home/PageBuilder'
 
 const DISCOUNT: Record<string, number> = { A: 0.40, B: 0.30, C: 0.20, Standard: 0 }
 
+const SECTION_LABELS: Record<string, string> = {
+  usp: 'Fördelsrad', best: 'Bästsäljare', brands: 'Varumärkesrad', marquee: 'Rullande band', steps: 'Kategorier',
+  finder: 'Produktguiden', promo: 'Kampanj', newest: 'Senast inkommet', statement: 'Helbild med budskap',
+  story: 'Varumärken & Varför ProLux', guides: 'Bilvårdstips', team: 'Säljare', faq: 'Vanliga frågor',
+}
+
 /* One editable heading text of a start-page section (Redigera sida). */
-function SecText({ k, f, multiline }: { k: string; f: 'eyebrow' | 'title' | 'gold' | 'lead' | 'cta'; multiline?: boolean }) {
+function SecText({ k, f, multiline }: { k: string; f: string; multiline?: boolean }) {
   const home = useSiteContent<SiteHomeContent>('home', DEFAULT_HOME)
   const value = home.sections?.[k]?.[f] ?? DEFAULT_SECTIONS[k]?.[f] ?? ''
   return <EditableText doc="home" path={`sections.${k}.${f}`} value={value} multiline={multiline} />
+}
+
+/* Add to / remove from a list in the home document (Redigera sida only). */
+function ListAdd({ path, list, item, label }: { path: string; list: unknown[]; item: unknown; label: string }) {
+  const editing = useIsEditingSite(); const update = useSiteUpdater()
+  if (!editing) return null
+  return <button type="button" className="le-add" onClick={e => { e.preventDefault(); e.stopPropagation(); update?.('home', path, [...list, item]) }}><Plus size={15} /> {label}</button>
+}
+function ListRemove({ path, list, index }: { path: string; list: unknown[]; index: number }) {
+  const editing = useIsEditingSite(); const update = useSiteUpdater()
+  if (!editing) return null
+  return <button type="button" className="le-x" title="Ta bort" onClick={e => { e.preventDefault(); e.stopPropagation(); update?.('home', path, list.filter((_, i) => i !== index)) }}><X size={14} /></button>
 }
 
 /* ─── Scroll-reveal ───────────────────────────────────── */
@@ -448,8 +467,8 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLo
           <h1 className="hero-title"><EditableText doc="home" path={`hero.${current}.heading`} value={slide.heading} multiline /></h1>
           <p className="hero-sub"><EditableText doc="home" path={`hero.${current}.sub`} value={slide.sub} multiline /></p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <Link href="/produkter" className="btn-white">Se alla produkter <ArrowRight size={17} /></Link>
-            {!loggedIn && <Link href="/aterforsaljare" className="btn-ghost">Bli återförsäljare</Link>}
+            <Link href="/produkter" className="btn-white"><SecText k="hero" f="cta" /> <ArrowRight size={17} /></Link>
+            {!loggedIn && <Link href="/aterforsaljare" className="btn-ghost"><SecText k="hero" f="cta2" /></Link>}
           </div>
           {stats.length > 0 && (
             <div className="hero-stats">
@@ -886,7 +905,7 @@ function FeaturedProduct({ p }: { p: any }) {
     <article className="spot">
       <Link href={href} className="spot-stage" aria-label={p.name}>
         {p.image_url ? <img src={p.image_url} alt="" className="spot-img" /> : <Package size={96} color="#C8C2B8" strokeWidth={1} />}
-        <span className="spot-flag">{badge?.label === 'Storsäljare' || !badge ? 'Kundfavorit' : badge.label}</span>
+        <span className="spot-flag">{badge?.label === 'Storsäljare' || !badge ? <SecText k="best" f="flag" /> : badge.label}</span>
       </Link>
       <div className="spot-body">
         <span className="pcard-brand">{brandLabel(p.brand)}</span>
@@ -933,282 +952,336 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
   const newest = [...products].sort((a, b) => Number(b.badge === 'new') - Number(a.badge === 'new') || String(b.created_at || '').localeCompare(String(a.created_at || ''))).slice(0, 12)
   const bestsellers = [...products].sort((a, b) => Number(b.badge === 'top') - Number(a.badge === 'top') || (a.sort_order ?? 0) - (b.sort_order ?? 0)).slice(0, 12)
 
+  // The start page's sections; PageBuilder puts them in the saved order and
+  // lets an admin move, hide and add sections in Redigera sida.
+  const blocks: Record<string, React.ReactNode> = {
+    usp: (
+      <>
+          {/* ── USP ROW ── */}
+          <section className="usp-band">
+            <div className="usp-grid" style={{ gridTemplateColumns: `repeat(${Math.max(trust.length, 1)}, minmax(0, 1fr))` }}>
+              {trust.map(({ icon, title, sub, at }) => { const Icon = featureIcon(icon); return (
+                <div key={at} className="usp">
+                  <span className="usp-icon"><Icon size={19} color="#8A6410" strokeWidth={1.8} /></span>
+                  <div>
+                    <div className="usp-title"><EditableText doc="home" path={`trust.${at}.title`} value={title} /></div>
+                    {(sub || editingSite) && <div className="usp-sub"><EditableText doc="home" path={`trust.${at}.sub`} value={sub} /></div>}
+                  </div>
+                  <ListRemove path="trust" list={siteHome.trust ?? DEFAULT_TRUST} index={at} />
+                </div>
+              ) })}
+              <ListAdd path="trust" list={siteHome.trust ?? DEFAULT_TRUST} item={{ icon: 'star', title: 'Ny fördel', sub: 'Kort text' }} label="Lägg till" />
+            </div>
+          </section>
+      </>
+    ),
+    best: (
+      <>
+          {/* ── PRODUCTS IN FOCUS: light band right under the hero ── */}
+          {bestsellers.length > 0 && (
+            <section className="prod-band tone-light">
+              <div className="prod-band-inner">
+                <div className="sec-head">
+                  <div><p className="eyebrow"><SecText k="best" f="eyebrow" /></p><h2 className="sec-title"><SecText k="best" f="title" /></h2></div>
+                  <Link href="/produkter" className="sec-link"><SecText k="best" f="cta" /></Link>
+                </div>
+                <div className="spot-grid">
+                  <FeaturedProduct p={bestsellers[0]} />
+                  <div className="spot-side">
+                    {bestsellers.slice(1, 5).map(p => <ProductCard key={p.id} p={p} />)}
+                  </div>
+                </div>
+                {bestsellers.length > 5 && (
+                  <div className="pcard-grid" style={{ marginTop: 20 }}>
+                    {bestsellers.slice(5, 9).map(p => <ProductCard key={p.id} p={p} />)}
+                  </div>
+                )}
+              </div>
+            </section>
+          )}
+      </>
+    ),
+    brands: (
+      <>
+          {/* ── BRANDS ── */}
+          <section className="brand-strip">
+            <span className="brand-strip-label"><SecText k="brands" f="left" /></span>
+            <Image src="/brands/frescura.svg" alt="Frescura" width={220} height={20} style={{ height: 20, width: 'auto' }} />
+            <span className="brand-strip-dot" />
+            <Image src="/brands/virtus.svg" alt="Virtus" width={44} height={46} style={{ height: 44, width: 'auto' }} />
+            <span className="brand-strip-label"><SecText k="brands" f="right" /></span>
+          </section>
+      </>
+    ),
+    marquee: (
+      <>
+          {/* ── MARQUEE ── */}
+          <div className="marquee" aria-hidden>
+            <div className="marquee-track">
+              {Array.from({ length: 2 }).map((_, k) => (
+                <span key={k}>
+                  <span><Image src="/brands/frescura.svg" alt="" width={260} height={24} className="marquee-logo" style={{ height: 'clamp(20px, 2.6vw, 34px)', width: 'auto' }} /><i>✦</i></span>
+                  <span><b><SecText k="marquee" f="w1" /></b><i>✦</i></span>
+                  <span><Image src="/brands/virtus.svg" alt="" width={60} height={62} className="marquee-logo" style={{ height: 'clamp(40px, 5vw, 64px)', width: 'auto' }} /><i>✦</i></span>
+                  <span><b><SecText k="marquee" f="w2" /></b><i>✦</i></span>
+                  <span><b><SecText k="marquee" f="w3" /></b><i>✦</i></span>
+                  <span><b><SecText k="marquee" f="w4" /></b><i>✦</i></span>
+                </span>
+              ))}
+            </div>
+          </div>
+      </>
+    ),
+    steps: (
+      <>
+          {/* ── CATEGORIES: from dirty to showroom ── */}
+          <section className="home-sec">
+            <div className="sec-head sec-head-split">
+              <div><p className="eyebrow"><SecText k="steps" f="eyebrow" /></p><h2 className="sec-title sec-title-xl" style={{ whiteSpace: 'pre-line' }}><SecText k="steps" f="title" multiline /> <span className="gold-text"><SecText k="steps" f="gold" /></span></h2></div>
+              <p className="sec-lead"><SecText k="steps" f="lead" multiline /></p>
+            </div>
+            <div className="cat-row">
+              {siteHome.categories.map((cat, i) => (
+                <Link key={i} href={`/produkter?kat=${encodeURIComponent(cat.name)}`} className="cat-tile">
+                  <img src={cat.img} alt="" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '118%', objectFit: 'cover', objectPosition: 'top' }} />
+                  <span className="cat-shade" />
+                  <span className="cat-num">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="cat-name"><EditableText doc="home" path={`categories.${i}.name`} value={cat.name} /> <ArrowRight size={18} /></span>
+                  <EditableImage doc="home" path={`categories.${i}.img`} bucket="category-images" />
+                  <ListRemove path="categories" list={siteHome.categories} index={i} />
+                </Link>
+              ))}
+              <ListAdd path="categories" list={siteHome.categories} item={{ name: 'Ny kategori', img: STOCK.spongeFoam }} label="Lägg till kategori" />
+            </div>
+          </section>
+      </>
+    ),
+    finder: (
+      <>
+          {/* ── PRODUKTGUIDEN – two questions to a finished routine ── */}
+          <section className="home-sec">
+            <div className="finder">
+              <div className="finder-text">
+                <p className="eyebrow"><SecText k="finder" f="eyebrow" /></p>
+                <h2 className="sec-title"><SecText k="finder" f="title" /></h2>
+                <p className="sec-lead" style={{ marginTop: 18 }}><SecText k="finder" f="lead" multiline /></p>
+                <button type="button" onClick={openFinder} className="finder-btn"><Sparkles size={18} /> <SecText k="finder" f="cta" /> <ArrowRight size={17} /></button>
+              </div>
+              <div className="finder-art" aria-hidden>
+                <div className="finder-chip c1"><span><Droplets size={18} /></span>Tvätta bilen</div>
+                <div className="finder-chip c2"><span><CircleDot size={18} /></span>Fälgar & däck</div>
+                <div className="finder-chip c3"><span><Gem size={18} /></span>Polera & skydda</div>
+                <div className="finder-card">
+                  <small>Din rutin</small>
+                  <b>1 · Förtvätt</b><b>2 · Schampo</b><b>3 · Glans & skydd</b>
+                  <i>Lägg hela rutinen i varukorgen</i>
+                </div>
+              </div>
+            </div>
+          </section>
+      </>
+    ),
+    promo: (
+      <>
+          {/* ── CAMPAIGN BANNER ── */}
+          <section className="home-sec">
+            <div className="promo">
+              <div className="promo-img">
+                {promo.image_url
+                  ? <img src={promo.image_url} alt="" />
+                  : <div className="promo-graphic"><Image src="/brands/virtus.svg" alt="" width={120} height={124} style={{ height: '46%', width: 'auto', opacity: .9 }} /></div>}
+                <span className="promo-tape">{promo.label} · {promo.label} · {promo.label} · {promo.label} · {promo.label}</span>
+                <EditableImage doc="home" path="promo.image_url" bucket="hero-images" />
+              </div>
+              <div className="promo-text">
+                <p className="hero-label"><EditableText doc="home" path="promo.label" value={promo.label} /></p>
+                <h2 className="sec-title"><EditableText doc="home" path="promo.heading" value={promo.heading} /></h2>
+                <p className="sec-lead" style={{ margin: '16px 0 26px' }}><EditableText doc="home" path="promo.sub" value={promo.sub} multiline /></p>
+                <Link href={promo.ctaHref || '/produkter?kampanj=1'} className="btn-white"><EditableText doc="home" path="promo.ctaLabel" value={promo.ctaLabel} /> <ArrowRight size={17} /></Link>
+              </div>
+            </div>
+          </section>
+      </>
+    ),
+    newest: (
+      <>
+          {/* ── NEWEST PRODUCTS ── */}
+          {(newest.length > 0 || editingSite) && (
+            <section className="home-sec">
+              <div className="sec-head">
+                <div><p className="eyebrow"><SecText k="newest" f="eyebrow" /></p><h2 className="sec-title"><SecText k="newest" f="title" /></h2></div>
+                <Link href="/produkter" className="sec-link"><SecText k="newest" f="cta" /></Link>
+              </div>
+              <div className="pcard-row">
+                {newest.map(p => <ProductCard key={p.id} p={p} />)}
+                <AddProductCard minHeight={300} onCreated={p => onProductCreated?.(p)} />
+              </div>
+            </section>
+          )}
+      </>
+    ),
+    statement: (
+      <>
+          {/* ── STATEMENT ── */}
+          <section className="statement">
+            <img src={STOCK.pressureWash} alt="" loading="lazy" />
+            <div className="statement-inner">
+              <p className="eyebrow"><SecText k="statement" f="eyebrow" /></p>
+              <h2 className="statement-title"><SecText k="statement" f="title" /> <span className="gold-text"><SecText k="statement" f="gold" /></span></h2>
+              <p className="statement-sub"><SecText k="statement" f="lead" multiline /></p>
+              <Link href="/produkter" className="btn-white"><SecText k="statement" f="cta" /> <ArrowRight size={17} /></Link>
+            </div>
+          </section>
+      </>
+    ),
+    story: (
+      <>
+          {/* ── BRAND STORY + WHY ── */}
+          <section className="home-sec">
+            <div className="story">
+              <div className="story-img">
+                <img src={STOCK.polishBlack} alt="" loading="lazy" />
+                <div className="story-badge">
+                  {storyBrand === 'virtus'
+                    ? <Image key="virtus" src="/brands/virtus.svg" alt="Virtus" width={80} height={83} style={{ width: 'auto', height: 64 }} />
+                    : <Image key="frescura" src="/brands/frescura.svg" alt="Frescura" width={220} height={20} style={{ width: 180, height: 'auto' }} />}
+                  <span><SecText k="story" f={storyBrand} /></span>
+                </div>
+              </div>
+              <div className="story-text">
+                <p className="eyebrow"><EditableText doc="home" path={'brandStory.eyebrow'} value={siteHome.brandStory.eyebrow} /></p>
+                <h2 className="sec-title"><EditableText doc="home" path={'brandStory.heading'} value={siteHome.brandStory.heading} /></h2>
+                {siteHome.brandStory.paragraphs.map((p, i) => (
+                  <p key={i} className="sec-lead story-p"><EditableText doc="home" path={`brandStory.paragraphs.${i}`} value={p} multiline /></p>
+                ))}
+                <div className="story-tabs">
+                  {([['brand1', siteHome.brandStory.brand1], ['brand2', siteHome.brandStory.brand2]] as const).map(([key, label]) => {
+                    const brand = /virtus/i.test(label) ? 'virtus' : 'frescura'
+                    const on = storyBrand === brand
+                    return (
+                      <div key={key} role="button" tabIndex={0} aria-pressed={on} onClick={() => setStoryBrand(brand)} onKeyDown={e => { if (e.key === 'Enter') setStoryBrand(brand) }} className={`story-tab${on ? ' is-on' : ''}`}>
+                        <EditableText doc="home" path={`brandStory.${key}`} value={label} />
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+            <div className="why">
+              <h3 className="why-title"><EditableText doc="home" path={'why.heading'} value={siteHome.why.heading} /></h3>
+              <div className="why-grid">
+                {siteHome.why.features.map((f, i) => { const Icon = featureIcon(f.icon); return (
+                  <Reveal key={i} delay={i * 80}><div className="why-item">
+                    <Icon size={24} color="#E8B84B" strokeWidth={1.6} />
+                    <div className="why-item-title"><EditableText doc="home" path={`why.features.${i}.title`} value={f.title} /></div>
+                    <div className="why-item-desc"><EditableText doc="home" path={`why.features.${i}.desc`} value={f.desc} multiline /></div>
+                  </div></Reveal>
+                ) })}
+              </div>
+            </div>
+          </section>
+      </>
+    ),
+    guides: (
+      <>
+          {/* ── GUIDES ── */}
+          {guides.length > 0 && (
+            <section className="home-sec">
+              <div className="sec-head">
+                <div><p className="eyebrow"><SecText k="guides" f="eyebrow" /></p><h2 className="sec-title"><SecText k="guides" f="title" /></h2></div>
+                <Link href="/guider" className="sec-link"><SecText k="guides" f="cta" /></Link>
+              </div>
+              <div className="guide-row">
+                {guides.map((g, i) => { const Icon = featureIcon(g.emoji); const color = TAG_COLORS[g.tag] || TAG_COLORS.Tips; return (
+                  <Link key={g.id} href="/guider" className="guide-card">
+                    <div className="guide-img" style={{ background: `radial-gradient(90% 90% at 70% 30%, ${color}40 0%, var(--shop-surface) 70%)` }}>
+                      {(g.image_url || guideStockImage(g.category)) ? <img src={g.image_url || guideStockImage(g.category)} alt="" loading="lazy" /> : <Icon size={64} color={color} strokeWidth={1.2} />}
+                      <span className="guide-tag" style={{ background: color }}>{g.tag}</span>
+                      <EditableImage doc="guides" path={`items.${i}.image_url`} bucket="category-images" />
+                    </div>
+                    <div className="guide-body">
+                      <div className="guide-meta"><EditableText doc="guides" path={`items.${i}.category`} value={g.category} /> · <EditableText doc="guides" path={`items.${i}.readTime`} value={g.readTime} /> läsning</div>
+                      <h3 className="guide-title"><EditableText doc="guides" path={`items.${i}.title`} value={g.title} /></h3>
+                      <p className="guide-desc"><EditableText doc="guides" path={`items.${i}.desc`} value={g.desc} multiline /></p>
+                    </div>
+                  </Link>
+                ) })}
+              </div>
+            </section>
+          )}
+      </>
+    ),
+    team: (
+      <>
+          {/* ── TEAM ── */}
+          <section className="home-sec">
+            <div className="sec-head sec-head-split">
+              <div><p className="eyebrow"><SecText k="team" f="eyebrow" /></p><h2 className="sec-title"><EditableText doc="home" path="team.heading" value={team.heading} /></h2></div>
+              <p className="sec-lead"><EditableText doc="home" path="team.sub" value={team.sub} multiline /></p>
+            </div>
+            <div className="team-row">
+              {team.people.map((p, i) => (
+                <div key={i} className="team-card">
+                  <div className="team-img">
+                    {p.image_url ? <img src={p.image_url} alt={p.name} /> : <span className="team-initial">{(p.name || '?')[0]}</span>}
+                    <EditableImage doc="home" path={`team.people.${i}.image_url`} bucket="om-oss-images" />
+                  </div>
+                  <div className="team-name"><EditableText doc="home" path={`team.people.${i}.name`} value={p.name} /></div>
+                  <div className="team-role"><EditableText doc="home" path={`team.people.${i}.role`} value={p.role} /> · <EditableText doc="home" path={`team.people.${i}.area`} value={p.area} /></div>
+                  <ListRemove path="team.people" list={team.people} index={i} />
+                </div>
+              ))}
+              <ListAdd path="team.people" list={team.people} item={{ name: 'Namn', role: 'Säljare', area: 'Område', image_url: '' }} label="Lägg till säljare" />
+              <a href="/om-oss#kontakta-oss" className="team-card team-contact">
+                <span className="team-contact-title"><SecText k="team" f="title" /></span>
+                <span className="team-contact-sub"><SecText k="team" f="lead" multiline /></span>
+                <span className="sec-link" style={{ marginTop: 'auto' }}><SecText k="team" f="cta" /></span>
+              </a>
+            </div>
+          </section>
+      </>
+    ),
+    faq: (
+      <>
+          {/* ── FAQ – answers before the first order (also FAQPage data for search/AI) ── */}
+          {faq.length > 0 && (
+            <section className="home-sec">
+              <div className="faq">
+                <div>
+                  <p className="eyebrow"><SecText k="faq" f="eyebrow" /></p>
+                  <h2 className="sec-title"><SecText k="faq" f="title" /></h2>
+                  <p className="sec-lead" style={{ marginTop: 18 }}><SecText k="faq" f="lead" multiline /></p>
+                  <Link href="/om-oss#kontakta-oss" className="btn-white" style={{ marginTop: 26 }}><SecText k="faq" f="cta" /> <ArrowRight size={17} /></Link>
+                </div>
+                <div className="faq-list">
+                  {faq.map(({ q, a, at }) => {
+                    const open = openFaq === at || editingSite
+                    return (
+                      <div key={at} className={`faq-item${open ? ' is-open' : ''}`}>
+                        <button type="button" className="faq-q" aria-expanded={open} onClick={() => setOpenFaq(open ? null : at)}>
+                          <EditableText doc="home" path={`faq.${at}.q`} value={q} />
+                          <span className="faq-icon" aria-hidden>+</span>
+                        </button>
+                        <div className="faq-a" hidden={!open}><EditableText doc="home" path={`faq.${at}.a`} value={a} multiline /></div>
+                        <ListRemove path="faq" list={siteHome.faq ?? DEFAULT_FAQ} index={at} />
+                      </div>
+                    )
+                  })}
+                  <ListAdd path="faq" list={siteHome.faq ?? DEFAULT_FAQ} item={{ q: 'Ny fråga?', a: 'Skriv svaret här.' }} label="Lägg till fråga" />
+                </div>
+              </div>
+            </section>
+          )}
+      </>
+    ),
+  }
+
   return (
     <>
       {/* ── HERO – image slider ── */}
       <HeroSlider openLogin={openLogin} loggedIn={!!authUser} heroImages={siteHome.hero.map(h => h.image_url)} heroText={siteHome.hero} paused={editingSite} />
 
-      {/* ── USP ROW ── */}
-      <section className="usp-band">
-        <div className="usp-grid" style={{ gridTemplateColumns: `repeat(${Math.max(trust.length, 1)}, minmax(0, 1fr))` }}>
-          {trust.map(({ icon, title, sub, at }) => { const Icon = featureIcon(icon); return (
-            <div key={at} className="usp">
-              <span className="usp-icon"><Icon size={19} color="#8A6410" strokeWidth={1.8} /></span>
-              <div>
-                <div className="usp-title"><EditableText doc="home" path={`trust.${at}.title`} value={title} /></div>
-                {(sub || editingSite) && <div className="usp-sub"><EditableText doc="home" path={`trust.${at}.sub`} value={sub} /></div>}
-              </div>
-            </div>
-          ) })}
-        </div>
-      </section>
-
-      {/* ── PRODUCTS IN FOCUS: light band right under the hero ── */}
-      {bestsellers.length > 0 && (
-        <section className="prod-band tone-light">
-          <div className="prod-band-inner">
-            <div className="sec-head">
-              <div><p className="eyebrow"><SecText k="best" f="eyebrow" /></p><h2 className="sec-title"><SecText k="best" f="title" /></h2></div>
-              <Link href="/produkter" className="sec-link"><SecText k="best" f="cta" /></Link>
-            </div>
-            <div className="spot-grid">
-              <FeaturedProduct p={bestsellers[0]} />
-              <div className="spot-side">
-                {bestsellers.slice(1, 5).map(p => <ProductCard key={p.id} p={p} />)}
-              </div>
-            </div>
-            {bestsellers.length > 5 && (
-              <div className="pcard-grid" style={{ marginTop: 20 }}>
-                {bestsellers.slice(5, 9).map(p => <ProductCard key={p.id} p={p} />)}
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-
-      {/* ── BRANDS ── */}
-      <section className="brand-strip">
-        <span className="brand-strip-label">Officiell distributör i Norden</span>
-        <Image src="/brands/frescura.svg" alt="Frescura" width={220} height={20} style={{ height: 20, width: 'auto' }} />
-        <span className="brand-strip-dot" />
-        <Image src="/brands/virtus.svg" alt="Virtus" width={44} height={46} style={{ height: 44, width: 'auto' }} />
-        <span className="brand-strip-label">Italiensk kvalitet sedan 1957</span>
-      </section>
-
-      {/* ── MARQUEE ── */}
-      <div className="marquee" aria-hidden>
-        <div className="marquee-track">
-          {Array.from({ length: 2 }).map((_, k) => (
-            <span key={k}>
-              <span><Image src="/brands/frescura.svg" alt="" width={260} height={24} className="marquee-logo" style={{ height: 'clamp(20px, 2.6vw, 34px)', width: 'auto' }} /><i>✦</i></span>
-              <span><b>Professionell bilvård</b><i>✦</i></span>
-              <span><Image src="/brands/virtus.svg" alt="" width={60} height={62} className="marquee-logo" style={{ height: 'clamp(40px, 5vw, 64px)', width: 'auto' }} /><i>✦</i></span>
-              <span><b>Tillverkat i Italien</b><i>✦</i></span>
-              <span><b>pH-balanserat</b><i>✦</i></span>
-              <span><b>För proffs & entusiaster</b><i>✦</i></span>
-            </span>
-          ))}
-        </div>
-      </div>
-
-      {/* ── CATEGORIES: from dirty to showroom ── */}
-      <section className="home-sec">
-        <div className="sec-head sec-head-split">
-          <div><p className="eyebrow"><SecText k="steps" f="eyebrow" /></p><h2 className="sec-title sec-title-xl" style={{ whiteSpace: 'pre-line' }}><SecText k="steps" f="title" multiline /> <span className="gold-text"><SecText k="steps" f="gold" /></span></h2></div>
-          <p className="sec-lead"><SecText k="steps" f="lead" multiline /></p>
-        </div>
-        <div className="cat-row">
-          {siteHome.categories.map((cat, i) => (
-            <Link key={i} href={`/produkter?kat=${encodeURIComponent(cat.name)}`} className="cat-tile">
-              <img src={cat.img} alt="" style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '118%', objectFit: 'cover', objectPosition: 'top' }} />
-              <span className="cat-shade" />
-              <span className="cat-num">{String(i + 1).padStart(2, '0')}</span>
-              <span className="cat-name">{cat.name} <ArrowRight size={18} /></span>
-              <EditableImage doc="home" path={`categories.${i}.img`} bucket="category-images" />
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* ── PRODUKTGUIDEN – two questions to a finished routine ── */}
-      <section className="home-sec">
-        <div className="finder">
-          <div className="finder-text">
-            <p className="eyebrow"><SecText k="finder" f="eyebrow" /></p>
-            <h2 className="sec-title"><SecText k="finder" f="title" /></h2>
-            <p className="sec-lead" style={{ marginTop: 18 }}><SecText k="finder" f="lead" multiline /></p>
-            <button type="button" onClick={openFinder} className="finder-btn"><Sparkles size={18} /> <SecText k="finder" f="cta" /> <ArrowRight size={17} /></button>
-          </div>
-          <div className="finder-art" aria-hidden>
-            <div className="finder-chip c1"><span><Droplets size={18} /></span>Tvätta bilen</div>
-            <div className="finder-chip c2"><span><CircleDot size={18} /></span>Fälgar & däck</div>
-            <div className="finder-chip c3"><span><Gem size={18} /></span>Polera & skydda</div>
-            <div className="finder-card">
-              <small>Din rutin</small>
-              <b>1 · Förtvätt</b><b>2 · Schampo</b><b>3 · Glans & skydd</b>
-              <i>Lägg hela rutinen i varukorgen</i>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── CAMPAIGN BANNER ── */}
-      <section className="home-sec">
-        <div className="promo">
-          <div className="promo-img">
-            {promo.image_url
-              ? <img src={promo.image_url} alt="" />
-              : <div className="promo-graphic"><Image src="/brands/virtus.svg" alt="" width={120} height={124} style={{ height: '46%', width: 'auto', opacity: .9 }} /></div>}
-            <span className="promo-tape">{promo.label} · {promo.label} · {promo.label} · {promo.label} · {promo.label}</span>
-            <EditableImage doc="home" path="promo.image_url" bucket="hero-images" />
-          </div>
-          <div className="promo-text">
-            <p className="hero-label"><EditableText doc="home" path="promo.label" value={promo.label} /></p>
-            <h2 className="sec-title"><EditableText doc="home" path="promo.heading" value={promo.heading} /></h2>
-            <p className="sec-lead" style={{ margin: '16px 0 26px' }}><EditableText doc="home" path="promo.sub" value={promo.sub} multiline /></p>
-            <Link href={promo.ctaHref || '/produkter?kampanj=1'} className="btn-white"><EditableText doc="home" path="promo.ctaLabel" value={promo.ctaLabel} /> <ArrowRight size={17} /></Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── NEWEST PRODUCTS ── */}
-      {(newest.length > 0 || editingSite) && (
-        <section className="home-sec">
-          <div className="sec-head">
-            <div><p className="eyebrow"><SecText k="newest" f="eyebrow" /></p><h2 className="sec-title"><SecText k="newest" f="title" /></h2></div>
-            <Link href="/produkter" className="sec-link"><SecText k="newest" f="cta" /></Link>
-          </div>
-          <div className="pcard-row">
-            {newest.map(p => <ProductCard key={p.id} p={p} />)}
-            <AddProductCard minHeight={300} onCreated={p => onProductCreated?.(p)} />
-          </div>
-        </section>
-      )}
-
-      {/* ── STATEMENT ── */}
-      <section className="statement">
-        <img src={STOCK.pressureWash} alt="" loading="lazy" />
-        <div className="statement-inner">
-          <p className="eyebrow"><SecText k="statement" f="eyebrow" /></p>
-          <h2 className="statement-title"><SecText k="statement" f="title" /> <span className="gold-text"><SecText k="statement" f="gold" /></span></h2>
-          <p className="statement-sub"><SecText k="statement" f="lead" multiline /></p>
-          <Link href="/produkter" className="btn-white"><SecText k="statement" f="cta" /> <ArrowRight size={17} /></Link>
-        </div>
-      </section>
-
-      {/* ── BRAND STORY + WHY ── */}
-      <section className="home-sec">
-        <div className="story">
-          <div className="story-img">
-            <img src={STOCK.polishBlack} alt="" loading="lazy" />
-            <div className="story-badge">
-              {storyBrand === 'virtus'
-                ? <Image key="virtus" src="/brands/virtus.svg" alt="Virtus" width={80} height={83} style={{ width: 'auto', height: 64 }} />
-                : <Image key="frescura" src="/brands/frescura.svg" alt="Frescura" width={220} height={20} style={{ width: 180, height: 'auto' }} />}
-              <span>{storyBrand === 'virtus' ? 'Italiensk nanoteknologi sedan 1957' : 'For car loving people'}</span>
-            </div>
-          </div>
-          <div className="story-text">
-            <p className="eyebrow"><EditableText doc="home" path={'brandStory.eyebrow'} value={siteHome.brandStory.eyebrow} /></p>
-            <h2 className="sec-title"><EditableText doc="home" path={'brandStory.heading'} value={siteHome.brandStory.heading} /></h2>
-            {siteHome.brandStory.paragraphs.map((p, i) => (
-              <p key={i} className="sec-lead story-p"><EditableText doc="home" path={`brandStory.paragraphs.${i}`} value={p} multiline /></p>
-            ))}
-            <div className="story-tabs">
-              {([['brand1', siteHome.brandStory.brand1], ['brand2', siteHome.brandStory.brand2]] as const).map(([key, label]) => {
-                const brand = /virtus/i.test(label) ? 'virtus' : 'frescura'
-                const on = storyBrand === brand
-                return (
-                  <div key={key} role="button" tabIndex={0} aria-pressed={on} onClick={() => setStoryBrand(brand)} onKeyDown={e => { if (e.key === 'Enter') setStoryBrand(brand) }} className={`story-tab${on ? ' is-on' : ''}`}>
-                    <EditableText doc="home" path={`brandStory.${key}`} value={label} />
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-        <div className="why">
-          <h3 className="why-title"><EditableText doc="home" path={'why.heading'} value={siteHome.why.heading} /></h3>
-          <div className="why-grid">
-            {siteHome.why.features.map((f, i) => { const Icon = featureIcon(f.icon); return (
-              <Reveal key={i} delay={i * 80}><div className="why-item">
-                <Icon size={24} color="#E8B84B" strokeWidth={1.6} />
-                <div className="why-item-title"><EditableText doc="home" path={`why.features.${i}.title`} value={f.title} /></div>
-                <div className="why-item-desc"><EditableText doc="home" path={`why.features.${i}.desc`} value={f.desc} multiline /></div>
-              </div></Reveal>
-            ) })}
-          </div>
-        </div>
-      </section>
-
-      {/* ── GUIDES ── */}
-      {guides.length > 0 && (
-        <section className="home-sec">
-          <div className="sec-head">
-            <div><p className="eyebrow"><SecText k="guides" f="eyebrow" /></p><h2 className="sec-title"><SecText k="guides" f="title" /></h2></div>
-            <Link href="/guider" className="sec-link"><SecText k="guides" f="cta" /></Link>
-          </div>
-          <div className="guide-row">
-            {guides.map((g, i) => { const Icon = featureIcon(g.emoji); const color = TAG_COLORS[g.tag] || TAG_COLORS.Tips; return (
-              <Link key={g.id} href="/guider" className="guide-card">
-                <div className="guide-img" style={{ background: `radial-gradient(90% 90% at 70% 30%, ${color}40 0%, var(--shop-surface) 70%)` }}>
-                  {(g.image_url || guideStockImage(g.category)) ? <img src={g.image_url || guideStockImage(g.category)} alt="" loading="lazy" /> : <Icon size={64} color={color} strokeWidth={1.2} />}
-                  <span className="guide-tag" style={{ background: color }}>{g.tag}</span>
-                  <EditableImage doc="guides" path={`items.${i}.image_url`} bucket="category-images" />
-                </div>
-                <div className="guide-body">
-                  <div className="guide-meta">{g.category} · {g.readTime} läsning</div>
-                  <h3 className="guide-title">{g.title}</h3>
-                  <p className="guide-desc">{g.desc}</p>
-                </div>
-              </Link>
-            ) })}
-          </div>
-        </section>
-      )}
-
-      {/* ── TEAM ── */}
-      <section className="home-sec">
-        <div className="sec-head sec-head-split">
-          <div><p className="eyebrow"><SecText k="team" f="eyebrow" /></p><h2 className="sec-title"><EditableText doc="home" path="team.heading" value={team.heading} /></h2></div>
-          <p className="sec-lead"><EditableText doc="home" path="team.sub" value={team.sub} multiline /></p>
-        </div>
-        <div className="team-row">
-          {team.people.map((p, i) => (
-            <div key={i} className="team-card">
-              <div className="team-img">
-                {p.image_url ? <img src={p.image_url} alt={p.name} /> : <span className="team-initial">{(p.name || '?')[0]}</span>}
-                <EditableImage doc="home" path={`team.people.${i}.image_url`} bucket="om-oss-images" />
-              </div>
-              <div className="team-name"><EditableText doc="home" path={`team.people.${i}.name`} value={p.name} /></div>
-              <div className="team-role"><EditableText doc="home" path={`team.people.${i}.role`} value={p.role} /> · <EditableText doc="home" path={`team.people.${i}.area`} value={p.area} /></div>
-            </div>
-          ))}
-          <a href="/om-oss#kontakta-oss" className="team-card team-contact">
-            <span className="team-contact-title"><SecText k="team" f="title" /></span>
-            <span className="team-contact-sub"><SecText k="team" f="lead" multiline /></span>
-            <span className="sec-link" style={{ marginTop: 'auto' }}><SecText k="team" f="cta" /></span>
-          </a>
-        </div>
-      </section>
-
-      {/* ── FAQ – answers before the first order (also FAQPage data for search/AI) ── */}
-      {faq.length > 0 && (
-        <section className="home-sec">
-          <div className="faq">
-            <div>
-              <p className="eyebrow"><SecText k="faq" f="eyebrow" /></p>
-              <h2 className="sec-title"><SecText k="faq" f="title" /></h2>
-              <p className="sec-lead" style={{ marginTop: 18 }}><SecText k="faq" f="lead" multiline /></p>
-              <Link href="/om-oss#kontakta-oss" className="btn-white" style={{ marginTop: 26 }}><SecText k="faq" f="cta" /> <ArrowRight size={17} /></Link>
-            </div>
-            <div className="faq-list">
-              {faq.map(({ q, a, at }) => {
-                const open = openFaq === at || editingSite
-                return (
-                  <div key={at} className={`faq-item${open ? ' is-open' : ''}`}>
-                    <button type="button" className="faq-q" aria-expanded={open} onClick={() => setOpenFaq(open ? null : at)}>
-                      <EditableText doc="home" path={`faq.${at}.q`} value={q} />
-                      <span className="faq-icon" aria-hidden>+</span>
-                    </button>
-                    <div className="faq-a" hidden={!open}><EditableText doc="home" path={`faq.${at}.a`} value={a} multiline /></div>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        </section>
-      )}
+      <PageBuilder blocks={blocks} labels={SECTION_LABELS} products={products} />
 
       <div aria-hidden style={{ height: 'clamp(64px, 8vw, 104px)' }} />
 
@@ -1372,6 +1445,10 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         @media (max-width: 900px) { .finder { grid-template-columns: 1fr; } .finder-art { height: 290px; } .finder-card { width: 220px; } }
         @media (max-width: 480px) { .finder-chip.c2 { left: 8%; } .finder-card { right: -10px; top: 70px; width: 200px; } }
         @media (prefers-reduced-motion: reduce) { .finder::before, .finder-chip, .finder-card { animation: none; } }
+        .le-x { position: absolute; top: 8px; right: 8px; z-index: 25; width: 28px; height: 28px; border-radius: 50%; border: none; background: #E05252; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+        .le-add { align-self: center; justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; margin: 8px; border-radius: 999px; border: 1px dashed rgba(232,184,75,.9); background: rgba(17,20,24,.85); color: #E8B84B; font-size: 13px; font-weight: 700; cursor: pointer; font-family: system-ui, sans-serif; white-space: nowrap; }
+        .le-add:hover { background: #E8B84B; color: #111; }
+        .usp, .team-card, .faq-item, .cat-tile { position: relative; }
         .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
         .sec-head-split { align-items: flex-end; margin-bottom: 36px; }
         .sec-title { margin: 0; font-family: var(--shop-heading); font-size: clamp(30px, 4vw, 52px); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; color: var(--shop-text); }

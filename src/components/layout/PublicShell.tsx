@@ -10,7 +10,7 @@ import { DEFAULT_CONTACT, ContactContent } from '@/lib/site-content'
 import { STOCK } from '@/lib/stock-images'
 import ProductFinder from '@/components/shop/ProductFinder'
 import { DEFAULT_THEME, SiteTheme, fontById, googleFontsHref } from '@/lib/site-fonts'
-import { SiteEditProvider, useSiteContent, EditableText } from '@/components/site-edit/SiteEdit'
+import { SiteText, SiteEditProvider, useSiteContent, useIsEditingSite, EditableText } from '@/components/site-edit/SiteEdit'
 import type { User as SupaUser } from '@supabase/supabase-js'
 import { userRole } from '@/lib/roles'
 import { loginErrorMessage } from '@/lib/auth-errors'
@@ -133,6 +133,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const [finderOpen, setFinderOpen] = useState(false)
+  const editingSite = useIsEditingSite()
   const openFinder = useCallback(() => { setFinderOpen(true); setMenuOpen(false); setMega(null); setSearchOpen(false) }, [])
   // A gold line that slides under the menu item the mouse is on (or the current page).
   const navRef = useRef<HTMLElement>(null)
@@ -436,11 +437,11 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
       <header className={`pub-header${scrolled ? ' is-scrolled' : ''}${pathname === '/' && !scrolled && !mega && !searchOpen && !menuOpen ? ' is-over' : ''}`}>
         <div className="pub-bar">
           <div className="pub-bar-inner">
-            <span className={`pub-bar-usp${authUser ? '' : ' pub-hide-xs'}`}><Check size={13} /> Fri frakt över 2 000 kr</span>
-            <span className="pub-bar-usp pub-hide-sm"><Check size={13} /> 1–2 dagars leverans</span>
-            {!authUser
-              ? <button type="button" onClick={() => openLogin(true, 'business')} className="pub-bar-usp pub-bar-offer"><Check size={13} /> Upp till 40 % B2B-rabatt – <u>registrera dig</u></button>
-              : <span className="pub-bar-usp pub-hide-sm"><Check size={13} /> Betala mot faktura</span>}
+            <span className={`pub-bar-usp${authUser ? '' : ' pub-hide-xs'}`}><Check size={13} /> <SiteText doc="shell" path="bar1" fallback="Fri frakt över 2 000 kr" /></span>
+            <span className="pub-bar-usp pub-hide-sm"><Check size={13} /> <SiteText doc="shell" path="bar2" fallback="1–2 dagars leverans" /></span>
+            {!authUser || editingSite
+              ? <button type="button" onClick={() => openLogin(true, 'business')} className="pub-bar-usp pub-bar-offer"><Check size={13} /> <SiteText doc="shell" path="bar3" fallback="Upp till 40 % B2B-rabatt" /> – <u><SiteText doc="shell" path="bar3link" fallback="registrera dig" /></u></button>
+              : <span className="pub-bar-usp pub-hide-sm"><Check size={13} /> <SiteText doc="shell" path="bar4" fallback="Betala mot faktura" /></span>}
             <a href={phoneHref} className="pub-bar-phone pub-hide-md"><Phone size={13} /> {contact.phone}</a>
           </div>
         </div>
@@ -597,7 +598,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
 
       {/* Floating way into Produktguiden (not where a buy bar or the checkout sits at the bottom) */}
       {!/^\/(produkter\/|kassa)/.test(pathname) && (
-        <button type="button" onClick={openFinder} className={`pf-launch${scrolled && !cartOpen && !menuOpen && !finderOpen ? ' is-on' : ''}`} aria-label="Öppna produktguiden">
+        <button type="button" onClick={openFinder} className={`pf-launch${scrolled && !cartOpen && !menuOpen && !finderOpen && !editingSite ? ' is-on' : ''}`} aria-label="Öppna produktguiden">
           <span className="pf-launch-icon"><Sparkles size={17} /></span>
           <span className="pf-launch-text">Hitta rätt produkt</span>
         </button>
@@ -715,11 +716,11 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
       <footer id="kontakt" className="pub-foot">
         <div className="pub-foot-cta">
           <div>
-            <p className="pub-foot-kicker">För företag</p>
-            <h2 className="pub-foot-title">Handla till företagspris – upp till 40 % rabatt</h2>
+            <p className="pub-foot-kicker"><SiteText doc="shell" path="footKicker" fallback="För företag" /></p>
+            <h2 className="pub-foot-title"><SiteText doc="shell" path="footTitle" fallback="Handla till företagspris – upp till 40 % rabatt" /></h2>
           </div>
           <div className="pub-foot-cta-btns">
-            <Link href="/aterforsaljare" className="pub-foot-btn is-gold">Bli återförsäljare <ArrowRight size={16} /></Link>
+            <Link href="/aterforsaljare" className="pub-foot-btn is-gold"><SiteText doc="shell" path="footCta" fallback="Bli återförsäljare" /> <ArrowRight size={16} /></Link>
             <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className="pub-foot-btn"><Phone size={15} /> Ring oss</a>
           </div>
         </div>
@@ -727,7 +728,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         <div className="pub-foot-grid">
           <div className="pub-foot-brand">
             <Image src="/logo.svg" alt="ProLux Shine" width={188} height={34} style={{ display: 'block', height: 34, width: 'auto' }} />
-            <p>Officiell distributör av Frescura och Virtus i Norden. Professionell bilvård från Italien – med personlig service och snabba leveranser.</p>
+            <p><SiteText doc="shell" path="footAbout" fallback="Officiell distributör av Frescura och Virtus i Norden. Professionell bilvård från Italien – med personlig service och snabba leveranser." multiline /></p>
             <div className="pub-foot-brands">
               <Image src="/brands/frescura.svg" alt="Frescura" width={110} height={10} style={{ display: 'block', height: 12, width: 'auto' }} />
               <Image src="/brands/virtus.svg" alt="Virtus" width={34} height={36} style={{ display: 'block', height: 36, width: 'auto' }} />
@@ -754,13 +755,13 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
             <div className="pub-foot-head">Kontakt</div>
             <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className="pub-foot-contact"><Phone size={15} /> <EditableText doc="contact" path="phone" value={contact.phone} /></a>
             <a href={`mailto:${contact.email}`} className="pub-foot-contact"><MailCheck size={15} /> <EditableText doc="contact" path="email" value={contact.email} /></a>
-            <p className="pub-foot-note">Företag handlar mot faktura. 1–2 dagars leverans och fri frakt över 2 000 kr.</p>
+            <p className="pub-foot-note"><SiteText doc="shell" path="footNote" fallback="Företag handlar mot faktura. 1–2 dagars leverans och fri frakt över 2 000 kr." multiline /></p>
           </div>
         </div>
 
         <div className="pub-foot-bottom">
           <p>© {new Date().getFullYear()} ProLux Shine Sverige AB</p>
-          <p>Priser för företag visas exkl. moms</p>
+          <p><SiteText doc="shell" path="footBottom" fallback="Priser för företag visas exkl. moms" /></p>
         </div>
       </footer>
 

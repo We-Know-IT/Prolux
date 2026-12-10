@@ -8,6 +8,7 @@ import { Search, Package, ShoppingCart, ChevronRight, ChevronLeft, LayoutGrid } 
 import Link from 'next/link'
 import { PRODUCT_BADGE } from '@/lib/product-badge'
 import AddProductCard from '@/components/site-edit/AddProductCard'
+import { SiteText } from '@/components/site-edit/SiteEdit'
 import { popElement } from '@/lib/pop'
 import ProductCard from '@/components/shop/ProductCard'
 
@@ -114,7 +115,7 @@ function ProductsContent() {
       `}</style>
 
       <div className="shop-crumbs"><Link href="/">Hem</Link> / <Link href="/produkter">Produkter</Link>{catName ? <> / {catName}</> : null}</div>
-      <h1 className="shop-title">{title}</h1>
+      <h1 className="shop-title">{title === 'Alla produkter' ? <SiteText doc="shop" path="title" fallback="Alla produkter" /> : title}</h1>
 
       {/* Categories */}
       <div className="shop-chips" role="tablist" aria-label="Kategorier">
@@ -167,12 +168,12 @@ function ProductsContent() {
       {!cart.authLoading && !customer && (
         <div className="shop-b2b">
           <div>
-            <p style={{ color: '#E8B84B', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.12em', margin: '0 0 6px' }}>För företag</p>
-            <h3 style={{ color: 'var(--shop-text)', fontSize: 24, fontWeight: 800, margin: '0 0 6px', letterSpacing: '-.01em' }}>Handla till företagspris</h3>
-            <p style={{ color: 'var(--shop-text2)', fontSize: 15, margin: 0 }}>Registrera dig som företagskund och få upp till 40 % rabatt.</p>
+            <p style={{ color: '#E8B84B', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.12em', margin: '0 0 6px' }}><SiteText doc="shop" path="b2bKicker" fallback="För företag" /></p>
+            <h3 style={{ color: 'var(--shop-text)', fontSize: 24, fontWeight: 800, margin: '0 0 6px', letterSpacing: '-.01em' }}><SiteText doc="shop" path="b2bTitle" fallback="Handla till företagspris" /></h3>
+            <p style={{ color: 'var(--shop-text2)', fontSize: 15, margin: 0 }}><SiteText doc="shop" path="b2bLead" fallback="Registrera dig som företagskund och få upp till 40 % rabatt." /></p>
           </div>
           <button onClick={() => openLogin(true, 'business')} style={{ padding: '14px 26px', background: '#E8B84B', color: '#111', borderRadius: 6, border: 'none', fontWeight: 800, fontSize: 15, cursor: 'pointer' }}>
-            Bli företagskund
+            <SiteText doc="shop" path="b2bCta" fallback="Bli företagskund" />
           </button>
         </div>
       )}

@@ -246,6 +246,14 @@ export function EditableText({ doc, path, value, multiline = false }: {
   )
 }
 
+// A text that admins can edit in place on any public page: the saved value
+// at `path` in the `doc` document, or `fallback` until one is saved.
+export function SiteText({ doc, path, fallback, multiline }: { doc: string; path: string; fallback: string; multiline?: boolean }) {
+  const data = useSiteContent<Record<string, unknown>>(doc, {})
+  const v = path.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), data)
+  return <EditableText doc={doc} path={path} value={typeof v === 'string' ? v : fallback} multiline={multiline} />
+}
+
 // "Byt bild" button over an image from site_content. Place it inside a
 // positioned container; it only shows while "Redigera sida" is on.
 // Buckets whose pictures are offered under "Egna bilder" in the image bank.
@@ -355,6 +363,11 @@ export function EditableImage({ doc, path, bucket, top = 10 }: { doc: string; pa
 }
 
 // True while an admin has "Redigera sida" on (e.g. to pause the hero slider).
+// Changes a value in a site_content document (saved with the toolbar's Spara).
+export function useSiteUpdater() {
+  return useSiteEdit()?.update
+}
+
 export function useIsEditingSite() {
   return !!useSiteEdit()?.editing
 }

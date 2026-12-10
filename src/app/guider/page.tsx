@@ -5,7 +5,7 @@ import { PublicShell } from '@/components/layout/PublicShell'
 import Link from 'next/link'
 import { useState } from 'react'
 import { DEFAULT_GUIDES, GuidesContent, GuideItem, TAG_COLORS } from '@/lib/site-content'
-import { useSiteContent, EditableText } from '@/components/site-edit/SiteEdit'
+import { useSiteContent, EditableText, SiteText } from '@/components/site-edit/SiteEdit'
 import { SearchX } from 'lucide-react'
 import { guideStockImage } from '@/lib/stock-images'
 
@@ -46,13 +46,13 @@ function GuiderContent() {
       <div className="guides-hero">
         <div style={{ maxWidth: 800, margin: '0 auto', padding: '0 24px' }}>
           <p style={{ color: '#E8B84B', fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 16 }}>
-            Kunskap & Inspiration
+            <SiteText doc="guidesPage" path="eyebrow" fallback="Kunskap & inspiration" />
           </p>
           <h1 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(40px, 6vw, 72px)', fontWeight: 900, letterSpacing: '-.04em', color: 'var(--shop-text)', marginBottom: 16, lineHeight: 1.15 }}>
-            Guider & Tips
+            <SiteText doc="guidesPage" path="title" fallback="Guider & tips" />
           </h1>
-          <p style={{ color: '#9BA0AB', fontSize: 16, lineHeight: 1.7, marginBottom: 36 }}>
-            Lär dig mer om bilvård med våra expertguider. Från nybörjare till avancerade tekniker.
+          <p style={{ color: 'var(--shop-text2)', fontSize: 16, lineHeight: 1.7, marginBottom: 36 }}>
+            <SiteText doc="guidesPage" path="lead" fallback="Lär dig mer om bilvård med våra expertguider. Från nybörjare till avancerade tekniker." multiline />
           </p>
           {/* Search */}
           <div style={{ position: 'relative', maxWidth: 480, margin: '0 auto' }}>
@@ -63,7 +63,7 @@ function GuiderContent() {
               style={{ width: '100%', background: 'var(--shop-surface2)', border: '1px solid var(--shop-line)', borderRadius: 8, padding: '12px 48px 12px 16px', color: 'var(--shop-text)', fontSize: 15, boxSizing: 'border-box', outline: 'none' }}
             />
             {search && (
-              <button onClick={() => setSearch('')} style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: '#9BA0AB', cursor: 'pointer', fontSize: 18 }}>×</button>
+              <button onClick={() => setSearch('')} style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', color: 'var(--shop-text2)', cursor: 'pointer', fontSize: 18 }}>×</button>
             )}
           </div>
         </div>
@@ -118,7 +118,7 @@ function GuiderContent() {
                     <span style={{ position: 'absolute', top: 12, left: 12, background: TAG_COLORS[guide.tag] || TAG_COLORS.Tips, color: '#fff', fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 20, letterSpacing: '0.05em' }}>
                       {guide.tag}
                     </span>
-                    <span style={{ position: 'absolute', top: 12, right: 12, background: 'rgba(0,0,0,0.6)', color: '#9BA0AB', fontSize: 11, padding: '3px 10px', borderRadius: 20 }}>
+                    <span style={{ position: 'absolute', top: 12, right: 12, background: 'rgba(0,0,0,0.6)', color: 'var(--shop-text2)', fontSize: 11, padding: '3px 10px', borderRadius: 20 }}>
                       <EditableText doc="guides" path={`items.${at}.readTime`} value={guide.readTime} /> läsning
                     </span>
                   </div>
@@ -129,7 +129,7 @@ function GuiderContent() {
                     <h3 style={{ color: 'var(--shop-text)', fontSize: 16, fontWeight: 600, marginBottom: 10, lineHeight: 1.4 }}>
                       <EditableText doc="guides" path={`items.${at}.title`} value={guide.title} />
                     </h3>
-                    <p style={{ color: '#9BA0AB', fontSize: 13, lineHeight: 1.6, marginBottom: 16 }}>
+                    <p style={{ color: 'var(--shop-text2)', fontSize: 13, lineHeight: 1.6, marginBottom: 16 }}>
                       <EditableText doc="guides" path={`items.${at}.desc`} value={guide.desc} multiline />
                     </p>
                     <Link href={`/guider/${guide.id}`} style={{ color: '#E8B84B', fontSize: 13, fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -143,15 +143,15 @@ function GuiderContent() {
 
           {/* CTA */}
           <div style={{ marginTop: 80, background: 'var(--shop-surface)', border: '1px solid var(--shop-line)', borderRadius: 16, padding: '48px 40px', textAlign: 'center' }}>
-            <p style={{ color: '#E8B84B', fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}>B2B-partner</p>
+            <p style={{ color: '#E8B84B', fontSize: 12, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 12 }}><SiteText doc="guidesPage" path="ctaKicker" fallback="B2B-partner" /></p>
             <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 32, fontWeight: 800, letterSpacing: '-.03em', color: 'var(--shop-text)', marginBottom: 12 }}>
-              Köp professionella produkter till grossistpris
+              <SiteText doc="guidesPage" path="ctaTitle" fallback="Köp professionella produkter till grossistpris" />
             </h2>
-            <p style={{ color: '#9BA0AB', fontSize: 15, marginBottom: 28, maxWidth: 480, margin: '0 auto 28px' }}>
-              Registrera dig som B2B-kund och få tillgång till exklusiva priser.
+            <p style={{ color: 'var(--shop-text2)', fontSize: 15, marginBottom: 28, maxWidth: 480, margin: '0 auto 28px' }}>
+              <SiteText doc="guidesPage" path="ctaLead" fallback="Registrera dig som B2B-kund och få tillgång till exklusiva priser." multiline />
             </p>
             <Link href="/produkter" style={{ display: 'inline-block', background: '#E8B84B', color: '#0F1115', padding: '14px 32px', borderRadius: 8, fontWeight: 700, fontSize: 15, textDecoration: 'none' }}>
-              Se alla produkter
+              <SiteText doc="guidesPage" path="ctaButton" fallback="Se alla produkter" />
             </Link>
           </div>
 

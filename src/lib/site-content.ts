@@ -53,14 +53,23 @@ export interface HomeContent {
   team?: TeamContent
   faq?: FaqItem[]       // questions and answers at the bottom of the start page
   heroStats?: HeroStat[] // the three figures under the hero text
-  sections?: Record<string, Partial<SectionText>> // headings of the start page's sections
+  sections?: Record<string, Record<string, string>> // headings and small texts of the start page's sections
+  layout?: { id: string; hidden?: boolean }[]      // order of the sections (Redigera sida)
+  custom?: Record<string, CustomSection>           // sections added in Redigera sida
 }
+
+// A section added with "+ Lägg till avsnitt".
+export type CustomSectionType = 'textimage' | 'banner' | 'products' | 'text'
+export interface CustomSection { type: CustomSectionType; eyebrow?: string; title?: string; text?: string; cta?: string; href?: string; image?: string; imageRight?: boolean; filter?: string }
 
 // Heading texts of the start page's sections, edited in "Redigera sida".
 // `gold` is shown after the title in gold; `cta` is the section's button/link.
-export interface SectionText { eyebrow: string; title: string; gold: string; lead: string; cta: string }
-export const DEFAULT_SECTIONS: Record<string, Partial<SectionText>> = {
-  best:      { eyebrow: 'Mest köpta', title: 'Bästsäljare', cta: 'Se alla produkter' },
+export const DEFAULT_SECTIONS: Record<string, Record<string, string>> = {
+  hero:      { cta: 'Se alla produkter', cta2: 'Bli återförsäljare' },
+  brands:    { left: 'Officiell distributör i Norden', right: 'Italiensk kvalitet sedan 1957' },
+  marquee:   { w1: 'Professionell bilvård', w2: 'Tillverkat i Italien', w3: 'pH-balanserat', w4: 'För proffs & entusiaster' },
+  story:     { frescura: 'For car loving people', virtus: 'Italiensk nanoteknologi sedan 1957' },
+  best:      { eyebrow: 'Mest köpta', title: 'Bästsäljare', cta: 'Se alla produkter', flag: 'Kundfavorit' },
   steps:     { eyebrow: 'Steg för steg', title: 'Från smutsig\ntill', gold: 'showroom', lead: 'Välj var du vill börja. Vi har produkterna för varje steg – från förtvätt och avfettning till polering och lackskydd.' },
   newest:    { eyebrow: 'Nyheter', title: 'Senast inkommet', cta: 'Se alla produkter' },
   statement: { eyebrow: 'Frescura · Virtus · ProLux Shine', title: 'Glans som', gold: 'håller.', lead: 'Samma produkter som Europas bilvårdare och biltvättar använder varje dag – nu direkt till din verkstad.', cta: 'Hitta dina produkter' },

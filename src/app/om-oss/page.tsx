@@ -6,7 +6,7 @@ import { PublicShell, useLoginModal } from '@/components/layout/PublicShell'
 import { ArrowRight, ChevronRight, Check, Phone, Mail, MapPin } from 'lucide-react'
 import { useRef, useEffect, useState } from 'react'
 import { DEFAULT_OM_OSS, DEFAULT_CONTACT, OmOssContent as OmOssPageData, ContactContent } from '@/lib/site-content'
-import { useSiteContent, EditableText, EditableImage } from '@/components/site-edit/SiteEdit'
+import { useSiteContent, EditableText, EditableImage, SiteText } from '@/components/site-edit/SiteEdit'
 import B2BLeadForm from '@/components/shop/B2BLeadForm'
 
 // Official brand logos, matched on the brand name in Om oss content.
@@ -80,7 +80,7 @@ function OmOssContent() {
         <div style={{ maxWidth: 1160, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 64, alignItems: 'center' }} className="about-grid">
           <Reveal>
             <div>
-              <p style={{ margin: '0 0 12px', fontSize: 11, fontWeight: 700, color: '#E8B84B', textTransform: 'uppercase', letterSpacing: '.18em' }}>Vår historia</p>
+              <p style={{ margin: '0 0 12px', fontSize: 11, fontWeight: 700, color: '#E8B84B', textTransform: 'uppercase', letterSpacing: '.18em' }}><SiteText doc="om_oss_extra" path="historyKicker" fallback="Vår historia" /></p>
               <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(30px,4vw,52px)', fontWeight: 800, letterSpacing: '-.03em', color: 'var(--shop-text)', margin: '0 0 20px', lineHeight: 1.05, whiteSpace: 'pre-line' }}>
                 <EditableText doc="om_oss" path={'historia.heading'} value={content.historia.heading} multiline />
               </h2>
@@ -121,8 +121,8 @@ function OmOssContent() {
         <div style={{ maxWidth: 1160, margin: '0 auto' }}>
           <Reveal>
             <div style={{ textAlign: 'center', marginBottom: 48 }}>
-              <p style={{ margin: '0 0 10px', fontSize: 11, fontWeight: 700, color: '#E8B84B', textTransform: 'uppercase', letterSpacing: '.18em' }}>Våra varumärken</p>
-              <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(30px,4vw,52px)', fontWeight: 800, letterSpacing: '-.03em', color: 'var(--shop-text)', margin: 0 }}>Italiensk precision</h2>
+              <p style={{ margin: '0 0 10px', fontSize: 11, fontWeight: 700, color: '#E8B84B', textTransform: 'uppercase', letterSpacing: '.18em' }}><SiteText doc="om_oss_extra" path="brandsKicker" fallback="Våra varumärken" /></p>
+              <h2 style={{ fontFamily: 'var(--shop-heading)', fontSize: 'clamp(30px,4vw,52px)', fontWeight: 800, letterSpacing: '-.03em', color: 'var(--shop-text)', margin: 0 }}><SiteText doc="om_oss_extra" path="brandsTitle" fallback="Italiensk precision" /></h2>
             </div>
           </Reveal>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }} className="brand-grid">
@@ -196,8 +196,8 @@ function OmOssContent() {
           </Reveal>
           <Reveal delay={100}>
             <div style={{ background: 'var(--shop-surface)', border: '1.5px solid var(--shop-line)', borderRadius: 16, padding: '36px 32px' }}>
-              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--shop-text)', marginBottom: 6 }}>Intresserad av B2B-avtal?</div>
-              <p style={{ fontSize: 14, color: 'var(--shop-text2)', margin: '0 0 24px', lineHeight: 1.7 }}>Fyll i formuläret så kontaktar vi dig inom en arbetsdag för att diskutera dina behov och vilket prispaket som passar.</p>
+              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--shop-text)', marginBottom: 6 }}><SiteText doc="om_oss_extra" path="formTitle" fallback="Intresserad av B2B-avtal?" /></div>
+              <p style={{ fontSize: 14, color: 'var(--shop-text2)', margin: '0 0 24px', lineHeight: 1.7 }}><SiteText doc="om_oss_extra" path="formLead" fallback="Fyll i formuläret så kontaktar vi dig inom en arbetsdag för att diskutera dina behov och vilket prispaket som passar." multiline /></p>
               <B2BLeadForm />
             </div>
           </Reveal>

@@ -6,7 +6,7 @@ import { ArrowRight, BadgePercent, UserRound, Truck, GraduationCap, Check, Send,
 import { PublicShell } from '@/components/layout/PublicShell'
 import B2BLeadForm from '@/components/shop/B2BLeadForm'
 import { DEFAULT_CONTACT, ContactContent } from '@/lib/site-content'
-import { useSiteContent } from '@/components/site-edit/SiteEdit'
+import { useSiteContent, SiteText } from '@/components/site-edit/SiteEdit'
 
 const BENEFITS = [
   { icon: BadgePercent, title: 'Priser efter volym', text: 'Prislista A, B eller C ger upp till 40 % rabatt på listpris – anpassat efter hur mycket ni köper.' },
@@ -35,19 +35,16 @@ function Content() {
       <section className="rs-hero">
         <div className="rs-wrap rs-hero-grid">
           <div>
-            <p className="rs-eyebrow">Återförsäljare & proffs</p>
-            <h1 className="rs-h1">Bli återförsäljare av Frescura och Virtus</h1>
-            <p className="rs-lead">
-              ProLuxShine är officiell distributör av två av Italiens ledande varumärken inom bilvård. För biltvättar,
-              detailers, verkstäder och butiker – med B2B-priser, personlig service och snabba leveranser.
-            </p>
+            <p className="rs-eyebrow"><SiteText doc="reseller" path="eyebrow" fallback="Återförsäljare & proffs" /></p>
+            <h1 className="rs-h1"><SiteText doc="reseller" path="title" fallback="Bli återförsäljare av Frescura och Virtus" /></h1>
+<p className="rs-lead"><SiteText doc="reseller" path="lead" fallback="ProLux Shine är officiell distributör av två av Italiens ledande varumärken inom bilvård. För biltvättar, detailers, verkstäder och butiker – med B2B-priser, personlig service och snabba leveranser." multiline /></p>
             <div className="rs-ctas">
-              <button type="button" onClick={toForm} className="rs-btn rs-btn-gold">Ansök om B2B-konto <ArrowRight size={16} /></button>
-              <Link href="/produkter" className="rs-btn rs-btn-ghost">Se sortimentet</Link>
+              <button type="button" onClick={toForm} className="rs-btn rs-btn-gold"><SiteText doc="reseller" path="cta" fallback="Ansök om B2B-konto" /> <ArrowRight size={16} /></button>
+              <Link href="/produkter" className="rs-btn rs-btn-ghost"><SiteText doc="reseller" path="cta2" fallback="Se sortimentet" /></Link>
             </div>
           </div>
           <div className="rs-brands" aria-label="Officiell distributör av Frescura och Virtus">
-            <span className="rs-brands-label">Officiell distributör</span>
+            <span className="rs-brands-label"><SiteText doc="reseller" path="brandsLabel" fallback="Officiell distributör" /></span>
             <Image src="/brands/frescura.svg" alt="Frescura" width={260} height={24} style={{ width: '78%', height: 'auto' }} />
             <Image src="/brands/virtus.svg" alt="Virtus" width={110} height={114} style={{ width: 'auto', height: 104 }} />
           </div>
@@ -56,13 +53,13 @@ function Content() {
 
       {/* Benefits */}
       <section className="rs-wrap rs-section">
-        <h2 className="rs-h2">Därför väljer proffsen ProLuxShine</h2>
+        <h2 className="rs-h2"><SiteText doc="reseller" path="benefitsTitle" fallback="Därför väljer proffsen ProLux Shine" /></h2>
         <div className="rs-benefits">
-          {BENEFITS.map(({ icon: Icon, title, text }) => (
+          {BENEFITS.map(({ icon: Icon, title, text }, i) => (
             <div key={title} className="rs-card">
               <span className="rs-icon"><Icon size={20} /></span>
-              <h3>{title}</h3>
-              <p>{text}</p>
+              <h3><SiteText doc="reseller" path={`benefits.${i}.title`} fallback={title} /></h3>
+              <p><SiteText doc="reseller" path={`benefits.${i}.text`} fallback={text} multiline /></p>
             </div>
           ))}
         </div>
@@ -70,14 +67,14 @@ function Content() {
 
       {/* How it works */}
       <section className="rs-wrap rs-section">
-        <h2 className="rs-h2">Så går det till</h2>
+        <h2 className="rs-h2"><SiteText doc="reseller" path="stepsTitle" fallback="Så går det till" /></h2>
         <ol className="rs-steps">
           {STEPS.map(({ icon: Icon, title, text }, i) => (
             <li key={title} className="rs-step">
               <span className="rs-step-nr">{i + 1}</span>
               <Icon size={20} className="rs-step-icon" />
-              <h3>{title}</h3>
-              <p>{text}</p>
+              <h3><SiteText doc="reseller" path={`steps.${i}.title`} fallback={title} /></h3>
+              <p><SiteText doc="reseller" path={`steps.${i}.text`} fallback={text} multiline /></p>
             </li>
           ))}
         </ol>
@@ -86,11 +83,11 @@ function Content() {
       {/* Form */}
       <section id="ansok" className="rs-wrap rs-section rs-form-grid">
         <div>
-          <h2 className="rs-h2" style={{ textAlign: 'left' }}>Ansök om B2B-konto</h2>
-          <p className="rs-muted">Berätta kort om er verksamhet så återkommer en säljare inom en arbetsdag.</p>
+          <h2 className="rs-h2" style={{ textAlign: 'left' }}><SiteText doc="reseller" path="formTitle" fallback="Ansök om B2B-konto" /></h2>
+          <p className="rs-muted"><SiteText doc="reseller" path="formLead" fallback="Berätta kort om er verksamhet så återkommer en säljare inom en arbetsdag." multiline /></p>
           <ul className="rs-list">
-            {['Ingen bindningstid', 'Betala mot faktura', 'Personlig prislista', 'Hela sortimentet från Frescura och Virtus'].map(t => (
-              <li key={t}><Check size={15} strokeWidth={2.5} /> {t}</li>
+            {['Ingen bindningstid', 'Betala mot faktura', 'Personlig prislista', 'Hela sortimentet från Frescura och Virtus'].map((t, i) => (
+              <li key={t}><Check size={15} strokeWidth={2.5} /> <SiteText doc="reseller" path={`points.${i}`} fallback={t} /></li>
             ))}
           </ul>
           <p className="rs-muted" style={{ marginTop: 24 }}>
