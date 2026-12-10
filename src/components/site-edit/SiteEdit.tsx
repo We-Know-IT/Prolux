@@ -248,32 +248,60 @@ export function EditableText({ doc, path, value, multiline = false }: {
 
 // "Byt bild" button over an image from site_content. Place it inside a
 // positioned container; it only shows while "Redigera sida" is on.
+// Buckets whose pictures are offered under "Egna bilder" in the image bank.
+const OWN_IMAGE_BUCKETS = ['hero-images', 'category-images', 'om-oss-images']
+type OwnImage = { url: string; name: string; at: string }
+
+async function listOwnImages(): Promise<OwnImage[]> {
+  const sb = createClient()
+  const lists = await Promise.all(OWN_IMAGE_BUCKETS.map(async b => {
+    const { data } = await sb.storage.from(b).list('', { limit: 200, sortBy: { column: 'created_at', order: 'desc' } })
+    return (data || [])
+      .filter(o => o.id && /\.(jpe?g|png|webp|gif|avif)$/i.test(o.name))
+      .map(o => ({ url: sb.storage.from(b).getPublicUrl(o.name).data.publicUrl, name: o.name, at: o.created_at || '' }))
+  }))
+  return lists.flat().sort((a, b) => b.at.localeCompare(a.at))
+}
+
 export function EditableImage({ doc, path, bucket, top = 10 }: { doc: string; path: string; bucket: string; top?: number }) {
   const ctx = useSiteEdit()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [library, setLibrary] = useState(false)
+  const [own, setOwn] = useState<OwnImage[] | null>(null)
   const input = useRef<HTMLInputElement>(null)
   if (!ctx?.editing) return null
 
-  async function upload(file: File) {
+  async function upload(file: File): Promise<string | null> {
     setBusy(true); setError('')
     const sb = createClient()
     const name = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`
     const { error: err } = await sb.storage.from(bucket).upload(name, file, { upsert: false })
     setBusy(false)
-    if (err) { setError('Uppladdningen misslyckades'); return }
-    ctx!.update(doc, path, sb.storage.from(bucket).getPublicUrl(name).data.publicUrl)
+    if (err) { setError('Uppladdningen misslyckades'); return null }
+    const url = sb.storage.from(bucket).getPublicUrl(name).data.publicUrl
+    ctx!.update(doc, path, url)
+    return url
   }
 
+  function openLibrary() {
+    setLibrary(true)
+    listOwnImages().then(setOwn).catch(() => setOwn([]))
+  }
+
+  const pick = (url: string) => { ctx!.update(doc, path, url); setLibrary(false) }
+  const tile: React.CSSProperties = { padding: 0, border: '1px solid rgba(255,255,255,.1)', borderRadius: 10, overflow: 'hidden', background: '#000', cursor: 'pointer', textAlign: 'left', color: '#F0EDE8' }
+
   return (
-    <div onClick={e => { e.preventDefault(); e.stopPropagation() }}
+    // The buttons often sit inside a link (category tiles): keep clicks from
+    // following it – but let the hidden file input open its file picker.
+    <div onClick={e => { if (e.target !== input.current) e.preventDefault(); e.stopPropagation() }}
       style={{ position: 'absolute', top, right: 10, zIndex: 20, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
       <button type="button" onClick={() => input.current?.click()} disabled={busy}
         style={{ ...btn('#111418', '#F0EDE8', true), boxShadow: '0 4px 14px rgba(0,0,0,.35)' }}>
         <ImageUp size={14} /> {busy ? 'Laddar upp…' : 'Byt bild'}
       </button>
-      <button type="button" onClick={() => setLibrary(true)}
+      <button type="button" onClick={openLibrary}
         style={{ ...btn('#111418', '#F0EDE8', true), boxShadow: '0 4px 14px rgba(0,0,0,.35)' }}>
         <Images size={14} /> Bildbank
       </button>
@@ -281,26 +309,47 @@ export function EditableImage({ doc, path, bucket, top = 10 }: { doc: string; pa
         <div role="dialog" aria-label="Bildbank" onClick={() => setLibrary(false)}
           style={{ position: 'fixed', inset: 0, zIndex: 3000, background: 'rgba(0,0,0,.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <div onClick={e => e.stopPropagation()} style={{ width: 'min(920px, 100%)', maxHeight: '86vh', overflowY: 'auto', background: '#111418', color: '#F0EDE8', borderRadius: 14, border: '1px solid rgba(255,255,255,.12)', padding: 18, fontFamily: 'system-ui, sans-serif' }}>
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
               <strong style={{ fontSize: 16 }}>Bildbank</strong>
-              <span style={{ fontSize: 12, color: 'rgba(240,237,232,.6)', marginLeft: 10 }}>Fria bilder från Pexels – klicka för att välja, tryck sedan Spara</span>
+              <span style={{ fontSize: 12, color: 'rgba(240,237,232,.6)' }}>Klicka på en bild för att välja den, tryck sedan Spara</span>
               <button onClick={() => setLibrary(false)} aria-label="Stäng" style={{ marginLeft: 'auto', background: 'none', border: 'none', color: '#F0EDE8', cursor: 'pointer', display: 'flex' }}><X size={18} /></button>
             </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '4px 0 10px' }}>
+              <strong style={{ fontSize: 13, letterSpacing: '.08em', textTransform: 'uppercase', color: 'rgba(240,237,232,.75)' }}>Egna bilder</strong>
+              <button type="button" disabled={busy} onClick={() => input.current?.click()}
+                style={{ ...btn('#E8B84B', '#111', true), marginLeft: 'auto' }}>
+                <ImageUp size={14} /> {busy ? 'Laddar upp…' : 'Ladda upp bild'}
+              </button>
+            </div>
+            {own === null
+              ? <p style={{ fontSize: 13, color: 'rgba(240,237,232,.6)', margin: '0 0 18px' }}>Hämtar bilder…</p>
+              : own.length === 0
+                ? <p style={{ fontSize: 13, color: 'rgba(240,237,232,.6)', margin: '0 0 18px' }}>Inga egna bilder ännu. Ladda upp en så hamnar den här och kan användas överallt på sidan.</p>
+                : <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 10, marginBottom: 20 }}>
+                    {own.map(img => (
+                      <button key={img.url} onClick={() => pick(img.url)} style={tile} title={img.name}>
+                        <img src={img.url} alt="" loading="lazy" style={{ display: 'block', width: '100%', aspectRatio: '16 / 10', objectFit: 'cover' }} />
+                      </button>
+                    ))}
+                  </div>}
+
+            <strong style={{ display: 'block', fontSize: 13, letterSpacing: '.08em', textTransform: 'uppercase', color: 'rgba(240,237,232,.75)', margin: '6px 0 10px' }}>Fria bilder (Pexels)</strong>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 10 }}>
               {STOCK_LIBRARY.map(img => (
-                <button key={img.url} onClick={() => { ctx!.update(doc, path, img.url); setLibrary(false) }}
-                  style={{ padding: 0, border: '1px solid rgba(255,255,255,.1)', borderRadius: 10, overflow: 'hidden', background: '#000', cursor: 'pointer', textAlign: 'left', color: '#F0EDE8' }}>
+                <button key={img.url} onClick={() => pick(img.url)} style={tile}>
                   <img src={img.thumb} alt="" style={{ display: 'block', width: '100%', aspectRatio: '16 / 10', objectFit: 'cover' }} />
                   <span style={{ display: 'block', padding: '7px 9px', fontSize: 12 }}>{img.label}</span>
                 </button>
               ))}
             </div>
+            {error && <p style={{ color: '#FF8A8A', fontSize: 13, margin: '12px 0 0' }}>{error}</p>}
           </div>
         </div>
       )}
-      {error && <span style={{ background: '#111418', color: '#FF8A8A', fontSize: 12, padding: '3px 8px', borderRadius: 6 }}>{error}</span>}
+      {error && !library && <span style={{ background: '#111418', color: '#FF8A8A', fontSize: 12, padding: '3px 8px', borderRadius: 6 }}>{error}</span>}
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden
-        onChange={e => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = '' }} />
+        onChange={e => { const f = e.target.files?.[0]; if (f) upload(f).then(url => { if (url && library) setLibrary(false) }); e.target.value = '' }} />
     </div>
   )
 }
