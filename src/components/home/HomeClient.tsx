@@ -1134,7 +1134,8 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           </section>
       </>
     ),
-    promo: (
+    // Only when there is a campaign product to show (always while editing, so it can be prepared).
+    promo: !(editingSite || products.some(p => p.badge === 'sale')) ? null : (
       <>
           {/* ── CAMPAIGN BANNER ── */}
           <section className="home-sec">
@@ -1376,9 +1377,9 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .statement-sub { margin: 0 0 30px; max-width: 520px; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.6; color: rgba(237,237,234,.85); }
         .pcard-row { mask-image: linear-gradient(90deg, #000 92%, transparent); -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); }
         @media (max-width: 860px) {
-          .hero-stats { margin-top: 28px; gap: 18px; }
-          .hero-stats strong { font-size: 20px; white-space: nowrap; }
-          .hero-stats span { font-size: 11.5px; }
+          .hero-stats { margin-top: 28px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+          .hero-stats strong { font-size: 19px; white-space: nowrap; }
+          .hero-stats span { display: block; font-size: 11.5px; line-height: 1.35; overflow-wrap: anywhere; hyphens: auto; }
             .statement { margin-top: 60px; }
           .pcard-row { mask-image: none; -webkit-mask-image: none; }
         }
@@ -1614,7 +1615,16 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           .hero-offer { font-size: 13px; }
           .hero-offer-cta { display: none; }
         }
-        @media (max-width: 480px) { .usp-grid { grid-template-columns: 1fr !important; } .usp { padding: 14px 4px; } .cat-row { grid-auto-columns: 72%; } }
+        /* Phones: the four promises as a compact 2 × 2, so the products come sooner. */
+        @media (max-width: 480px) {
+          .usp-grid { padding: 6px 16px; gap: 0 12px; }
+          .usp { padding: 12px 0; gap: 10px; align-items: flex-start; }
+          .usp-icon { width: 36px; height: 36px; }
+          .usp-icon svg { width: 16px; height: 16px; }
+          .usp-title { font-size: 13px; line-height: 1.3; }
+          .usp-sub { font-size: 12px; line-height: 1.35; }
+          .cat-row { grid-auto-columns: 72%; }
+        }
         .cat-grid          { grid-template-columns: repeat(4,1fr); }
         @media (max-width: 860px) {
           .trust-grid        { grid-template-columns: repeat(2,1fr) !important; }

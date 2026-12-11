@@ -38,9 +38,9 @@ export default function Price({ listPrice, size = 'md', showListPrice = false }:
   return (
     <div>
       <div style={{ fontSize: s.main, fontWeight: 800, color: 'var(--shop-text, #111)', lineHeight: 1.15 }}>
-        {fmt(net)} kr <span style={{ fontSize: s.sub, fontWeight: 600, color: 'var(--shop-text2, #777)' }}>exkl. moms</span>
+        {fmt(net)} kr <span style={{ fontSize: s.sub, fontWeight: 600, color: 'var(--shop-text2, #777)', whiteSpace: 'nowrap' }}>exkl. moms</span>
       </div>
-      <div style={{ fontSize: s.sub, color: 'var(--shop-text2, #777)' }}>
+      <div style={{ fontSize: s.sub, color: 'var(--shop-text2, #777)', whiteSpace: 'nowrap' }}>
         {fmt(withVat(net))} kr inkl. moms
         {showListPrice && discounted && <> · <s style={{ color: 'var(--shop-sale, #C0392B)' }}>{fmt(listPrice)} kr</s></>}
       </div>

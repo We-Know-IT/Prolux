@@ -1,7 +1,6 @@
 'use client'
-import { useState } from 'react'
 import Link from 'next/link'
-import { Package, ShoppingCart, Check, ArrowRight } from 'lucide-react'
+import { Package, ShoppingCart, ArrowRight, Minus, Plus } from 'lucide-react'
 import Price from '@/components/shop/Price'
 import { usePublicCart } from '@/components/layout/PublicShell'
 import { PRODUCT_BADGE } from '@/lib/product-badge'
@@ -35,7 +34,8 @@ export function brandLabel(brand?: string | null) {
 // brand and stock, two-line name, price, and an add-to-cart button for customers.
 export default function ProductCard({ p }: { p: CardProduct }) {
   const cart = usePublicCart()
-  const [added, setAdded] = useState(false)
+  // How many of this product are in the cart: the button turns into − n + once it is there.
+  const inCart = cart.items.find(i => i.id === p.id)?.qty ?? 0
   const badge = p.badge ? PRODUCT_BADGE[p.badge] : undefined
   const stock = p.stock_qty === undefined ? null : stockStatus(p.stock_qty)
   const href = `/produkter/${p.id}`
@@ -45,8 +45,6 @@ export default function ProductCard({ p }: { p: CardProduct }) {
     popElement(e.currentTarget)
     flyToCart(e.currentTarget.closest('.pcard')?.querySelector('.pcard-img'))
     cart.addItem({ id: p.id, name: p.name, brand: p.brand || '', list_price: p.list_price, image_url: p.image_url ?? null, unit: p.unit || '' }, cart.priceList)
-    setAdded(true)
-    setTimeout(() => setAdded(false), 1400)
   }
 
   // A slight tilt towards the mouse with a soft light sweep (mouse only).
@@ -86,9 +84,15 @@ export default function ProductCard({ p }: { p: CardProduct }) {
 
         <div className="pcard-foot">
           <Price listPrice={p.list_price} size="sm" showListPrice />
-          {cart.canAdd ? (
-            <button type="button" onClick={add} aria-label={`Lägg ${p.name} i varukorgen`} className={`pcard-add${added ? ' is-added' : ''}`}>
-              {added ? <Check size={16} strokeWidth={2.5} /> : <ShoppingCart size={16} strokeWidth={2.2} />}<span className="pcard-add-label">{added ? 'Tillagd' : 'Köp'}</span>
+          {cart.canAdd && inCart > 0 ? (
+            <div className="pcard-qty" role="group" aria-label={`Antal ${p.name} i varukorgen`}>
+              <button type="button" onClick={() => cart.updateQty(p.id, inCart - 1)} aria-label="Minska antal"><Minus size={15} strokeWidth={2.6} /></button>
+              <span aria-live="polite">{inCart}</span>
+              <button type="button" onClick={add} aria-label="Öka antal"><Plus size={15} strokeWidth={2.6} /></button>
+            </div>
+          ) : cart.canAdd ? (
+            <button type="button" onClick={add} aria-label={`Lägg ${p.name} i varukorgen`} className="pcard-add">
+              <ShoppingCart size={16} strokeWidth={2.2} /><span className="pcard-add-label">Köp</span>
             </button>
           ) : cart.authUser ? (
             <Link href={href} aria-label={`Visa ${p.name}`} className="pcard-view"><ArrowRight size={16} /></Link>

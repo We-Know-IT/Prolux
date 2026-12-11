@@ -319,7 +319,10 @@ input, select, textarea, button { font-family: inherit; }
   border: none; cursor: pointer; transition: background .2s, color .2s, transform .15s; text-decoration: none; }
 .pcard-add { background: var(--shop-accent, #111); color: #111; width: auto; min-width: 42px; padding: 0 14px; gap: 7px; font-size: 13.5px; font-weight: 800; font-family: inherit; }
 .pcard-add:hover { filter: brightness(1.1); }
-.pcard-add.is-added { background: #2E8B57; color: #fff; }
+.pcard-qty { flex-shrink: 0; display: flex; align-items: center; height: 42px; border-radius: 8px; overflow: hidden; background: var(--shop-accent, #E8B84B); color: #111; }
+.pcard-qty button { width: 38px; height: 100%; display: flex; align-items: center; justify-content: center; border: none; background: transparent; color: inherit; cursor: pointer; }
+.pcard-qty button:hover { background: rgba(0,0,0,.1); }
+.pcard-qty span { min-width: 22px; text-align: center; font-size: 14.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .pcard-view { background: var(--shop-surface2, #F3F0EA); color: var(--shop-text, #111); }
 .pcard-view:hover { background: var(--shop-accent, #111); color: #111; }
 @media (max-width: 520px) {
@@ -331,6 +334,9 @@ input, select, textarea, button { font-family: inherit; }
   .pcard-add, .pcard-view { width: 36px; height: 36px; }
   .pcard-add { width: auto; min-width: 36px; padding: 0 10px; }
   .pcard-add-label { display: none; }
+  .pcard-qty { height: 36px; }
+  .pcard-qty button { width: 30px; }
+  .pcard-qty span { min-width: 18px; font-size: 13.5px; }
 }
 
 /* Mouse tilt with a light sweep on the product cards (pointer devices only). */
