@@ -10,6 +10,7 @@ import { STOCK } from '@/lib/stock-images'
 
 export interface HeroSlide {
   image_url: string
+  product_id?: string   // the product shown in this slide; empty = a best seller is picked
   label: string
   heading: string
   sub: string

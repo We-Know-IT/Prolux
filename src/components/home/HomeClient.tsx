@@ -405,7 +405,7 @@ const HERO_TEXT = [
   { label: 'Fälg & Exteriör', heading: 'Rena fälgar.\nKlara resultat.', sub: 'Starka rengöringsmedel formulerade för professionella biltvättar och detailingföretag.' },
 ]
 
-function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured = [] }: { openLogin: () => void; loggedIn?: boolean; heroImages: string[]; heroText: typeof HERO_TEXT; paused?: boolean; featured?: any[] }) {
+function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured = [], allProducts = [] }: { openLogin: () => void; loggedIn?: boolean; heroImages: string[]; heroText: typeof HERO_TEXT; paused?: boolean; featured?: any[]; allProducts?: any[] }) {
   // The figures under the text are edited with the page; empty ones are hidden from visitors.
   const editing = useIsEditingSite()
   const stats = (useSiteContent<SiteHomeContent>('home', DEFAULT_HOME).heroStats ?? DEFAULT_HERO_STATS).map((st, at) => ({ ...st, at })).filter(st => editing || st.value.trim())
@@ -423,8 +423,12 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
 
   const slide = heroText[current]
   // One best seller per slide stands on the right, glowing in its liquid's colour.
+  // An admin can pick the product per slide in Redigera sida; otherwise a best seller is shown.
+  const update = useSiteUpdater()
+  const pickedId = String((slide as { product_id?: string })?.product_id || '')
+  const picked = pickedId ? allProducts.find(p => String(p.id) === pickedId && p.image_url) : null
   const withImage = featured.filter(p => p?.image_url)
-  const hp = withImage.length ? withImage[current % withImage.length] : null
+  const hp = picked || (withImage.length ? withImage[current % withImage.length] : null)
 
   // Parallax: the picture moves at a third of the scroll speed and the text
   // fades out a little as the hero leaves the screen.
@@ -474,6 +478,21 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
       {/* Dark on the left, where the text is */}
       <div style={{ position: 'absolute', inset: 0, zIndex: 2, background: 'linear-gradient(90deg, rgba(24,26,30,.88) 0%, rgba(24,26,30,.62) 40%, rgba(24,26,30,.12) 72%, rgba(24,26,30,0) 100%)' }} />
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 160, zIndex: 2, background: 'linear-gradient(to top, rgba(22,23,27,.55), transparent)' }} />
+
+      {/* Redigera sida: choose which slide to edit and which product stands in it. */}
+      {editing && (
+        <div className="hero-edit">
+          {total > 1 && <span className="hero-edit-tabs">{Array.from({ length: total }).map((_, i) => (
+            <button key={i} type="button" className={i === current ? 'is-on' : ''} onClick={() => setCurrent(i)}>Bild {i + 1}</button>
+          ))}</span>}
+          <label>Produkt i bilden
+            <select value={pickedId} onChange={e => update?.('home', `hero.${current}.product_id`, e.target.value)}>
+              <option value="">Automatiskt (storsäljare)</option>
+              {allProducts.filter(p => p.image_url).map(p => <option key={p.id} value={String(p.id)}>{p.name}</option>)}
+            </select>
+          </label>
+        </div>
+      )}
 
       {/* Desktop, with a product: a clean dark showroom on the right for the can to stand in. */}
       {hp && <div className="hero-stage" aria-hidden="true" />}
@@ -1311,7 +1330,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
   return (
     <>
       {/* ── HERO – image slider ── */}
-      <HeroSlider openLogin={openLogin} loggedIn={!!authUser} heroImages={siteHome.hero.map(h => h.image_url)} heroText={siteHome.hero} paused={editingSite} featured={[...products].sort((a, b) => Number(b.badge === 'top') - Number(a.badge === 'top') || (a.sort_order ?? 0) - (b.sort_order ?? 0)).slice(0, 3)} />
+      <HeroSlider openLogin={openLogin} loggedIn={!!authUser} heroImages={siteHome.hero.map(h => h.image_url)} heroText={siteHome.hero} paused={editingSite} allProducts={products} featured={[...products].sort((a, b) => Number(b.badge === 'top') - Number(a.badge === 'top') || (a.sort_order ?? 0) - (b.sort_order ?? 0)).slice(0, 3)} />
 
       <PageBuilder blocks={blocks} labels={SECTION_LABELS} products={products} />
 
@@ -1374,6 +1393,12 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .hero-title { margin: 0 0 18px; font-family: var(--shop-heading); font-size: clamp(42px, 6.4vw, 100px); font-weight: 900; line-height: .95; letter-spacing: -.035em; color: #fff; white-space: pre-line; }
         .hero-sub { margin: 0 0 32px; max-width: 560px; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.55; color: rgba(237,237,234,.88); }
         .hero-dots { position: absolute; bottom: 32px; right: 32px; z-index: 4; display: flex; gap: 8px; }
+        .hero-edit { position: absolute; z-index: 6; left: 50%; top: 128px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; padding: 10px 14px; border-radius: 12px; background: rgba(20,21,25,.92); border: 1px solid rgba(232,184,75,.5); color: #F4F1EA; font-size: 13px; font-weight: 600; }
+        .hero-edit-tabs { display: inline-flex; gap: 6px; }
+        .hero-edit button { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,.22); background: none; color: #F4F1EA; font: inherit; cursor: pointer; }
+        .hero-edit button.is-on { background: #E8B84B; border-color: #E8B84B; color: #16171B; }
+        .hero-edit label { display: inline-flex; align-items: center; gap: 8px; }
+        .hero-edit select { min-height: 40px; max-width: 260px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.22); background: #2A2D34; color: #F4F1EA; font: inherit; }
         .btn-gold { display: inline-flex; align-items: center; gap: 10px; padding: 16px 26px; border-radius: 8px; background: #E8B84B; color: #16171B; font-size: 16px; font-weight: 800; text-decoration: none; box-shadow: 0 10px 28px rgba(232,184,75,.28); transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
         .btn-gold:hover { filter: brightness(1.07); transform: translateY(-2px); box-shadow: 0 14px 34px rgba(232,184,75,.4); }
         /* The hero's product: a best seller on the right, glowing in its liquid's colour. Desktop only. */
