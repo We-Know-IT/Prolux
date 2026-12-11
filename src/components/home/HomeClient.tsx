@@ -430,6 +430,13 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
   const picked = pickedId ? allProducts.find(p => String(p.id) === pickedId && p.image_url) : null
   const withImage = featured.filter(p => p?.image_url)
   const hp = picked || (withImage.length ? withImage[current % withImage.length] : null)
+  // Until the products have arrived the hero already stands as the dark scene, so the
+  // page does not jump from the full photo to the scene a moment after it opens.
+  const [waited, setWaited] = useState(false)
+  useEffect(() => { const t = setTimeout(() => setWaited(true), 4000); return () => clearTimeout(t) }, [])
+  const scene = !!hp || (allProducts.length === 0 && !waited)
+  // The product steps in whole, once its picture is there (not the name tag first and the can later).
+  const [readyId, setReadyId] = useState<string | null>(null)
   // Fetch every slide's product picture up front, so the change of slide never waits for one.
   const heroPics = [...withImage.slice(0, 3), ...(picked ? [picked] : [])].map(p => cutoutSrc(p.image_url)).join('|')
   useEffect(() => {
@@ -466,7 +473,7 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
   }, [])
 
   return (
-    <section className={`hero${hp ? ' hero--prod' : ''}`}>
+    <section className={`hero${scene ? ' hero--prod' : ''}`}>
       {/* Background images – smooth crossfade, all always mounted; the layer
           drifts slower than the page when scrolling (parallax). */}
       <div ref={layerRef} className="hero-layer">
@@ -501,7 +508,7 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
       )}
 
       {/* Desktop, with a product: a clean dark showroom on the right for the can to stand in. */}
-      {hp && <div className="hero-stage" aria-hidden="true" />}
+      {scene && <div className="hero-stage" aria-hidden="true" />}
 
       <div className="hero-inner" ref={textRef}>
         <div key={current} style={{ animation: 'fadeUp .5s ease', maxWidth: 760 }}>
@@ -523,12 +530,15 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
             </div>
           )}
         </div>
+        {/* Holds the product's place while it is on its way, so the text does not move. */}
+        {scene && !hp && <div className="hero-prod" aria-hidden="true" />}
         {hp && (
-          <Link key={hp.id} href={`/produkter/${hp.id}`} className="hero-prod" aria-label={hp.name}>
+          <Link key={hp.id} href={`/produkter/${hp.id}`} className={`hero-prod${readyId === String(hp.id) ? ' is-ready' : ''}`} aria-label={hp.name}>
             <span className="hero-prod-can" ref={canRef}>
               <span className="hero-prod-float">
                 <img src={cutoutSrc(hp.image_url)} alt="" aria-hidden="true" className="hero-prod-glow" />
-                <img src={cutoutSrc(hp.image_url)} alt="" className="hero-prod-img" />
+                <img src={cutoutSrc(hp.image_url)} alt="" className="hero-prod-img" onLoad={() => setReadyId(String(hp.id))} onError={() => setReadyId(String(hp.id))}
+                  ref={el => { if (el?.complete && readyId !== String(hp.id)) setReadyId(String(hp.id)) }} />
                 {/* A band of light that passes over the product, cut to its shape. */}
                 <span className="hero-prod-shine" aria-hidden="true" style={{ WebkitMaskImage: `url("${cutoutSrc(hp.image_url)}")`, maskImage: `url("${cutoutSrc(hp.image_url)}")` }} />
                 <img src={cutoutSrc(hp.image_url)} alt="" aria-hidden="true" className="hero-prod-mirror" />
@@ -1448,8 +1458,9 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           .hero-prod-glow { animation: spotGlow 7s ease-in-out infinite; }
           .hero-prod-float { animation: heroFloat 7s ease-in-out infinite; }
           .hero-prod-shine { opacity: 1; animation: heroShine 7s cubic-bezier(.4,0,.2,1) 1.2s infinite; }
-          .hero-prod-can { animation: heroCanIn 1.1s cubic-bezier(.2,.7,.2,1) backwards; }
-          .hero-prod-tag { animation: fadeUp .7s ease .45s backwards; }
+          .hero-prod:not(.is-ready) { visibility: hidden; }
+          .hero-prod.is-ready .hero-prod-can { animation: heroCanIn 1.1s cubic-bezier(.2,.7,.2,1) backwards; }
+          .hero-prod.is-ready .hero-prod-tag { animation: fadeUp .7s ease .45s backwards; }
           @keyframes heroFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
           @keyframes heroShine { 0% { background-position: 130% 0; } 38%, 100% { background-position: -30% 0; } }
           @keyframes heroCanIn { from { opacity: 0; transform: perspective(1100px) translate3d(0, 34px, 0) scale(.94); } }
