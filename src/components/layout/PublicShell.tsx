@@ -5,6 +5,8 @@ import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import { Menu, X, ChevronRight, ShoppingCart, User, LogOut, Package, ChevronDown, Minus, Plus, Trash2, MailCheck, Search, Phone, ArrowRight, Check } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import { EQUIPMENT_CAT, EQUIPMENT_PATH } from '@/lib/equipment'
+import { cutoutSrc } from '@/lib/cutout-src'
 import { fmt } from '@/lib/utils'
 import { DEFAULT_CONTACT, ContactContent } from '@/lib/site-content'
 import { STOCK } from '@/lib/stock-images'
@@ -131,6 +133,14 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   const [mega, setMega] = useState<'products' | 'brands' | null>(null)
   const megaTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const openMega = (m: 'products' | 'brands') => { if (megaTimer.current) clearTimeout(megaTimer.current); setMega(m) }
+  // The big menu shows a few products of the category the pointer is on.
+  const [megaProducts, setMegaProducts] = useState<{ id: string; name: string; brand: string; image_url: string | null; category_id: string }[] | null>(null)
+  const [peekCat, setPeekCat] = useState<string | null>(null)
+  useEffect(() => {
+    if (mega !== 'products' || megaProducts) return
+    createClient().from('products').select('id,name,brand,image_url,category_id').eq('active', true).order('sort_order')
+      .then(({ data }) => setMegaProducts((data as any[]) ?? []))
+  }, [mega, megaProducts])
   const closeMegaSoon = () => { if (megaTimer.current) clearTimeout(megaTimer.current); megaTimer.current = setTimeout(() => setMega(null), 160) }
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setMega(null) }, [pathname])
@@ -167,7 +177,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
     createClient().from('categories').select('*').then(({ data }) => {
       if (!data) return
       setNavCats([...data].sort((a: any, b: any) => (a.sort_order ?? 999) - (b.sort_order ?? 999) || String(a.name).localeCompare(String(b.name), 'sv'))
-        .map((c: any) => ({ id: String(c.id), name: String(c.name) })))
+        .map((c: any) => ({ id: String(c.id), name: String(c.name) })).filter(c => c.id !== EQUIPMENT_CAT))
     })
   }, [])
 
@@ -486,6 +496,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
               onMouseEnter={() => openMega('brands')} onClick={() => setMega(m => m === 'brands' ? null : 'brands')}>
               Varumärken <ChevronDown size={14} className="pub-chev" />
             </button>
+            <Link href={EQUIPMENT_PATH} onMouseEnter={closeMegaSoon} className={`pub-cat${pathname.startsWith(EQUIPMENT_PATH) ? ' is-active' : ''}`}>Tvätthallsutrustning</Link>
             {hasSale && <Link href="/produkter?kampanj=1" className="pub-cat pub-cat-sale" onMouseEnter={closeMegaSoon}>Kampanj</Link>}
             {NAV_MORE.filter(n => n.href !== '/aterforsaljare').map(n => (
               <Link key={n.href} href={n.href} onMouseEnter={closeMegaSoon}
@@ -543,14 +554,30 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                   <div className="pub-mega-title">Kategorier</div>
                   <div className="pub-mega-grid">
                     {navCats.map(c => (
-                      <Link key={c.id} href={`/produkter?kategori=${c.id}`} onClick={() => setActiveCat(c.id)} className="pub-mega-link">{c.name}</Link>
+                      <Link key={c.id} href={`/produkter?kategori=${c.id}`} onClick={() => setActiveCat(c.id)} onMouseEnter={() => setPeekCat(c.id)} onFocus={() => setPeekCat(c.id)}
+                        className={`pub-mega-link${(peekCat ?? navCats[0]?.id) === c.id ? ' is-peek' : ''}`}>{c.name} <ChevronRight size={15} /></Link>
                     ))}
                   </div>
                 </div>
-                <Link href="/guider" className="pub-mega-card">
-                  <img src={STOCK.polishBlack} alt="" />
-                  <span className="pub-mega-card-text"><small>Osäker på vad du behöver?</small><strong>Läs våra guider</strong></span>
-                </Link>
+                {(() => {
+                  const cat = navCats.find(c => c.id === peekCat) ?? navCats[0]
+                  const list = cat ? (megaProducts ?? []).filter(p => p.category_id === cat.id) : []
+                  return (
+                    <div className="pub-mega-peek">
+                      <div className="pub-mega-title">{cat ? cat.name : 'Produkter'}{list.length > 0 && <span> · {list.length} {list.length === 1 ? 'produkt' : 'produkter'}</span>}</div>
+                      <div className="pub-mega-peek-grid" key={cat?.id}>
+                        {list.slice(0, 4).map(p => (
+                          <Link key={p.id} href={`/produkter/${p.id}`} className="pub-mega-prod">
+                            <span className="pub-mega-prod-img">{p.image_url && <img src={cutoutSrc(p.image_url)} alt="" loading="lazy" />}</span>
+                            <small>{p.brand}</small><b>{p.name}</b>
+                          </Link>
+                        ))}
+                        {megaProducts && list.length === 0 && <p className="pub-mega-empty">Inga produkter i kategorin just nu.</p>}
+                      </div>
+                      {cat && list.length > 4 && <Link href={`/produkter?kategori=${cat.id}`} className="pub-brand-more">Se alla i {cat.name} <ArrowRight size={14} /></Link>}
+                    </div>
+                  )
+                })()}
               </div>
             ) : (
               <div className="pub-mega-inner pub-mega-brands">
@@ -583,6 +610,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
           <button type="button" onClick={openFinder} className="pub-mm-link pub-mm-finder"><span>Hitta rätt produkt</span> <ChevronRight size={16} /></button>
           <Link href="/produkter" onClick={() => setMenuOpen(false)} className="pub-mm-link">Alla produkter <ChevronRight size={16} /></Link>
           {navCats.map(c => <Link key={c.id} href={`/produkter?kategori=${c.id}`} onClick={() => setMenuOpen(false)} className="pub-mm-link">{c.name} <ChevronRight size={16} /></Link>)}
+          <Link href={EQUIPMENT_PATH} onClick={() => setMenuOpen(false)} className="pub-mm-link">Tvätthallsutrustning <ChevronRight size={16} /></Link>
           {hasSale && <Link href="/produkter?kampanj=1" onClick={() => setMenuOpen(false)} className="pub-mm-link" style={{ color: '#C62F3E' }}>Kampanj <ChevronRight size={16} /></Link>}
           <div className="pub-mm-title">Varumärken</div>
           {BRANDS.map(b => <Link key={b.q} href={`/produkter?q=${b.q}`} onClick={() => setMenuOpen(false)} className="pub-mm-link">{b.q} <ChevronRight size={16} /></Link>)}
@@ -949,10 +977,11 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-bar-offer u { text-decoration-color: #A47712; text-underline-offset: 3px; font-weight: 700; }
         .pub-bar-phone { position: absolute; right: 24px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: #3B3429; text-decoration: none; }
         .pub-bar-phone:hover { color: #A47712; }
-        .pub-header-inner { position: relative; max-width: 1320px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; height: 76px; transition: height .4s cubic-bezier(.2,.7,.2,1); }
-        .pub-logo { display: flex; align-items: center; justify-self: start; }
-        .pub-cats { position: relative; display: flex; align-items: center; gap: 4px; height: 100%; }
-        .pub-cat { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 100%; padding: 0 14px; font-size: 15.5px; font-weight: 500; color: #2A2C31; text-decoration: none; white-space: nowrap; background: none; border: none; cursor: pointer; font-family: inherit; transition: color .2s; }
+        .pub-header-inner { position: relative; max-width: 1320px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px; height: 76px; transition: height .4s cubic-bezier(.2,.7,.2,1); }
+        .pub-logo { display: flex; align-items: center; justify-self: start; flex-shrink: 0; }
+        .pub-logo img { min-width: 150px; }
+        .pub-cats { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; height: 100%; }
+        .pub-cat { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 100%; padding: 0 12px; font-size: 15px; font-weight: 500; color: #2A2C31; text-decoration: none; white-space: nowrap; background: none; border: none; cursor: pointer; font-family: inherit; transition: color .2s; }
                 .pub-cat:hover, .pub-cat.is-open, .pub-cat.is-active { color: #000; }
                 .pub-chev { opacity: .55; transition: transform .2s; }
         .pub-cat-btn[aria-expanded="true"] .pub-chev { transform: rotate(180deg); }
@@ -1024,14 +1053,28 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-searchpanel-tags a { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(22,23,27,.14); background: #fff; color: #2A2C31; text-decoration: none; }
         .pub-searchpanel-tags a:hover { border-color: #E8B84B; color: #000; }
         .pub-mega { position: absolute; left: 0; right: 0; top: 100%; background: #FBFAF7; border-top: 1px solid rgba(22,23,27,.07); border-bottom: 1px solid rgba(22,23,27,.08); box-shadow: 0 30px 60px rgba(22,23,27,.18); animation: fadeIn .15s ease; }
-        .pub-mega-inner { max-width: 1320px; margin: 0 auto; padding: 30px 24px 34px; display: grid; grid-template-columns: 220px 1fr 300px; gap: 40px; }
+        .pub-mega-inner { max-width: 1320px; margin: 0 auto; padding: 30px 24px 34px; display: grid; grid-template-columns: 220px 230px minmax(0, 1fr); gap: 40px; }
         .pub-mega-title { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8A6410; margin-bottom: 14px; }
         .pub-mega-side { display: flex; flex-direction: column; }
         .pub-mega-big { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; font-size: 18px; font-weight: 700; color: #16171B; text-decoration: none; border-bottom: 1px solid rgba(22,23,27,.08); }
         .pub-mega-big:hover { color: #A47712; }
-        .pub-mega-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 24px; }
-        .pub-mega-link { padding: 9px 0; font-size: 15px; color: #3A3D44; text-decoration: none; border-bottom: 1px solid rgba(22,23,27,.06); }
-        .pub-mega-link:hover { color: #000; padding-left: 4px; transition: padding .15s; }
+        .pub-mega-grid { display: grid; grid-template-columns: 1fr; }
+        .pub-mega-link { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; font-size: 15.5px; font-weight: 500; color: #3A3D44; text-decoration: none; border-bottom: 1px solid rgba(22,23,27,.06); }
+        .pub-mega-link svg { opacity: 0; transition: opacity .15s, transform .15s; }
+        .pub-mega-link.is-peek { color: #000; font-weight: 700; }
+        .pub-mega-link.is-peek svg { opacity: 1; transform: translateX(2px); color: #A47712; }
+        .pub-mega-peek { min-width: 0; }
+        .pub-mega-peek .pub-mega-title span { color: #8B8E95; font-weight: 600; letter-spacing: .06em; }
+        .pub-mega-peek-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; min-height: 212px; animation: fadeIn .2s ease; }
+        .pub-mega-prod { display: flex; flex-direction: column; text-decoration: none; color: #16171B; min-width: 0; }
+        .pub-mega-prod-img { display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; margin-bottom: 10px; padding: 14px; border-radius: 8px; background: #F1EEE7; box-sizing: border-box; overflow: hidden; }
+        .pub-mega-prod-img img { width: 100%; height: 100%; min-height: 0; object-fit: contain; transition: transform .3s ease; }
+        .pub-mega-prod:hover .pub-mega-prod-img img { transform: scale(1.05); }
+        .pub-mega-prod small { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8B8E95; }
+        .pub-mega-prod b { font-size: 14px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .pub-mega-prod:hover b { text-decoration: underline; text-underline-offset: 3px; }
+        .pub-mega-empty { grid-column: 1 / -1; margin: 0; font-size: 14px; color: #5E6168; }
+        .pub-mega-peek .pub-brand-more { margin-top: 16px; text-decoration: none; }
         .pub-mega-card { position: relative; display: block; border-radius: 8px; overflow: hidden; min-height: 200px; text-decoration: none; }
         .pub-mega-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
         .pub-mega-card:hover img { transform: scale(1.05); }
@@ -1051,7 +1094,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-drop-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 12px 16px; background: transparent; border: none; font-size: 14px; color: #16171B; cursor: pointer; text-align: left; text-decoration: none; font-family: inherit; box-sizing: border-box; }
         .pub-drop-item:hover { background: rgba(22,23,27,.05); }
         .pub-burger { display: none; }
-        @media (max-width: 1180px) { .pub-hide-md { display: none !important; } .pub-mega-inner { grid-template-columns: 200px 1fr; } .pub-mega-card { display: none; } .pub-cat { padding: 0 10px; font-size: 15px; } }
+        @media (max-width: 1180px) { .pub-hide-md { display: none !important; } .pub-mega-inner { grid-template-columns: 180px 200px minmax(0, 1fr); gap: 28px; } .pub-mega-peek-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pub-mega-prod:nth-child(4) { display: none; } .pub-cat { padding: 0 8px; font-size: 14.5px; } }
         .pub-main { padding-top: 112px; }
         .pub-mobile-menu { position: fixed; top: 64px; left: 0; right: 0; bottom: 0; background: #FBFAF7; z-index: 199; padding: 16px 20px 40px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; animation: fadeIn .15s ease; }
         .pub-mm-title { font-size: 11px; font-weight: 800; color: #8A6410; text-transform: uppercase; letter-spacing: .12em; margin: 14px 4px 4px; }

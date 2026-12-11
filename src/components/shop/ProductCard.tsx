@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { EQUIPMENT_CAT, EQUIPMENT_PATH } from '@/lib/equipment'
 import { Package, ShoppingCart, ArrowRight, Minus, Plus } from 'lucide-react'
 import Price from '@/components/shop/Price'
 import { usePublicCart } from '@/components/layout/PublicShell'
@@ -12,6 +13,7 @@ import { flyToCart } from '@/lib/fly-to-cart'
 export interface CardProduct {
   id: string
   name: string
+  category_id?: string | null
   brand?: string | null
   list_price: number
   image_url?: string | null
@@ -36,6 +38,8 @@ export default function ProductCard({ p }: { p: CardProduct }) {
   const cart = usePublicCart()
   // How many of this product are in the cart: the button turns into − n + once it is there.
   const inCart = cart.items.find(i => i.id === p.id)?.qty ?? 0
+  // Car-wash hall equipment is sold on quote: no price and no buy button.
+  const onQuote = p.category_id === EQUIPMENT_CAT
   const badge = p.badge ? PRODUCT_BADGE[p.badge] : undefined
   const stock = p.stock_qty === undefined ? null : stockStatus(p.stock_qty)
   const href = `/produkter/${p.id}`
@@ -83,6 +87,12 @@ export default function ProductCard({ p }: { p: CardProduct }) {
         <Link href={href} className="pcard-name">{p.name}</Link>
 
         <div className="pcard-foot">
+          {onQuote ? (
+            <>
+              <span className="pcard-quote-note">Säljs på offert</span>
+              <Link href={`${EQUIPMENT_PATH}?produkt=${encodeURIComponent(p.name)}#offert`} className="pcard-add pcard-quote">Begär offert</Link>
+            </>
+          ) : <>
           <Price listPrice={p.list_price} size="sm" showListPrice />
           {cart.canAdd && inCart > 0 ? (
             <div className="pcard-qty" role="group" aria-label={`Antal ${p.name} i varukorgen`}>
@@ -97,6 +107,7 @@ export default function ProductCard({ p }: { p: CardProduct }) {
           ) : cart.authUser ? (
             <Link href={href} aria-label={`Visa ${p.name}`} className="pcard-view"><ArrowRight size={16} /></Link>
           ) : null}
+          </>}
         </div>
       </div>
 
