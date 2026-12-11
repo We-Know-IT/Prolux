@@ -330,6 +330,46 @@ export default function CrmOrdersPage() {
     setPicked([])
   }
 
+  // Orderlistan: markera flera och ta bort dem på en gång. Säljare får ta bort
+  // varukorgar och offerter, admin även lagda ordrar (som i orderkortet).
+  const listedOrders = orders
+              .filter(o => !onlyMine || o.assigned_to === myName || o.created_by === myName)
+              .filter(o => !fSeller || o.assigned_to === fSeller || o.created_by === fSeller)
+              .filter(o => !fStatus || o.status === fStatus)
+              .filter(o => !fCustomer || [(o as any).customers?.company, o.delivery_name, String(o.order_nr)].some(v => (v || '').toLowerCase().includes(fCustomer.trim().toLowerCase())))
+              .filter(o => (!fFrom || o.created_at.slice(0, 10) >= fFrom) && (!fTo || o.created_at.slice(0, 10) <= fTo))
+              .filter(o => historyFilter === 'all'
+                || (historyFilter === 'carts' && o.status === 'draft')
+                || (historyFilter === 'quotes' && o.status === 'quote')
+                || (historyFilter === 'orders' && o.status !== 'draft' && o.status !== 'quote')
+                || (historyFilter === 'ship' && qtyToShip(o as any) > 0))
+  const mayDelete = (o: { status: string }) => isAdmin || o.status === 'draft' || o.status === 'quote'
+  const [pickedOrders, setPickedOrders] = useState<string[]>([])
+  const [bulkDeleting, setBulkDeleting] = useState(false)
+  const deletable = listedOrders.filter(mayDelete)
+  const pickedListed = deletable.filter(o => pickedOrders.includes(o.id))
+  async function removePickedOrders() {
+    const list = pickedListed
+    if (list.length === 0 || bulkDeleting) return
+    const live = list.filter(o => o.status !== 'draft' && o.status !== 'quote').length
+    const what = list.length === 1 ? '1 post' : `${list.length} poster`
+    if (!confirm(`Ta bort ${what}?${live ? `\n\n${live} av dem är lagda ordrar. De tas bort helt och varorna läggs tillbaka i lager.` : ''}\n\nDet går inte att ångra.`)) return
+    setBulkDeleting(true)
+    const gone: string[] = []
+    for (const o of list) {
+      try {
+        if (o.status === 'draft' || o.status === 'quote') { if (await removeOpenOrder(supabase, o.id)) gone.push(o.id) }
+        else { const { deleteOrder } = await import('@/lib/delete-order'); await deleteOrder(o.id); gone.push(o.id) }
+      } catch { /* räknas som ej borttagen nedan */ }
+    }
+    setBulkDeleting(false)
+    setOrders(os => os.filter(o => !gone.includes(o.id)))
+    setPickedOrders([])
+    if (editingRef.current && gone.includes(editingRef.current.id)) resetOrderForm()
+    const failed = list.length - gone.length
+    showToast(failed ? `${gone.length} borttagna, ${failed} gick inte att ta bort` : `${gone.length} borttagna`)
+  }
+
   function removeLine(productId: string) {
     setCart(items => items.filter(i => i.product.id !== productId))
     setLineDisc(d => { const n = { ...d }; delete n[productId]; return n })
@@ -854,10 +894,31 @@ export default function CrmOrdersPage() {
           <button onClick={() => { setFSeller(''); setFStatus(''); setFCustomer(''); setFFrom(''); setFTo('') }} style={{ background: 'none', border: 'none', color: 'var(--text2)', fontSize: 13, cursor: 'pointer', textDecoration: 'underline' }}>Rensa</button>
         )}
       </div>
+      {pickedListed.length > 0 && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '10px 14px', marginBottom: 10, borderRadius: 10, border: '1px solid rgba(224,82,82,.35)', background: 'rgba(224,82,82,.08)' }}>
+          <span style={{ fontSize: 14, color: 'var(--text)', fontWeight: 600 }}>{pickedListed.length} {pickedListed.length === 1 ? 'vald' : 'valda'}</span>
+          <button type="button" onClick={removePickedOrders} disabled={bulkDeleting}
+            style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 40, padding: '0 16px', borderRadius: 8, border: 'none', background: 'var(--red)', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer', opacity: bulkDeleting ? .6 : 1 }}>
+            <Trash2 size={15} /> {bulkDeleting ? 'Tar bort…' : 'Ta bort valda'}
+          </button>
+          <button type="button" onClick={() => setPickedOrders([])}
+            style={{ minHeight: 40, padding: '0 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', fontSize: 14, cursor: 'pointer' }}>
+            Avmarkera
+          </button>
+        </div>
+      )}
       <div style={{ background: 'var(--bg3)', border: '1px solid var(--line)', borderRadius: 12, overflow: 'hidden', overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 480 }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 520 }}>
           <thead>
             <tr style={{ borderBottom: '1px solid var(--border)' }}>
+              <th style={{ padding: '4px 0 4px 6px', width: 44 }}>
+                {deletable.length > 0 && (
+                  <label style={pickBox} title="Markera alla som går att ta bort">
+                    <input type="checkbox" aria-label="Markera alla" checked={pickedListed.length === deletable.length}
+                      onChange={e => setPickedOrders(e.target.checked ? deletable.map(o => o.id) : [])} style={pickInput} />
+                  </label>
+                )}
+              </th>
               {['Order', 'Datum', 'Kund', 'Säljare', 'Summa', 'Status'].map(h => (
                 <th key={h} style={{ padding: '12px 16px', textAlign: 'left', color: 'var(--text3)', fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{h}</th>
               ))}
@@ -865,18 +926,8 @@ export default function CrmOrdersPage() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={6} style={{ padding: 40, textAlign: 'center', color: 'var(--text3)' }}>Laddar...</td></tr>
-            ) : orders
-              .filter(o => !onlyMine || o.assigned_to === myName || o.created_by === myName)
-              .filter(o => !fSeller || o.assigned_to === fSeller || o.created_by === fSeller)
-              .filter(o => !fStatus || o.status === fStatus)
-              .filter(o => !fCustomer || [(o as any).customers?.company, o.delivery_name, String(o.order_nr)].some(v => (v || '').toLowerCase().includes(fCustomer.trim().toLowerCase())))
-              .filter(o => (!fFrom || o.created_at.slice(0, 10) >= fFrom) && (!fTo || o.created_at.slice(0, 10) <= fTo))
-              .filter(o => historyFilter === 'all'
-                || (historyFilter === 'carts' && o.status === 'draft')
-                || (historyFilter === 'quotes' && o.status === 'quote')
-                || (historyFilter === 'orders' && o.status !== 'draft' && o.status !== 'quote')
-                || (historyFilter === 'ship' && qtyToShip(o as any) > 0))
+              <tr><td colSpan={7} style={{ padding: 40, textAlign: 'center', color: 'var(--text3)' }}>Laddar...</td></tr>
+            ) : listedOrders
               .map(o => {
               const isOpen = o.status === 'draft' || o.status === 'quote'
               const expanded = expandedOrderId === o.id
@@ -884,6 +935,14 @@ export default function CrmOrdersPage() {
                 <Fragment key={o.id}>
                   <tr onClick={() => toggleOrderExpand(o.id)} title="Öppna ordern" style={{ borderBottom: '1px solid var(--border2)', cursor: 'pointer', background: expanded ? 'rgba(232,184,75,.06)' : 'transparent' }}
                     onMouseEnter={e => { if (!expanded) e.currentTarget.style.background = 'rgba(255,255,255,.03)' }} onMouseLeave={e => { if (!expanded) e.currentTarget.style.background = 'transparent' }}>
+                    <td style={{ padding: '4px 0 4px 6px' }} onClick={e => e.stopPropagation()}>
+                      {mayDelete(o) && (
+                        <label style={pickBox}>
+                          <input type="checkbox" aria-label={`Markera #${o.order_nr}`} checked={pickedOrders.includes(o.id)}
+                            onChange={() => setPickedOrders(p => p.includes(o.id) ? p.filter(x => x !== o.id) : [...p, o.id])} style={pickInput} />
+                        </label>
+                      )}
+                    </td>
                     <td style={{ padding: '12px 16px', fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text3)', whiteSpace: 'nowrap' }}>
                       #{o.order_nr}
                     </td>
@@ -924,7 +983,7 @@ export default function CrmOrdersPage() {
               )
             })}
             {!loading && orders.length === 0 && (
-              <tr><td colSpan={6} style={{ padding: 40, textAlign: 'center', color: 'var(--text3)' }}>Inga ordrar</td></tr>
+              <tr><td colSpan={7} style={{ padding: 40, textAlign: 'center', color: 'var(--text3)' }}>Inga ordrar</td></tr>
             )}
           </tbody>
         </table>
