@@ -1383,14 +1383,15 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .btn-white:hover { background: #E8B84B; }
         .btn-ghost { display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border-radius: 4px; border: 1px solid rgba(255,255,255,.35); color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; }
         .btn-ghost:hover { border-color: #fff; }
-        .usp-band { background: #FBFAF7; border-bottom: 1px solid rgba(22,23,27,.07); }
+        /* The benefits are a slim dark strip that reads as the foot of the hero, not a band of its own. */
+        .usp-band { background: #16171B; border-top: 1px solid rgba(255,255,255,.1); border-bottom: 1px solid rgba(255,255,255,.06); }
         .usp-grid { max-width: 1320px; margin: 0 auto; padding: 0 24px; display: grid; }
-        .usp { display: flex; align-items: center; gap: 14px; padding: 24px 12px; }
-        .usp-icon { width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(120% 120% at 30% 18%, #3A3D45 0%, #1B1D22 62%);
-          box-shadow: inset 0 0 0 1px rgba(232,184,75,.6), inset 0 1px 0 rgba(255,255,255,.14), 0 8px 16px rgba(30,32,37,.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-        @media (min-width: 1001px) { .usp + .usp { border-left: 1px solid rgba(22,23,27,.08); padding-left: 28px; } }
-        .usp-title { font-size: 14.5px; font-weight: 700; color: #16171B; }
-        .usp-sub { font-size: 13px; color: #5E6168; margin-top: 2px; }
+        .usp { display: flex; align-items: center; gap: 12px; padding: 15px 12px; min-width: 0; }
+        .usp-icon { display: flex; flex-shrink: 0; }
+        .usp-icon svg { width: 19px; height: 19px; }
+        @media (min-width: 1001px) { .usp + .usp { border-left: 1px solid rgba(255,255,255,.08); padding-left: 24px; } }
+        .usp-title { font-size: 13.5px; font-weight: 600; color: #F4F1EA; }
+        .usp-sub { font-size: 12.5px; color: rgba(237,237,234,.62); margin-top: 1px; }
         .home-sec { max-width: 1320px; margin: 0 auto; padding: 104px 24px 0; }
         .prod-band { position: relative; isolation: isolate; overflow: hidden; background: var(--shop-bg); padding: 76px 0 84px; }
         /* The same faceted pattern as behind the dark pages, in the light band's own tones. */
@@ -1557,12 +1558,11 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         }
         /* Phones: the four promises as a compact 2 × 2, so the products come sooner. */
         @media (max-width: 480px) {
-          .usp-grid { padding: 6px 16px; gap: 0 12px; }
-          .usp { padding: 12px 0; gap: 10px; align-items: flex-start; }
-          .usp-icon { width: 36px; height: 36px; }
-          .usp-icon svg { width: 16px; height: 16px; }
-          .usp-title { font-size: 13px; line-height: 1.3; }
-          .usp-sub { font-size: 12px; line-height: 1.35; }
+          .usp-grid { padding: 4px 18px; gap: 0 12px; }
+          .usp { padding: 10px 0; gap: 9px; align-items: flex-start; }
+          .usp-icon svg { width: 16px; height: 16px; margin-top: 1px; }
+          .usp-title { font-size: 12.5px; line-height: 1.3; }
+          .usp-sub { font-size: 11.5px; line-height: 1.35; }
           .cat-row { grid-auto-columns: 72%; }
         }
         .cat-grid          { grid-template-columns: repeat(4,1fr); }
@@ -1595,7 +1595,7 @@ function HomeContent() {
       setAuthUser(session?.user ?? null)
       setAuthChecked(true)
       if (session?.user) {
-        sb.from('customers').select('*').eq('auth_user_id', session.user.id).single()
+        sb.from('customers').select('*').eq('auth_user_id', session.user.id).maybeSingle()
           .then(({ data }) => {
             if (data) setCustomer(data)
           })
@@ -1604,7 +1604,7 @@ function HomeContent() {
     const { data: { subscription } } = sb.auth.onAuthStateChange((_e, session) => {
       setAuthUser(session?.user ?? null)
       if (session?.user) {
-        sb.from('customers').select('*').eq('auth_user_id', session.user.id).single()
+        sb.from('customers').select('*').eq('auth_user_id', session.user.id).maybeSingle()
           .then(({ data }) => { if (data) setCustomer(data) })
       } else {
         setCustomer(null)

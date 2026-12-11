@@ -303,7 +303,7 @@ function CheckoutContent() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <span style={{ textAlign: 'right', lineHeight: 1.2 }}>
                         <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: '#E8B84B' }}>{fmt(isPrivate ? withVat(item.unit_price * item.qty) : item.unit_price * item.qty)} kr</span>
-                        <span style={{ display: 'block', fontSize: 10, color: 'var(--shop-text2)' }}>{isPrivate ? 'inkl. moms' : `exkl. moms · ${fmt(withVat(item.unit_price * item.qty))} kr inkl.`}</span>
+                        <span style={{ display: 'block', fontSize: 10, color: 'var(--shop-text2)' }}>{isPrivate ? 'inkl. moms' : <>exkl. moms<span style={{ display: 'block', whiteSpace: 'nowrap' }}>{fmt(withVat(item.unit_price * item.qty))} kr inkl.</span></>}</span>
                       </span>
                       <button type="button" aria-label="Ta bort" onClick={() => cart.removeItem(item.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--shop-text2)', padding: 2 }}><Trash2 size={14} /></button>
                     </div>

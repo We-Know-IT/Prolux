@@ -218,7 +218,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   }, [])
 
   async function fetchCustomer(sb: any, userId: string) {
-    const { data } = await sb.from('customers').select('*').eq('auth_user_id', userId).single()
+    const { data } = await sb.from('customers').select('*').eq('auth_user_id', userId).maybeSingle()
     if (data) setCustomer(data)
     const { data: { user } } = await sb.auth.getUser()
     if (user?.email && userRole(user) !== 'portal') {
@@ -919,6 +919,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-foot-kicker { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: #E8B84B; }
         .pub-foot-title { margin: 0; font-family: var(--shop-heading); font-size: clamp(22px, 2.6vw, 32px); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: #F3F1EC; max-width: 640px; }
         .pub-foot-cta-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+        .pub-foot-cta-btns > * { white-space: nowrap; }
         .pub-foot-btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,.22); color: #F3F1EC; font-size: 15px; font-weight: 700; text-decoration: none; transition: background .2s, border-color .2s; }
         .pub-foot-btn:hover { border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.05); }
         .pub-foot-btn.is-gold { background: #E8B84B; border-color: #E8B84B; color: #111; }
