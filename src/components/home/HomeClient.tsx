@@ -904,7 +904,14 @@ function FeaturedProduct({ p }: { p: any }) {
   return (
     <article className="spot">
       <Link href={href} className="spot-stage" aria-label={p.name}>
-        {p.image_url ? <img src={p.image_url} alt="" className="spot-img" /> : <Package size={96} color="#C8C2B8" strokeWidth={1} />}
+        {p.image_url ? (
+          <span className="spot-prod">
+            {/* Blurred copy = glow in the liquid's colour; flipped copy = reflection in the floor. */}
+            <img src={p.image_url} alt="" aria-hidden="true" className="spot-glow" />
+            <img src={p.image_url} alt="" className="spot-img" />
+            <img src={p.image_url} alt="" aria-hidden="true" className="spot-mirror" />
+          </span>
+        ) : <Package size={96} color="#C8C2B8" strokeWidth={1} />}
         <span className="spot-flag">{badge?.label === 'Storsäljare' || !badge ? <SecText k="best" f="flag" /> : badge.label}</span>
       </Link>
       <div className="spot-body">
@@ -1365,11 +1372,23 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .prod-band-inner { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
         .spot-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
         .spot-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-        .spot { display: flex; flex-direction: column; background: var(--shop-surface); border: 1px solid var(--shop-line); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(30,32,37,.12); }
-        .spot-stage { position: relative; flex: 1; min-height: 380px; display: flex; align-items: center; justify-content: center; background: radial-gradient(70% 70% at 50% 45%, #fff 0%, #F1EDE5 100%); }
-        .spot-img { width: 72%; max-height: 440px; object-fit: contain; transition: transform .4s ease; filter: drop-shadow(0 24px 30px rgba(0,0,0,.18)); }
-        .spot:hover .spot-img { transform: scale(1.04) rotate(-1deg); }
-        .spot-flag { position: absolute; top: 18px; left: 18px; padding: 7px 14px; border-radius: 999px; background: #1E2025; color: #E8B84B; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+        /* The spotlight is a dark showroom on the light band: the can glows in its liquid's colour and mirrors in the floor. */
+        .spot { --shop-surface: #1B1D22; --shop-surface2: #2A2D34; --shop-line: rgba(255,255,255,.1); --shop-text: #F4F1EA; --shop-text2: #A9ADB6;
+          display: flex; flex-direction: column; background: var(--shop-surface); color: var(--shop-text); border: 1px solid rgba(232,184,75,.28); border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px rgba(30,32,37,.28); }
+        .spot-stage { position: relative; flex: 1; min-height: 420px; display: flex; align-items: center; justify-content: center; overflow: hidden; isolation: isolate; padding: 40px 0 84px;
+          background: radial-gradient(60% 50% at 50% 38%, rgba(255,255,255,.09) 0%, rgba(255,255,255,0) 100%), linear-gradient(180deg, #15171B 0%, #1B1D22 62%, #23262C 62.2%, #1B1D22 100%); }
+        .spot-stage::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26%; pointer-events: none; background: linear-gradient(180deg, rgba(27,29,34,0), #1B1D22 92%); }
+        .spot-prod { position: relative; width: 62%; display: block; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+        .spot-img { position: relative; display: block; width: 100%; max-height: 400px; object-fit: contain; filter: drop-shadow(0 22px 26px rgba(0,0,0,.5)); }
+        .spot-glow { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: blur(60px) saturate(2.1) brightness(1.15); opacity: .7; transform: scale(1.35); }
+        .spot-mirror { position: absolute; z-index: -1; left: 0; top: 100%; width: 100%; max-height: 400px; object-fit: contain; pointer-events: none; transform: scaleY(-1); margin-top: -3%;
+          opacity: .32; filter: blur(1.5px); -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), rgba(0,0,0,0) 38%); mask-image: linear-gradient(to top, rgba(0,0,0,.9), rgba(0,0,0,0) 38%); }
+        .spot:hover .spot-prod { transform: translateY(-6px) scale(1.03); }
+        @media (prefers-reduced-motion: no-preference) {
+          .spot-glow { animation: spotGlow 7s ease-in-out infinite; }
+          @keyframes spotGlow { 0%, 100% { opacity: .58; transform: scale(1.3); } 50% { opacity: .82; transform: scale(1.42); } }
+        }
+        .spot-flag { position: absolute; top: 18px; left: 18px; padding: 7px 14px; border-radius: 999px; background: #E8B84B; color: #16171B; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
         .spot-body { padding: 24px 28px 28px; display: flex; flex-direction: column; gap: 8px; }
         .spot-name { font-family: var(--shop-heading); font-size: clamp(22px, 2.2vw, 30px); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: var(--shop-text); text-decoration: none; }
         .spot-name:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -1380,7 +1399,8 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .spot-btn.is-added { background: #2E8B57; color: #fff; }
         @media (max-width: 1000px) {
           .spot-grid { grid-template-columns: 1fr; }
-          .spot-stage { min-height: 300px; }
+          .spot-stage { min-height: 320px; padding: 64px 0 64px; }
+          .spot-prod { width: 52%; }
         }
         @media (max-width: 760px) {
           .prod-band { padding: 52px 0 60px; }
