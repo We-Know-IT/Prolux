@@ -1441,8 +1441,10 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           .hero-prod-mirror { position: absolute; z-index: -1; left: 0; top: 100%; width: 100%; max-height: 52vh; object-fit: contain; margin-top: -3%; pointer-events: none; transform: scaleY(-1); opacity: .3; filter: blur(1.5px);
             -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), rgba(0,0,0,0) 34%); mask-image: linear-gradient(to top, rgba(0,0,0,.9), rgba(0,0,0,0) 34%); }
           /* Clean scene: the photo is only a faint texture behind the text; the right half is a dark showroom with a floor. */
-          .hero--prod { background: #15171B; }
-          .hero--prod .hero-layer { opacity: .2; filter: grayscale(.7); -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 30%, rgba(0,0,0,0) 58%); mask-image: linear-gradient(90deg, #000 0%, #000 30%, rgba(0,0,0,0) 58%); }
+          /* See-through, so the page's faceted pattern carries on behind the scene. */
+          .hero--prod { background: transparent; }
+          /* The slide's photo stays in view behind the text and fades out into the scene on the right. */
+          .hero--prod .hero-layer { opacity: .62; filter: grayscale(.15); -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 40%, rgba(0,0,0,0) 68%); mask-image: linear-gradient(90deg, #000 0%, #000 40%, rgba(0,0,0,0) 68%); }
           .hero-stage { position: absolute; z-index: 2; top: 0; bottom: 0; right: 0; width: 62%; pointer-events: none;
             background: radial-gradient(46% 42% at 64% 42%, rgba(255,255,255,.1) 0%, rgba(255,255,255,0) 100%), linear-gradient(180deg, rgba(21,23,27,0) 0%, rgba(21,23,27,0) 71%, #24272D 71.2%, #17191D 100%);
             -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 42%); mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 42%); }
