@@ -121,12 +121,17 @@ function ProductDetailContent() {
         <div className="pd-grid">
 
           {/* Left – Image */}
-          <div>
-            <div style={{ background: '#fff', borderRadius: 8, aspectRatio: '1/1', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 40, overflow: 'hidden' }}>
+          <div className="pd-stage-wrap">
+            {/* Showroom: the can glows in its liquid's colour (blurred copy) and mirrors in the floor (flipped copy). */}
+            <div className="pd-stage">
               {product.image_url ? (
-                <img src={product.image_url} alt={product.name} style={{ maxWidth: '85%', maxHeight: '85%', objectFit: 'contain' }} />
+                <span className="pd-prod">
+                  <img src={product.image_url} alt="" aria-hidden="true" className="pd-glow" />
+                  <img src={product.image_url} alt={product.name} className="pd-img" />
+                  <img src={product.image_url} alt="" aria-hidden="true" className="pd-mirror" />
+                </span>
               ) : (
-                <Package size={72} strokeWidth={1} color="#bbb" />
+                <Package size={72} strokeWidth={1} color="#6B6F78" />
               )}
             </div>
           </div>
