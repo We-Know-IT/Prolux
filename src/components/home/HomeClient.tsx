@@ -404,7 +404,7 @@ const HERO_TEXT = [
   { label: 'Fälg & Exteriör', heading: 'Rena fälgar.\nKlara resultat.', sub: 'Starka rengöringsmedel formulerade för professionella biltvättar och detailingföretag.' },
 ]
 
-function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLogin: () => void; loggedIn?: boolean; heroImages: string[]; heroText: typeof HERO_TEXT; paused?: boolean }) {
+function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured = [] }: { openLogin: () => void; loggedIn?: boolean; heroImages: string[]; heroText: typeof HERO_TEXT; paused?: boolean; featured?: any[] }) {
   // The figures under the text are edited with the page; empty ones are hidden from visitors.
   const editing = useIsEditingSite()
   const stats = (useSiteContent<SiteHomeContent>('home', DEFAULT_HOME).heroStats ?? DEFAULT_HERO_STATS).map((st, at) => ({ ...st, at })).filter(st => editing || st.value.trim())
@@ -421,6 +421,9 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLo
   }, [total, paused])
 
   const slide = heroText[current]
+  // One best seller per slide stands on the right, glowing in its liquid's colour.
+  const withImage = featured.filter(p => p?.image_url)
+  const hp = withImage.length ? withImage[current % withImage.length] : null
 
   // Parallax: the picture moves at a third of the scroll speed and the text
   // fades out a little as the hero leaves the screen.
@@ -467,7 +470,7 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLo
           <h1 className="hero-title"><EditableText doc="home" path={`hero.${current}.heading`} value={slide.heading} multiline /></h1>
           <p className="hero-sub"><EditableText doc="home" path={`hero.${current}.sub`} value={slide.sub} multiline /></p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <Link href="/produkter" className="btn-white"><SecText k="hero" f="cta" /> <ArrowRight size={17} /></Link>
+            <Link href="/produkter" className="btn-gold"><SecText k="hero" f="cta" /> <ArrowRight size={17} /></Link>
             {!loggedIn && <Link href="/aterforsaljare" className="btn-ghost"><SecText k="hero" f="cta2" /></Link>}
           </div>
           {stats.length > 0 && (
@@ -481,6 +484,19 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLo
             </div>
           )}
         </div>
+        {hp && (
+          <Link key={hp.id} href={`/produkter/${hp.id}`} className="hero-prod" aria-label={hp.name}>
+            <span className="hero-prod-can">
+              <img src={hp.image_url} alt="" aria-hidden="true" className="hero-prod-glow" />
+              <img src={hp.image_url} alt="" className="hero-prod-img" />
+              <span className="hero-prod-floor" aria-hidden="true" />
+            </span>
+            <span className="hero-prod-tag">
+              <span><small>{brandLabel(hp.brand)}</small><b>{hp.name}</b></span>
+              <i><ArrowRight size={16} /></i>
+            </span>
+          </Link>
+        )}
       </div>
 
     </section>
@@ -1277,7 +1293,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
   return (
     <>
       {/* ── HERO – image slider ── */}
-      <HeroSlider openLogin={openLogin} loggedIn={!!authUser} heroImages={siteHome.hero.map(h => h.image_url)} heroText={siteHome.hero} paused={editingSite} />
+      <HeroSlider openLogin={openLogin} loggedIn={!!authUser} heroImages={siteHome.hero.map(h => h.image_url)} heroText={siteHome.hero} paused={editingSite} featured={[...products].sort((a, b) => Number(b.badge === 'top') - Number(a.badge === 'top') || (a.sort_order ?? 0) - (b.sort_order ?? 0)).slice(0, 3)} />
 
       <PageBuilder blocks={blocks} labels={SECTION_LABELS} products={products} />
 
@@ -1340,6 +1356,28 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .hero-title { margin: 0 0 18px; font-family: var(--shop-heading); font-size: clamp(42px, 6.4vw, 100px); font-weight: 900; line-height: .95; letter-spacing: -.035em; color: #fff; white-space: pre-line; }
         .hero-sub { margin: 0 0 32px; max-width: 560px; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.55; color: rgba(237,237,234,.88); }
         .hero-dots { position: absolute; bottom: 32px; right: 32px; z-index: 4; display: flex; gap: 8px; }
+        .btn-gold { display: inline-flex; align-items: center; gap: 10px; padding: 16px 26px; border-radius: 8px; background: #E8B84B; color: #16171B; font-size: 16px; font-weight: 800; text-decoration: none; box-shadow: 0 10px 28px rgba(232,184,75,.28); transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
+        .btn-gold:hover { filter: brightness(1.07); transform: translateY(-2px); box-shadow: 0 14px 34px rgba(232,184,75,.4); }
+        /* The hero's product: a best seller on the right, glowing in its liquid's colour. Desktop only. */
+        .hero-prod { display: none; }
+        @media (min-width: 1100px) {
+          .hero-inner { justify-content: space-between; gap: 40px; }
+          .hero-prod { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 clamp(300px, 27vw, 400px); margin-right: 3%; text-decoration: none; animation: fadeUp .7s ease backwards; }
+          .hero-prod-can { position: relative; display: block; width: 100%; isolation: isolate; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+          .hero-prod-img { position: relative; display: block; width: 100%; max-height: 52vh; object-fit: contain; filter: drop-shadow(0 30px 34px rgba(0,0,0,.6)); }
+          .hero-prod-glow { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: blur(70px) saturate(2.2) brightness(1.2); opacity: .75; transform: scale(1.45); }
+          .hero-prod-floor { position: absolute; z-index: -1; left: 12%; right: 12%; bottom: -3%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.7), rgba(0,0,0,0)); }
+          .hero-prod:hover .hero-prod-can { transform: translateY(-8px) scale(1.03); }
+          .hero-prod-tag { display: inline-flex; align-items: center; gap: 16px; margin-top: 18px; padding: 10px 10px 10px 18px; border-radius: 999px; background: rgba(20,21,25,.62); border: 1px solid rgba(232,184,75,.4); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; transition: border-color .25s ease; }
+          .hero-prod-tag small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #E8B84B; }
+          .hero-prod-tag b { display: block; font-size: 14.5px; font-weight: 700; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .hero-prod-tag i { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #E8B84B; color: #16171B; flex-shrink: 0; transition: transform .25s ease; }
+          .hero-prod:hover .hero-prod-tag { border-color: #E8B84B; }
+          .hero-prod:hover .hero-prod-tag i { transform: translateX(3px); }
+        }
+        @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
+          .hero-prod-glow { animation: spotGlow 7s ease-in-out infinite; }
+        }
         .btn-white { display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border-radius: 8px; background: #fff; color: #111; font-size: 16px; font-weight: 700; text-decoration: none; }
         .btn-white:hover { background: #E8B84B; }
         .btn-ghost { display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border-radius: 4px; border: 1px solid rgba(255,255,255,.35); color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; }
