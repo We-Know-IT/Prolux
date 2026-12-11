@@ -415,7 +415,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
       <button onClick={() => setUserDropOpen(o => !o)} aria-label="Mitt konto" className="pub-icon-btn" style={{ gap: 8, width: 'auto', padding: '0 10px' }}>
         <User size={20} />
         <span className="pub-user-name">{displayName}{isStaff && actingFor ? ` · åt ${actingFor.company || actingFor.contact_name}` : ''}</span>
-        {priceList && priceList !== 'Standard' && <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 4, background: 'rgba(232,184,75,.22)', color: '#8A6410', fontWeight: 800 }}>{priceList}</span>}
+        {priceList && priceList !== 'Standard' && <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 4, background: 'rgba(232,184,75,.22)', color: '#E8B84B', fontWeight: 800 }}>{priceList}</span>}
         <ChevronDown size={14} />
       </button>
       {userDropOpen && (
@@ -1023,7 +1023,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-header .pub-cat:hover, .pub-header .pub-cat.is-open, .pub-header .pub-cat.is-active { color: #fff; }
         .pub-header .pub-cat-sale { color: #FF9AA3; }
         .pub-header .pub-cat-sale:hover { color: #FFC2C8; }
-        .pub-header .pub-actions > .pub-icon-btn, .pub-header .pub-actions > * > .pub-icon-btn { color: #F0EDE8; }
+        .pub-header .pub-actions .pub-icon-btn { color: #F0EDE8; border-radius: 999px; }
         .pub-header .pub-actions .pub-icon-btn:hover, .pub-header .pub-actions .pub-icon-btn.is-on { background: rgba(255,255,255,.12); }
         .pub-header .pub-count { box-shadow: none; }
         .pub-header .pub-cta, .pub-header.is-over .pub-cta { height: 42px; margin-left: 8px; background: #E8B84B; color: #16171B; box-shadow: none; backdrop-filter: none; }
