@@ -75,8 +75,7 @@ const S = {
 const NAV_MORE = [
   { href: '/guider',         label: 'Guider' },
   { href: '/foretagskund', label: 'Bli företagskund' },
-  { href: '/om-oss',         label: 'Om oss' },
-  { href: '/om-oss#kontakta-oss', label: 'Kontakt' },
+  { href: '/om-oss',         label: 'Om oss & kontakt' },
 ]
 const BRANDS = [
   { q: 'Frescura', logo: '/brands/frescura.svg', w: 150, h: 14, text: 'Rengöring och tvätt – biologiskt nedbrytbart, pH-balanserat.' },

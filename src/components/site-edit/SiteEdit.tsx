@@ -248,10 +248,16 @@ export function EditableText({ doc, path, value, multiline = false }: {
 
 // A text that admins can edit in place on any public page: the saved value
 // at `path` in the `doc` document, or `fallback` until one is saved.
+// Wording the site no longer uses. A stored copy of one of these is an old
+// default that was saved along with another edit, so the current default wins.
+const RETIRED_TEXT = new Set(['Återförsäljare & proffs', 'Bli återförsäljare', 'Bli återförsäljare av Frescura och Virtus'])
+export const currentText = (stored: unknown, fallback: string): string =>
+  typeof stored === 'string' && !RETIRED_TEXT.has(stored.trim()) ? stored : fallback
+
 export function SiteText({ doc, path, fallback, multiline }: { doc: string; path: string; fallback: string; multiline?: boolean }) {
   const data = useSiteContent<Record<string, unknown>>(doc, {})
   const v = path.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), data)
-  return <EditableText doc={doc} path={path} value={typeof v === 'string' ? v : fallback} multiline={multiline} />
+  return <EditableText doc={doc} path={path} value={currentText(v, fallback)} multiline={multiline} />
 }
 
 // "Byt bild" button over an image from site_content. Place it inside a

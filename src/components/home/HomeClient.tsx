@@ -10,7 +10,7 @@ import Price from '@/components/shop/Price'
 import ProductCard, { brandLabel } from '@/components/shop/ProductCard'
 import { fmt, formatDate } from '@/lib/utils'
 import { DEFAULT_FAQ, DEFAULT_HERO_STATS, DEFAULT_SECTIONS, DEFAULT_HOME, DEFAULT_TRUST, DEFAULT_PROMO, DEFAULT_TEAM, DEFAULT_GUIDES, TAG_COLORS, HomeContent as SiteHomeContent, GuidesContent } from '@/lib/site-content'
-import { useSiteContent, useIsEditingSite, useSiteUpdater, EditableText, EditableImage } from '@/components/site-edit/SiteEdit'
+import { useSiteContent, useIsEditingSite, useSiteUpdater, EditableText, EditableImage, currentText } from '@/components/site-edit/SiteEdit'
 import {
   ArrowRight, ChevronRight, Package, Plus, X,
   ShoppingCart, ShoppingBag, ExternalLink, User, Lock, Save, Check, ClipboardList, RefreshCw
@@ -37,7 +37,7 @@ const SECTION_LABELS: Record<string, string> = {
 /* One editable heading text of a start-page section (Redigera sida). */
 function SecText({ k, f, multiline }: { k: string; f: string; multiline?: boolean }) {
   const home = useSiteContent<SiteHomeContent>('home', DEFAULT_HOME)
-  const value = home.sections?.[k]?.[f] ?? DEFAULT_SECTIONS[k]?.[f] ?? ''
+  const value = currentText(home.sections?.[k]?.[f], DEFAULT_SECTIONS[k]?.[f] ?? '')
   return <EditableText doc="home" path={`sections.${k}.${f}`} value={value} multiline={multiline} />
 }
 
