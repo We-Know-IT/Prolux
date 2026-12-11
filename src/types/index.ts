@@ -11,6 +11,8 @@ export interface Product {
   stock_qty: number
   badge: 'top' | 'new' | null
   image_url: string | null
+  /** Extra bilder utöver huvudbilden (migration 0035). */
+  images?: string[] | null
   active: boolean
   sort_order: number
 }

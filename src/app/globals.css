@@ -412,3 +412,14 @@ input, select, textarea, button { font-family: inherit; }
 /* A dark block inside the light shop: graphite with light text. */
 .tone-dark { --shop-bg: #1E2025; --shop-surface: #2A2D34; --shop-surface2: #353840; --shop-line: rgba(255,255,255,.1);
   --shop-text: #F3F1EC; --shop-text2: #B9BBC1; --shop-accent: #E8B84B; --shop-sale: #FF5C6B; color: var(--shop-text); }
+
+/* Produktsidan: miniatyrer under scenen när produkten har flera bilder. */
+.pd-thumbs { display: flex; gap: 10px; margin-top: 12px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+.pd-thumbs::-webkit-scrollbar { display: none; }
+.pd-thumb { flex: 0 0 auto; width: 72px; height: 72px; padding: 6px; border-radius: 10px; cursor: pointer; background: var(--shop-surface2); border: 1px solid var(--shop-line); transition: border-color .2s, transform .2s; }
+.pd-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.pd-thumb:hover { transform: translateY(-2px); }
+.pd-thumb.is-on { border-color: var(--shop-text); box-shadow: inset 0 0 0 1px var(--shop-text); }
+/* Höga bilder (flaskor) ska rymmas i scenen i stället för att beskäras. */
+.pd-stage { container-type: size; }
+.pd-img, .pd-mirror { max-height: 76cqh; object-fit: contain; }

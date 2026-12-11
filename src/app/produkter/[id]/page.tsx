@@ -26,6 +26,7 @@ function ProductDetailContent() {
   const [categoryName, setCategoryName] = useState('')
   const [loading, setLoading]   = useState(true)
   const [qty, setQty]           = useState(1)
+  const [imgIdx, setImgIdx]     = useState(0)
   const [activeTab, setActiveTab] = useState<'beskrivning'|'specifikationer'>('beskrivning')
   const [added, setAdded]       = useState(false)
   // Show a buy bar at the bottom once the main buy button has scrolled out of view.
@@ -41,6 +42,7 @@ function ProductDetailContent() {
     const sb = createClient()
     sb.from('products').select('*').eq('id', id).eq('active', true).maybeSingle().then(async ({ data: p }) => {
       setProduct(p)
+      setImgIdx(0)
       setLoading(false)
       if (!p) return
       // Related: same category first, topped up with other active products.
@@ -57,6 +59,9 @@ function ProductDetailContent() {
   }, [id])
 
   const { priceList, canAdd, authUser, isPrivate } = cart
+  // Huvudbilden först, sedan extra bilder (kolumnen images, migration 0035).
+  const gallery: string[] = [product?.image_url, ...(Array.isArray(product?.images) ? product.images : [])].filter(Boolean)
+  const shown = gallery[imgIdx] || gallery[0] || ''
   const stock     = stockStatus(product?.stock_qty)
   // Short intro next to the price: the description's first paragraph.
   const intro     = (product?.description || '').split(/\n\s*\n/)[0].trim()
@@ -132,16 +137,26 @@ function ProductDetailContent() {
           <div className="pd-stage-wrap">
             {/* Showroom: the can glows in its liquid's colour (blurred copy) and mirrors in the floor (flipped copy). */}
             <div className="pd-stage">
-              {product.image_url ? (
-                <span className="pd-prod">
-                  <img src={cutoutSrc(product.image_url)} alt="" aria-hidden="true" className="pd-glow" />
-                  <img src={cutoutSrc(product.image_url)} alt={product.name} className="pd-img" />
-                  <img src={cutoutSrc(product.image_url)} alt="" aria-hidden="true" className="pd-mirror" />
+              {shown ? (
+                <span className="pd-prod" key={shown}>
+                  <img src={cutoutSrc(shown)} alt="" aria-hidden="true" className="pd-glow" />
+                  <img src={cutoutSrc(shown)} alt={product.name} className="pd-img" />
+                  <img src={cutoutSrc(shown)} alt="" aria-hidden="true" className="pd-mirror" />
                 </span>
               ) : (
                 <Package size={72} strokeWidth={1} color="#6B6F78" />
               )}
             </div>
+            {gallery.length > 1 && (
+              <div className="pd-thumbs" role="tablist" aria-label="Produktbilder">
+                {gallery.map((src, i) => (
+                  <button key={src + i} type="button" role="tab" aria-selected={i === imgIdx} aria-label={`Bild ${i + 1} av ${gallery.length}`}
+                    className={`pd-thumb${i === imgIdx ? ' is-on' : ''}`} onClick={() => setImgIdx(i)}>
+                    <img src={cutoutSrc(src)} alt="" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Right – Info */}

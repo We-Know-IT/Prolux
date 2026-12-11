@@ -1,15 +1,21 @@
 'use client'
 import { ImportProductsButton } from '@/components/products/ImportProducts'
-import { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { fmt } from '@/lib/utils'
-import { X, Pencil, Trash2, Plus, Package, Search, Upload, Loader } from 'lucide-react'
+import { X, Pencil, Trash2, Plus, Package, Search, Upload, Loader, ChevronLeft, ChevronRight, Star } from 'lucide-react'
 import { userRole } from '@/lib/roles'
+
+const imgBtn = (off: boolean): React.CSSProperties => ({
+  minWidth: 34, height: 34, borderRadius: 7, border: '1px solid var(--line)', background: 'var(--bg3)',
+  color: 'var(--text2)', cursor: off ? 'default' : 'pointer', opacity: off ? .35 : 1,
+  display: 'flex', alignItems: 'center', justifyContent: 'center',
+})
 
 const EMPTY_FORM = {
   name: '', sku: '', category_id: '', brand: 'Frescura', description: '',
   list_price: '', unit: '25 kg', stock_qty: '', active: true,
-  badge: '', sort_order: '', image_url: '',
+  badge: '', sort_order: '', image_url: '', images: [] as string[],
 }
 
 const BRANDS = ['Frescura', 'Virtus', 'ProLuxShine']
@@ -39,6 +45,7 @@ export default function AdminProducts() {
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [canEdit, setCanEdit]       = useState(false)
   const [imgUploading, setImgUploading] = useState(false)
+  const [imgUrl, setImgUrl] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => { load(); checkUser() }, [])
@@ -76,24 +83,47 @@ export default function AdminProducts() {
       stock_qty: String(p.stock_qty ?? ''), active: p.active !== false,
       badge: p.badge || '', sort_order: String(p.sort_order ?? ''),
       image_url: p.image_url || '',
+      images: Array.isArray(p.images) ? p.images.filter(Boolean) : [],
     })
     setShowModal(true)
   }
 
-  async function uploadImage(file: File) {
+  // Flera bilder: den första blir huvudbild (image_url), resten hamnar i images.
+  async function uploadImages(files: File[]) {
+    if (!files.length) return
     setImgUploading(true)
     try {
       const sb = createClient()
-      const ext = file.name.split('.').pop()
-      const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
-      const { error } = await sb.storage.from('product-images').upload(filename, file, { upsert: false })
-      if (error) { showToast('Uppladdning misslyckades: ' + error.message); return }
-      const { data } = sb.storage.from('product-images').getPublicUrl(filename)
-      setForm(f => ({ ...f, image_url: data.publicUrl }))
-      showToast('Bild uppladdad!')
+      const urls: string[] = []
+      for (const file of files) {
+        const ext = file.name.split('.').pop()
+        const filename = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`
+        const { error } = await sb.storage.from('product-images').upload(filename, file, { upsert: false })
+        if (error) { showToast('Uppladdning misslyckades: ' + error.message); continue }
+        urls.push(sb.storage.from('product-images').getPublicUrl(filename).data.publicUrl)
+      }
+      if (!urls.length) return
+      setForm(f => {
+        const all = [f.image_url, ...f.images, ...urls].filter(Boolean)
+        return { ...f, image_url: all[0] || '', images: all.slice(1) }
+      })
+      showToast(urls.length > 1 ? `${urls.length} bilder uppladdade` : 'Bild uppladdad!')
     } finally {
       setImgUploading(false)
     }
+  }
+
+  const allImages = [form.image_url, ...form.images].filter(Boolean)
+  function setAllImages(all: string[]) {
+    setForm(f => ({ ...f, image_url: all[0] || '', images: all.slice(1) }))
+  }
+  function removeImage(i: number) { setAllImages(allImages.filter((_, n) => n !== i)) }
+  function moveImage(i: number, to: number) {
+    if (to < 0 || to >= allImages.length) return
+    const all = [...allImages]
+    const [x] = all.splice(i, 1)
+    all.splice(to, 0, x)
+    setAllImages(all)
   }
 
   async function save() {
@@ -102,7 +132,7 @@ export default function AdminProducts() {
     if (!form.unit.trim()) { showToast('Välj en enhet'); return }
     setSaving(true)
     const sb = createClient()
-    const payload = {
+    const payload: Record<string, unknown> = {
       name: form.name.trim(), sku: form.sku.trim().toUpperCase(),
       category_id: form.category_id || null,
       brand: form.brand, description: form.description || null,
@@ -112,16 +142,23 @@ export default function AdminProducts() {
       badge: form.badge || null,
       sort_order: parseInt(form.sort_order) || 0,
       image_url: form.image_url || null,
+      images: form.images,
     }
-    if (editId) {
-      const { error } = await sb.from('products').update(payload).eq('id', editId)
-      if (error) { showToast('Fel: ' + error.message); setSaving(false); return }
-      showToast('Produkt uppdaterad')
-    } else {
-      const { error } = await sb.from('products').insert(payload)
-      if (error) { showToast('Fel: ' + error.message); setSaving(false); return }
-      showToast('Produkt skapad: ' + form.name)
+    const write = (pl: Record<string, unknown>) => editId
+      ? sb.from('products').update(pl).eq('id', editId)
+      : sb.from('products').insert(pl)
+    let { error } = await write(payload)
+    let noImagesColumn = false
+    // Innan migration 0035 är körd finns inte kolumnen images: spara då resten.
+    if (error && /images/.test(error.message)) {
+      noImagesColumn = true
+      const { images: _skip, ...rest } = payload
+      ;({ error } = await write(rest))
     }
+    if (error) { showToast('Fel: ' + error.message); setSaving(false); return }
+    showToast(noImagesColumn && form.images.length
+      ? 'Sparad, men extra bilder kräver migration 0035'
+      : editId ? 'Produkt uppdaterad' : 'Produkt skapad: ' + form.name)
     setSaving(false)
     setShowModal(false)
     load()
@@ -346,59 +383,64 @@ export default function AdminProducts() {
                   placeholder="0" style={inputStyle} />
               </div>
 
-              {/* Bild-upload */}
+              {/* Bilder: första är huvudbild, övriga visas som galleri på produktsidan */}
               <div style={{ gridColumn: '1/-1' }}>
-                {label('Produktbild')}
+                {label('Produktbilder')}
                 <input
                   ref={fileInputRef}
                   type="file"
                   accept="image/*"
+                  multiple
                   style={{ display: 'none' }}
-                  onChange={e => { const f = e.target.files?.[0]; if (f) uploadImage(f) }}
+                  onChange={e => { const fs = Array.from(e.target.files || []); e.target.value = ''; uploadImages(fs) }}
                 />
-                <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                  {/* Förhandsvisning */}
-                  <div
-                    onClick={() => !imgUploading && fileInputRef.current?.click()}
-                    style={{
-                      width: 96, height: 96, borderRadius: 10, overflow: 'hidden',
-                      border: '2px dashed var(--line)', background: 'var(--bg3)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      cursor: imgUploading ? 'wait' : 'pointer', flexShrink: 0,
-                      position: 'relative',
-                    }}
-                  >
-                    {imgUploading ? (
-                      <Loader size={22} color="var(--text3)" style={{ animation: 'spin 1s linear infinite' }} />
-                    ) : form.image_url ? (
-                      <img src={form.image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', mixBlendMode: 'multiply' }} />
-                    ) : (
-                      <div style={{ textAlign: 'center' }}>
-                        <Upload size={22} color="var(--text3)" />
-                        <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 4 }}>Klicka</div>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  {allImages.map((src, i) => (
+                    <div key={src + i} data-img-tile style={{ width: 112 }}>
+                      <div style={{ position: 'relative', width: 112, height: 112, borderRadius: 10, overflow: 'hidden', background: '#fff', border: i === 0 ? '2px solid var(--gold)' : '1px solid var(--line)' }}>
+                        <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', padding: 4, boxSizing: 'border-box' }} />
+                        {i === 0 && (
+                          <span style={{ position: 'absolute', left: 6, top: 6, padding: '2px 7px', borderRadius: 999, background: '#16171B', color: '#F0EDE8', fontSize: 10, fontWeight: 700 }}>Huvudbild</span>
+                        )}
+                        <button type="button" aria-label="Ta bort bild" onClick={() => removeImage(i)}
+                          style={{ position: 'absolute', right: 4, top: 4, width: 32, height: 32, borderRadius: 999, border: 'none', background: 'rgba(22,23,27,.82)', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <X size={15} />
+                        </button>
                       </div>
-                    )}
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      disabled={imgUploading}
-                      style={{ padding: '9px 16px', background: 'var(--bg3)', border: '1px solid var(--line)', borderRadius: 7, color: 'var(--text2)', fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7, marginBottom: 8 }}
-                    >
-                      <Upload size={14} /> {imgUploading ? 'Laddar upp…' : 'Välj bild'}
-                    </button>
-                    <div style={{ fontSize: 11, color: 'var(--text3)', lineHeight: 1.5 }}>
-                      JPG, PNG eller WebP · Max 5 MB<br />
-                      Eller klistra in URL nedan
+                      <div style={{ display: 'flex', gap: 4, marginTop: 5 }}>
+                        <button type="button" aria-label="Flytta vänster" disabled={i === 0} onClick={() => moveImage(i, i - 1)} style={imgBtn(i === 0)}><ChevronLeft size={16} /></button>
+                        <button type="button" aria-label="Gör till huvudbild" disabled={i === 0} onClick={() => moveImage(i, 0)} style={{ ...imgBtn(i === 0), flex: 1 }}><Star size={14} /></button>
+                        <button type="button" aria-label="Flytta höger" disabled={i === allImages.length - 1} onClick={() => moveImage(i, i + 1)} style={imgBtn(i === allImages.length - 1)}><ChevronRight size={16} /></button>
+                      </div>
                     </div>
-                    <input
-                      value={form.image_url}
-                      onChange={e => setForm(p => ({ ...p, image_url: e.target.value }))}
-                      placeholder="https://…"
-                      style={{ ...inputStyle, marginTop: 8, fontSize: 12 }}
-                    />
-                  </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => !imgUploading && fileInputRef.current?.click()}
+                    disabled={imgUploading}
+                    style={{ width: 112, height: 112, borderRadius: 10, border: '2px dashed var(--line)', background: 'var(--bg3)', color: 'var(--text2)', cursor: imgUploading ? 'wait' : 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 12, fontWeight: 600 }}
+                  >
+                    {imgUploading
+                      ? <Loader size={22} style={{ animation: 'spin 1s linear infinite' }} />
+                      : <Upload size={22} />}
+                    {imgUploading ? 'Laddar upp…' : allImages.length ? 'Lägg till bilder' : 'Välj bilder'}
+                  </button>
+                </div>
+                <div style={{ fontSize: 11, color: 'var(--text2)', lineHeight: 1.5, marginTop: 8 }}>
+                  Du kan välja flera bilder samtidigt. JPG, PNG eller WebP, max 5 MB per bild. Stjärnan gör en bild till huvudbild.
+                </div>
+                <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+                  <input
+                    value={imgUrl}
+                    onChange={e => setImgUrl(e.target.value)}
+                    placeholder="Eller klistra in en bildadress: https://…"
+                    style={{ ...inputStyle, fontSize: 12, flex: 1 }}
+                  />
+                  <button type="button" disabled={!imgUrl.trim()}
+                    onClick={() => { setAllImages([...allImages, imgUrl.trim()]); setImgUrl('') }}
+                    style={{ padding: '0 16px', minHeight: 40, background: 'var(--bg3)', border: '1px solid var(--line)', borderRadius: 7, color: 'var(--text2)', fontSize: 13, fontWeight: 600, cursor: 'pointer', opacity: imgUrl.trim() ? 1 : .5 }}>
+                    Lägg till
+                  </button>
                 </div>
               </div>
 
