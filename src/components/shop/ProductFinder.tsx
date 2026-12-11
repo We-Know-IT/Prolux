@@ -209,7 +209,7 @@ export default function ProductFinder({ open, onClose }: { open: boolean; onClos
                     ))}
                   </ol>
                   <div className="pf-foot">
-                    {cart.canShop ? (
+                    {cart.canAdd ? (
                       <button type="button" onClick={addAll} className={`pf-btn${addedAll ? ' is-done' : ''}`}>
                         {addedAll ? <><Check size={17} /> Tillagt i varukorgen</> : <><ShoppingCart size={17} /> Lägg hela rutinen i varukorgen</>}
                       </button>

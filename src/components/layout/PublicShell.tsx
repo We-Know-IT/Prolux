@@ -39,12 +39,13 @@ interface CartCtx {
   customer: any
   priceList: string
   isPrivate: boolean   // private customers see prices incl. VAT
-  canShop: boolean     // logged-in customers; everyone else must log in first
+  canShop: boolean     // logged-in customers: the only ones who can check out
+  canAdd: boolean      // anyone logged in can fill a cart; staff see what the customer sees, but order in the CRM
 }
 export const CartContext = createContext<CartCtx>({
   items: [], addItem: () => {}, removeItem: () => {}, updateQty: () => {}, clearCart: () => {},
   count: 0, subtotal: 0, openCart: () => {},
-  authUser: null, authLoading: true, customer: null, priceList: 'Standard', isPrivate: false, canShop: false,
+  authUser: null, authLoading: true, customer: null, priceList: 'Standard', isPrivate: false, canShop: false, canAdd: false,
 })
 export function usePublicCart() { return useContext(CartContext) }
 
@@ -340,9 +341,10 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   const isPrivate = customerTypeOf(customer) === 'private'
   // Prices and the cart are for logged-in customers only.
   const canShop = isCustomer
+  const canAdd = !!authUser
 
   const addItem = useCallback((p: { id: string; name: string; brand: string; list_price: number; image_url: string | null; unit: string }, pl: string) => {
-    if (!canShop) { openLogin(); return }
+    if (!canAdd) { openLogin(); return }
     const disc = DISCOUNT[pl] ?? 0
     const unit_price = Math.round(p.list_price * (1 - disc))
     setCartItems(prev => {
@@ -352,7 +354,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
     })
     // The cart stays closed; its counter pops instead (see cartBump).
     setCartBump(b => b + 1)
-  }, [canShop]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [canAdd]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const removeItem = useCallback((id: string) => setCartItems(prev => prev.filter(i => i.id !== id)), [])
   const updateQty  = useCallback((id: string, qty: number) => {
@@ -365,7 +367,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
 
   const regBlocked = regLoading || !regForm.email || !regForm.password || !(regType === 'private' ? regForm.contact_name : regForm.company).trim()
   const displayName = staffName || customer?.contact_name || authUser?.user_metadata?.full_name || authUser?.email?.split('@')[0] || 'Kund'
-  const showCart = canShop
+  const showCart = canAdd
 
   // Products to suggest in the cart ("Passar bra med"), loaded the first time it opens.
   const [suggestPool, setSuggestPool] = useState<{ id: string; name: string; brand: string; list_price: number; image_url: string | null; unit: string }[]>([])
@@ -377,7 +379,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   const suggestions = suggestPool.filter(p => !pricedItems.some(i => i.id === p.id)).slice(0, 3)
   const freeLeft = Math.max(0, FREE_SHIPPING_FROM - subtotal)
 
-  const cartCtx: CartCtx = { items: pricedItems, addItem, removeItem, updateQty, clearCart, count, subtotal, openCart: () => setCartOpen(true), authUser, authLoading, customer, priceList, isPrivate, canShop }
+  const cartCtx: CartCtx = { items: pricedItems, addItem, removeItem, updateQty, clearCart, count, subtotal, openCart: () => setCartOpen(true), authUser, authLoading, customer, priceList, isPrivate, canShop, canAdd }
   const dark = tone === 'dark'
   const goPortal = () => { sessionStorage.setItem('scrollToPortal', '1'); if (window.location.pathname === '/') document.getElementById('min-portal')?.scrollIntoView({ behavior: 'smooth' }); else window.location.href = '/' }
   const phoneHref = `tel:${contact.phone.replace(/[^+\d]/g, '')}`
@@ -484,7 +486,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
             </button>
             <span className="pub-hide-sm">{account}</span>
             {showCart && (
-              <button key={`cart-${cartBump}`} className={`pub-icon-btn${cartBump ? ' pl-pop' : ''}`} onClick={() => setCartOpen(true)}
+              <button key={`cart-${cartBump}`} data-cart-target className={`pub-icon-btn${cartBump ? ' pl-pop' : ''}`} onClick={() => setCartOpen(true)}
                 aria-label={count ? `Varukorg, ${count} ${count === 1 ? 'vara' : 'varor'}` : 'Varukorg'} title="Varukorg" style={{ position: 'relative' }}>
                 <ShoppingCart size={20} />
                 {count > 0 && <span className="pub-count">{count}</span>}

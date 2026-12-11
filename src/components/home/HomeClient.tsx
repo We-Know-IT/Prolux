@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/client'
 import { reorderToCart } from '@/lib/reorder'
+import { flyToCart } from '@/lib/fly-to-cart'
 import { PublicShell, useLoginModal, usePublicCart, useProductFinder } from '@/components/layout/PublicShell'
 import Price from '@/components/shop/Price'
 import ProductCard, { brandLabel } from '@/components/shop/ProductCard'
@@ -942,6 +943,7 @@ function FeaturedProduct({ p }: { p: any }) {
   const href = `/produkter/${p.id}`
   function add(e: React.MouseEvent<HTMLButtonElement>) {
     popElement(e.currentTarget)
+    flyToCart(e.currentTarget.closest('.spot')?.querySelector('.spot-img'))
     cart.addItem({ id: p.id, name: p.name, brand: p.brand || '', list_price: p.list_price, image_url: p.image_url ?? null, unit: p.unit || '' }, cart.priceList)
     setAdded(true); setTimeout(() => setAdded(false), 1400)
   }
@@ -964,7 +966,7 @@ function FeaturedProduct({ p }: { p: any }) {
         {p.description && <p className="spot-desc">{String(p.description).slice(0, 180)}{String(p.description).length > 180 ? '…' : ''}</p>}
         <div className="spot-foot">
           <Price listPrice={p.list_price} size="md" showListPrice />
-          {cart.canShop
+          {cart.canAdd
             ? <button type="button" onClick={add} className={`spot-btn${added ? ' is-added' : ''}`}>{added ? <><Check size={17} /> Tillagd</> : <><ShoppingCart size={17} /> Lägg i varukorgen</>}</button>
             : <Link href={href} className="spot-btn">Visa produkt <ArrowRight size={17} /></Link>}
         </div>
@@ -1451,7 +1453,9 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .usp-title { font-size: 14.5px; font-weight: 700; color: #16171B; }
         .usp-sub { font-size: 13px; color: #5E6168; margin-top: 2px; }
         .home-sec { max-width: 1320px; margin: 0 auto; padding: 104px 24px 0; }
-        .prod-band { background: var(--shop-bg); padding: 76px 0 84px; }
+        .prod-band { position: relative; isolation: isolate; overflow: hidden; background: var(--shop-bg); padding: 76px 0 84px; }
+        /* The same faceted pattern as behind the dark pages, in the light band's own tones. */
+        .prod-band::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMid slice'%3E%3Cpolygon points='0,0 320,0 180,200' fill='rgb%28232,184,75%29' fill-opacity='.16'/%3E%3Cpolygon points='320,0 600,0 500,180 180,200' fill='rgb%28232,184,75%29' fill-opacity='.08'/%3E%3Cpolygon points='600,0 900,0 820,220 500,180' fill='rgb%2830,32,37%29' fill-opacity='.035'/%3E%3Cpolygon points='900,0 1200,0 1100,160 820,220' fill='rgb%28232,184,75%29' fill-opacity='.07'/%3E%3Cpolygon points='1200,0 1440,0 1440,200 1100,160' fill='rgb%2830,32,37%29' fill-opacity='.05'/%3E%3Cpolygon points='180,200 500,180 420,420 80,400' fill='white' fill-opacity='.6'/%3E%3Cpolygon points='820,220 1100,160 1120,400 780,460' fill='white' fill-opacity='.5'/%3E%3Cpolygon points='420,420 780,460 740,680 380,660' fill='rgb%2830,32,37%29' fill-opacity='.03'/%3E%3Cpolygon points='380,660 740,680 720,900 300,900' fill='white' fill-opacity='.55'/%3E%3Cpolygon points='1120,400 1440,340 1440,900 980,900' fill='rgb%28232,184,75%29' fill-opacity='.07'/%3E%3Cpolygon points='0,400 80,400 300,900 0,900' fill='rgb%2830,32,37%29' fill-opacity='.04'/%3E%3C/svg%3E") center / cover no-repeat; }
         .prod-band-inner { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
         .spot-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; align-items: stretch; }
         .spot-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }

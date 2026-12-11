@@ -9,6 +9,7 @@ import { stockStatus } from '@/lib/stock'
 import { ShoppingCart, Truck, ShieldCheck, ChevronRight, Minus, Plus, Package, Clock, Check } from 'lucide-react'
 import Link from 'next/link'
 import { popElement } from '@/lib/pop'
+import { flyToCart } from '@/lib/fly-to-cart'
 import Price from '@/components/shop/Price'
 import ProductCard, { brandLabel } from '@/components/shop/ProductCard'
 
@@ -54,7 +55,7 @@ function ProductDetailContent() {
     })
   }, [id])
 
-  const { priceList, canShop, authUser, isPrivate } = cart
+  const { priceList, canShop, canAdd, authUser, isPrivate } = cart
   const stock     = stockStatus(product?.stock_qty)
   // Short intro next to the price: the description's first paragraph.
   const intro     = (product?.description || '').split(/\n\s*\n/)[0].trim()
@@ -90,6 +91,8 @@ function ProductDetailContent() {
         @media (max-width: 720px) { .rel-grid { grid-template-columns: repeat(2,1fr); } }
         .pd-buy { max-width: 540px; padding: 24px 24px 22px; border-radius: 14px; border: 1px solid rgba(232,184,75,.28); background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.015)); box-shadow: 0 18px 44px rgba(0,0,0,.25); }
         .pd-buy .pd-login { background: none; border: none; border-top: 1px solid var(--shop-line); border-radius: 0; padding: 20px 0 0; margin-bottom: 22px; }
+        .pd-staff { font-size: 13px; line-height: 1.55; color: var(--shop-text2); margin: -4px 0 20px; }
+        .pd-staff a { color: var(--shop-text); text-underline-offset: 3px; }
         .pd-trust { display: flex; gap: 10px 22px; flex-wrap: wrap; padding-top: 18px; border-top: 1px solid var(--shop-line); }
         .pd-trust > div { white-space: nowrap; }
         @media (max-width: 560px) { .pd-buy { padding: 18px 16px; } }
@@ -166,7 +169,7 @@ function ProductDetailContent() {
             </div>
 
             {/* Qty + Add to cart (logged-in customers only) */}
-            {canShop && <div ref={buyRef} style={{ display: 'flex', gap: 12, marginBottom: 20, alignItems: 'center' }}>
+            {canAdd && <div ref={buyRef} style={{ display: 'flex', gap: 12, marginBottom: 20, alignItems: 'center' }}>
               <div style={{ display: 'flex', alignItems: 'center', border: '1px solid var(--shop-line)', borderRadius: 8, overflow: 'hidden' }}>
                 <button onClick={() => setQty(q => Math.max(1, q - 1))} style={{ width: 42, height: 52, border: 'none', background: 'var(--shop-surface2)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--shop-text2)' }}>
                   <Minus size={16} />
@@ -177,22 +180,14 @@ function ProductDetailContent() {
                 </button>
               </div>
               <button
-                onClick={e => { popElement(e.currentTarget); addToCart() }}
+                onClick={e => { popElement(e.currentTarget); flyToCart(document.querySelector('.pd-img')); addToCart() }}
                 style={{ flex: 1, height: 52, background: added ? '#4CAF7D' : '#E8B84B', color: '#0F1115', border: 'none', borderRadius: 8, fontWeight: 800, fontSize: 16, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, transition: 'background .2s' }}
               >
                 <ShoppingCart size={18} />
                 {added ? <><Check size={18} /> Tillagd i varukorgen</> : 'Lägg i varukorgen'}
               </button>
             </div>}
-            {authUser && !canShop && (
-              <div className="pd-login">
-                <div className="pd-login-title">Du är inloggad som personal</div>
-                <p>Kunder ser här antal och knappen Lägg i varukorgen. Som personal lägger du order åt kunden i CRM.</p>
-                <div className="pd-login-btns">
-                  <Link href="/crm/orders" className="pd-login-main" style={{ textDecoration: 'none' }}>Lägg order i CRM</Link>
-                </div>
-              </div>
-            )}
+            {authUser && !canShop && <p className="pd-staff">Du är inloggad som personal och ser det kunden ser. Skarpa ordrar lägger du i <Link href="/crm/orders">CRM</Link>.</p>}
             {!authUser && (
               <div className="pd-login">
                 <div className="pd-login-title">Se ditt pris och beställ direkt</div>
@@ -278,12 +273,12 @@ function ProductDetailContent() {
         )}
       </div>
 
-      {canShop && (
+      {canAdd && (
         <div className={`pd-bar${showBar ? ' is-on' : ''}`} aria-hidden={!showBar}>
           <div className="pd-bar-img">{product.image_url ? <img src={product.image_url} alt="" /> : <Package size={20} color="#8A8A85" strokeWidth={1} />}</div>
           <div className="pd-bar-name">{product.name}</div>
           <Price listPrice={product.list_price} size="sm" />
-          <button type="button" tabIndex={showBar ? 0 : -1} onClick={e => { popElement(e.currentTarget); addToCart() }} className={`pd-bar-btn${added ? ' is-added' : ''}`}>
+          <button type="button" tabIndex={showBar ? 0 : -1} onClick={e => { popElement(e.currentTarget); flyToCart(document.querySelector('.pd-img')); addToCart() }} className={`pd-bar-btn${added ? ' is-added' : ''}`}>
             {added ? <><Check size={16} /> Tillagd</> : <><ShoppingCart size={16} /> Lägg i varukorgen</>}
           </button>
         </div>

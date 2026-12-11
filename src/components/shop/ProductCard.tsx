@@ -8,6 +8,7 @@ import { PRODUCT_BADGE } from '@/lib/product-badge'
 import { stockStatus } from '@/lib/stock'
 import { popElement } from '@/lib/pop'
 import { cutoutSrc } from '@/lib/cutout-src'
+import { flyToCart } from '@/lib/fly-to-cart'
 
 export interface CardProduct {
   id: string
@@ -42,6 +43,7 @@ export default function ProductCard({ p }: { p: CardProduct }) {
 
   function add(e: React.MouseEvent<HTMLButtonElement>) {
     popElement(e.currentTarget)
+    flyToCart(e.currentTarget.closest('.pcard')?.querySelector('.pcard-img'))
     cart.addItem({ id: p.id, name: p.name, brand: p.brand || '', list_price: p.list_price, image_url: p.image_url ?? null, unit: p.unit || '' }, cart.priceList)
     setAdded(true)
     setTimeout(() => setAdded(false), 1400)
@@ -84,7 +86,7 @@ export default function ProductCard({ p }: { p: CardProduct }) {
 
         <div className="pcard-foot">
           <Price listPrice={p.list_price} size="sm" showListPrice />
-          {cart.canShop ? (
+          {cart.canAdd ? (
             <button type="button" onClick={add} aria-label={`Lägg ${p.name} i varukorgen`} className={`pcard-add${added ? ' is-added' : ''}`}>
               {added ? <Check size={16} strokeWidth={2.5} /> : <ShoppingCart size={16} strokeWidth={2.2} />}<span className="pcard-add-label">{added ? 'Tillagd' : 'Köp'}</span>
             </button>
