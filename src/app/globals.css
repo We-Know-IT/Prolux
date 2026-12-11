@@ -353,7 +353,6 @@ input, select, textarea, button { font-family: inherit; }
 .tone-light { --shop-bg: #F1EEE7; --shop-surface: #FFFFFF; --shop-surface2: #F4F1EB; --shop-line: rgba(30,32,37,.09);
   --shop-text: #16171B; --shop-text2: #5E6168; --shop-accent: #E8B84B; --shop-sale: #C0392B; color: var(--shop-text); }
 .tone-light .eyebrow { color: #A47712 !important; }
-.tone-light .eyebrow::before { background: #A47712 !important; }
 .tone-light .sec-link:hover { color: #A47712 !important; }
 /* On the light band the glow is a soft haze of colour on warm white. */
 .tone-light .pcard-stage { background: radial-gradient(75% 75% at 50% 45%, #fff 0%, #F2EFE9 100%); }

@@ -3,7 +3,7 @@ import { ReactNode, useState, useEffect, createContext, useContext, useCallback,
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
-import { Menu, X, ChevronRight, ShoppingCart, User, LogOut, Package, ChevronDown, Minus, Plus, Trash2, MailCheck, Search, Phone, ArrowRight, Check, Sparkles } from 'lucide-react'
+import { Menu, X, ChevronRight, ShoppingCart, User, LogOut, Package, ChevronDown, Minus, Plus, Trash2, MailCheck, Search, Phone, ArrowRight, Check } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { fmt } from '@/lib/utils'
 import { DEFAULT_CONTACT, ContactContent } from '@/lib/site-content'
@@ -40,12 +40,15 @@ interface CartCtx {
   priceList: string
   isPrivate: boolean   // private customers see prices incl. VAT
   canShop: boolean     // logged-in customers: the only ones who can check out
-  canAdd: boolean      // anyone logged in can fill a cart; staff see what the customer sees, but order in the CRM
+  canAdd: boolean      // anyone logged in can fill a cart and check out
+  isStaff: boolean
+  actingFor: any       // staff only: the customer they are shopping for (prices follow that customer)
+  setActingFor: (c: any) => void
 }
 export const CartContext = createContext<CartCtx>({
   items: [], addItem: () => {}, removeItem: () => {}, updateQty: () => {}, clearCart: () => {},
   count: 0, subtotal: 0, openCart: () => {},
-  authUser: null, authLoading: true, customer: null, priceList: 'Standard', isPrivate: false, canShop: false, canAdd: false,
+  authUser: null, authLoading: true, customer: null, priceList: 'Standard', isPrivate: false, canShop: false, canAdd: false, isStaff: false, actingFor: null, setActingFor: () => {},
 })
 export function usePublicCart() { return useContext(CartContext) }
 
@@ -313,7 +316,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   async function handleLogout() {
     const sb = createClient()
     await sb.auth.signOut()
-    setAuthUser(null); setCustomer(null); setStaffName(null); setCartItems([])
+    setAuthUser(null); setCustomer(null); setStaffName(null); setCartItems([]); setActingFor(null)
     setUserDropOpen(false)
   }
 
@@ -327,7 +330,19 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
 
   // Cart helpers
   // Same source the database prices orders from (place_order): the customer card.
-  const priceList = customer?.price_list_id || 'Standard'
+  const role = userRole(authUser)
+  const isStaff = !!authUser && (role === 'admin' || role === 'crm')
+  // Staff can shop for a customer: prices and the order then follow that customer's card.
+  const [actingFor, setActingForState] = useState<any>(null)
+  useEffect(() => {
+    try { const raw = sessionStorage.getItem('prolux-acting-for'); if (raw) setActingForState(JSON.parse(raw)) } catch {}
+  }, [])
+  const setActingFor = useCallback((c: any) => {
+    setActingForState(c)
+    try { if (c) sessionStorage.setItem('prolux-acting-for', JSON.stringify(c)); else sessionStorage.removeItem('prolux-acting-for') } catch {}
+  }, [])
+  const shopCustomer = isStaff ? actingFor : customer
+  const priceList = shopCustomer?.price_list_id || 'Standard'
 
   // Prices follow the current price list, so items added as a guest show
   // the customer's price after logging in.
@@ -336,9 +351,8 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
     return cartItems.map(i => ({ ...i, unit_price: Math.round(i.list_price * (1 - disc)) }))
   }, [cartItems, priceList])
 
-  const role = userRole(authUser)
-  const isCustomer = !!authUser && role !== 'admin' && role !== 'crm'
-  const isPrivate = customerTypeOf(customer) === 'private'
+  const isCustomer = !!authUser && !isStaff
+  const isPrivate = customerTypeOf(shopCustomer) === 'private'
   // Prices and the cart are for logged-in customers only.
   const canShop = isCustomer
   const canAdd = !!authUser
@@ -379,7 +393,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   const suggestions = suggestPool.filter(p => !pricedItems.some(i => i.id === p.id)).slice(0, 3)
   const freeLeft = Math.max(0, FREE_SHIPPING_FROM - subtotal)
 
-  const cartCtx: CartCtx = { items: pricedItems, addItem, removeItem, updateQty, clearCart, count, subtotal, openCart: () => setCartOpen(true), authUser, authLoading, customer, priceList, isPrivate, canShop, canAdd }
+  const cartCtx: CartCtx = { items: pricedItems, addItem, removeItem, updateQty, clearCart, count, subtotal, openCart: () => setCartOpen(true), authUser, authLoading, customer: shopCustomer, priceList, isPrivate, canShop, canAdd, isStaff, actingFor: isStaff ? actingFor : null, setActingFor }
   const dark = tone === 'dark'
   const goPortal = () => { sessionStorage.setItem('scrollToPortal', '1'); if (window.location.pathname === '/') document.getElementById('min-portal')?.scrollIntoView({ behavior: 'smooth' }); else window.location.href = '/' }
   const phoneHref = `tel:${contact.phone.replace(/[^+\d]/g, '')}`
@@ -389,7 +403,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
     <div style={{ position: 'relative' }}>
       <button onClick={() => setUserDropOpen(o => !o)} aria-label="Mitt konto" className="pub-icon-btn" style={{ gap: 8, width: 'auto', padding: '0 10px' }}>
         <User size={20} />
-        <span className="pub-user-name">{displayName}</span>
+        <span className="pub-user-name">{displayName}{isStaff && actingFor ? ` · åt ${actingFor.company || actingFor.contact_name}` : ''}</span>
         {priceList && priceList !== 'Standard' && <span style={{ fontSize: 10, padding: '1px 6px', borderRadius: 4, background: 'rgba(232,184,75,.22)', color: '#8A6410', fontWeight: 800 }}>{priceList}</span>}
         <ChevronDown size={14} />
       </button>
@@ -523,7 +537,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                   <Link href="/produkter" className="pub-mega-big">Alla produkter <ArrowRight size={16} /></Link>
                   {hasSale && <Link href="/produkter?kampanj=1" className="pub-mega-big" style={{ color: '#C62F3E' }}>Kampanjer <ArrowRight size={16} /></Link>}
                   <Link href="/aterforsaljare" className="pub-mega-big">Företagspriser <ArrowRight size={16} /></Link>
-                  <button type="button" onClick={openFinder} className="pub-mega-big pub-mega-finder"><span><Sparkles size={16} /> Produktguiden</span> <ArrowRight size={16} /></button>
+                  <button type="button" onClick={openFinder} className="pub-mega-big pub-mega-finder"><span>Produktguiden</span> <ArrowRight size={16} /></button>
                 </div>
                 <div className="pub-mega-cats">
                   <div className="pub-mega-title">Kategorier</div>
@@ -566,7 +580,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
             <button type="submit" aria-label="Sök"><Search size={17} /></button>
           </form>
           <div className="pub-mm-title">Produkter</div>
-          <button type="button" onClick={openFinder} className="pub-mm-link pub-mm-finder"><span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Sparkles size={16} /> Hitta rätt produkt</span> <ChevronRight size={16} /></button>
+          <button type="button" onClick={openFinder} className="pub-mm-link pub-mm-finder"><span>Hitta rätt produkt</span> <ChevronRight size={16} /></button>
           <Link href="/produkter" onClick={() => setMenuOpen(false)} className="pub-mm-link">Alla produkter <ChevronRight size={16} /></Link>
           {navCats.map(c => <Link key={c.id} href={`/produkter?kategori=${c.id}`} onClick={() => setMenuOpen(false)} className="pub-mm-link">{c.name} <ChevronRight size={16} /></Link>)}
           {hasSale && <Link href="/produkter?kampanj=1" onClick={() => setMenuOpen(false)} className="pub-mm-link" style={{ color: '#C62F3E' }}>Kampanj <ChevronRight size={16} /></Link>}
@@ -608,8 +622,8 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
       {/* Floating way into Produktguiden (not where a buy bar or the checkout sits at the bottom) */}
       {!/^\/(produkter\/|kassa)/.test(pathname) && (
         <button type="button" onClick={openFinder} className={`pf-launch${scrolled && !cartOpen && !menuOpen && !finderOpen && !editingSite ? ' is-on' : ''}`} aria-label="Öppna produktguiden">
-          <span className="pf-launch-icon"><Sparkles size={17} /></span>
           <span className="pf-launch-text">Hitta rätt produkt</span>
+          <ArrowRight size={16} />
         </button>
       )}
 
@@ -979,14 +993,13 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-mega-grid > *:nth-child(2), .pub-mega-side > a:nth-of-type(2) { animation-delay: .04s; } .pub-mega-grid > *:nth-child(3), .pub-mega-side > a:nth-of-type(3) { animation-delay: .08s; }
         .pub-mega-grid > *:nth-child(4) { animation-delay: .12s; } .pub-mega-grid > *:nth-child(5) { animation-delay: .16s; } .pub-mega-grid > *:nth-child(6) { animation-delay: .2s; } .pub-mega-grid > *:nth-child(7) { animation-delay: .24s; } .pub-mega-grid > *:nth-child(n+8) { animation-delay: .28s; }
         @media (prefers-reduced-motion: reduce) { .pub-mega, .pub-mega-inner > *, .pub-mega-grid > *, .pub-mega-side > a { animation: none !important; } .pub-ind, .pub-header, .pub-header-inner, .pub-bar-inner { transition: none; } }
-        .pf-launch { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 150; display: inline-flex; align-items: center; gap: 10px; padding: 7px 18px 7px 7px; border-radius: 999px; border: none; background: #16171B; color: #fff; font-family: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; box-shadow: 0 14px 40px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08); opacity: 0; transform: translateY(16px) scale(.96); pointer-events: none; transition: opacity .35s ease, transform .35s cubic-bezier(.2,.7,.2,1), background .2s; }
+        /* A quiet way into Produktguiden: plain text on a dark pill with a thin gold edge. */
+        .pf-launch { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 150; display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 18px; border-radius: 8px; border: 1px solid rgba(232,184,75,.55); background: #16171B; color: #F0EDE8; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 12px 30px rgba(0,0,0,.35); opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity .3s ease, transform .3s ease, background .2s ease; }
         .pf-launch.is-on { opacity: 1; transform: none; pointer-events: auto; }
         .pf-launch:hover { background: #000; }
-        .pf-launch-icon { width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #F7D98B, #E8B84B 55%, #B8862A); color: #111; display: flex; align-items: center; justify-content: center; position: relative; }
-        .pf-launch-icon::after { content: ''; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid rgba(232,184,75,.55); animation: pfPulse 2.4s ease-out infinite; }
-        @keyframes pfPulse { 0% { transform: scale(.9); opacity: .9; } 100% { transform: scale(1.5); opacity: 0; } }
-        @media (max-width: 600px) { .pf-launch-text { display: none; } .pf-launch { padding: 7px; } }
-        @media (prefers-reduced-motion: reduce) { .pf-launch-icon::after { animation: none; } }
+        .pf-launch svg { color: #E8B84B; }
+        @media (max-width: 600px) { .pf-launch { right: 12px; min-height: 42px; padding: 0 14px; font-size: 13px; } }
+        @media (prefers-reduced-motion: reduce) { .pf-launch { transition: none; } }
         .pub-mega-finder { width: 100%; background: none; border-left: none; border-right: none; border-top: none; cursor: pointer; font-family: inherit; text-align: left; }
         .pub-mega-finder > span { display: inline-flex; align-items: center; gap: 8px; color: #8A6410; }
         .pub-mm-finder { width: 100%; background: rgba(232,184,75,.14); border: none; border-radius: 10px; cursor: pointer; font-family: inherit; margin-bottom: 6px; color: #6E500C !important; font-weight: 700 !important; }

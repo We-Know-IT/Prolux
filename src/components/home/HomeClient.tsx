@@ -1361,8 +1361,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         @keyframes fadeUp  { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
         @keyframes slideIn { from{opacity:0;transform:scale(1.04)} to{opacity:1;transform:scale(1)} }
         @keyframes pulse   { 0%,100%{opacity:1} 50%{opacity:.4} }
-        .eyebrow { margin: 0 0 12px; font-size: 12px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; color: #E8B84B; display: flex; align-items: center; gap: 10px; }
-        .eyebrow::before { content: ''; width: 22px; height: 2px; background: #E8B84B; display: inline-block; }
+        .eyebrow { margin: 0 0 12px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #E8B84B; }
         .gold-text { background: linear-gradient(100deg, #F7D98B 0%, #E8B84B 45%, #B8862A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .hero-kb { animation: kenburns 9s ease-out forwards; transform-origin: 70% 50%; }
         @keyframes kenburns { from { transform: scale(1.12); } to { transform: scale(1); } }
@@ -1370,14 +1369,15 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .hero-stats strong { display: block; font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; letter-spacing: -.02em; color: #fff; }
         .hero-stats span { font-size: 12.5px; color: rgba(237,237,234,.7); }
         .marquee { overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.07); background: var(--shop-deep); padding: 18px 0; }
-        .marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+        .marquee-track { display: flex; width: max-content; animation: marquee 70s linear infinite; }
         .marquee-track > span { display: flex; }
-        .marquee b { font-size: clamp(22px, 3vw, 40px); font-weight: 900; letter-spacing: -.02em; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px rgba(237,237,234,.35); white-space: nowrap; padding: 0 22px; }
+        .marquee b { font-size: clamp(15px, 1.5vw, 19px); font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: rgba(237,237,234,.62); white-space: nowrap; padding: 0 22px; }
         .marquee b:nth-of-type(odd) { }
-        .marquee span > span:nth-child(4n+2) b { color: #EDEDEA; -webkit-text-stroke: 0; }
         .marquee-track > span > span { display: flex; align-items: center; }
         .marquee-logo { display: block; margin: 0 26px; }
-        .marquee i { color: #E8B84B; font-style: normal; font-size: clamp(16px, 2vw, 24px); align-self: center; }
+        .marquee img[src*="frescura"] { height: 17px !important; }
+        .marquee img[src*="virtus"] { height: 34px !important; }
+        .marquee i { width: 1px; height: 18px; background: rgba(237,237,234,.22); font-size: 0; align-self: center; }
         @keyframes marquee { to { transform: translateX(-50%); } }
         .cat-num { position: absolute; top: 16px; left: 18px; font-size: 13px; font-weight: 800; letter-spacing: .1em; color: #E8B84B; background: rgba(0,0,0,.45); padding: 4px 9px; border-radius: 999px; backdrop-filter: blur(6px); }
         .cat-tile::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #E8B84B; transform: scaleX(0); transform-origin: left; transition: transform .35s ease; }

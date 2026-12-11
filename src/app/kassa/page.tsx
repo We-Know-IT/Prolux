@@ -40,7 +40,7 @@ function CheckoutContent() {
 
   // Fill in what we know about a logged-in customer, once.
   useEffect(() => {
-    if (prefilled.current || (!cart.customer && !cart.authUser)) return
+    if (cart.isStaff || prefilled.current || (!cart.customer && !cart.authUser)) return
     const c = cart.customer || {}
     setForm(f => ({
       ...f,
@@ -53,7 +53,27 @@ function CheckoutContent() {
       city:         f.city         || c.city || '',
     }))
     if (cart.customer) prefilled.current = true
-  }, [cart.customer, cart.authUser])
+  }, [cart.customer, cart.authUser, cart.isStaff])
+
+  // Staff order for a customer: pick who, and the form and prices follow that customer.
+  const actingId: string | null = cart.isStaff && cart.actingFor ? String(cart.actingFor.id) : null
+  const [custList, setCustList] = useState<any[]>([])
+  const [custQuery, setCustQuery] = useState('')
+  useEffect(() => {
+    if (!cart.isStaff) return
+    createClient().from('customers')
+      .select('id,company,contact_name,price_list_id,address,postal_code,city,org_nr,phone,email,customer_type')
+      .neq('status', 'inactive').order('company')
+      .then(({ data }) => setCustList(data || []))
+  }, [cart.isStaff])
+  useEffect(() => {
+    if (!cart.isStaff) return
+    const c = cart.actingFor || {}
+    setForm(f => ({ ...f, company: c.company || '', org_nr: c.org_nr || '', contact_name: c.contact_name || '', email: c.email || '',
+      phone: c.phone || '', address: c.address || '', zip: c.postal_code || '', city: c.city || '' }))
+  }, [cart.isStaff, actingId]) // eslint-disable-line react-hooks/exhaustive-deps
+  const custHits = custQuery.trim().length < 1 ? [] : custList.filter(c =>
+    `${c.company || ''} ${c.contact_name || ''} ${c.org_nr || ''} ${c.email || ''}`.toLowerCase().includes(custQuery.trim().toLowerCase())).slice(0, 6)
 
   // Prices are always computed by the database (place_order dry run), so the
   // totals shown are exactly what the order will be.
@@ -66,10 +86,12 @@ function CheckoutContent() {
         p_items: cart.items.map(i => ({ product_id: i.id, qty: i.qty })),
         p_campaign_code: code || null,
         p_dry_run: true,
+        ...(actingId ? { p_customer_id: actingId } : {}),
       })
       if (cancelled) return
       if (err) {
         if (code) { setCodeError(err.message); setCode('') }
+        else if (actingId && err.code === 'PGRST202') setQuoteError('Order åt kund är inte aktiverat i databasen ännu (migration 0032).')
         else setQuoteError(err.message.includes('place_order') ? 'Kassan är inte aktiverad ännu.' : err.message)
         return
       }
@@ -77,7 +99,7 @@ function CheckoutContent() {
       setTotals(data as Totals)
     }, 250)
     return () => { cancelled = true; clearTimeout(t) }
-  }, [itemsKey, code, cart.priceList, cart.canAdd]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [itemsKey, code, cart.priceList, cart.canAdd, actingId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function applyCode() {
     setCodeError('')
@@ -98,11 +120,13 @@ function CheckoutContent() {
       p_items: cart.items.map(i => ({ product_id: i.id, qty: i.qty })),
       p_delivery: isPrivate ? { ...form, company: form.contact_name, org_nr: '' } : form,
       p_campaign_code: code || null,
+      ...(actingId ? { p_customer_id: actingId } : {}),
     })
     setPlacing(false)
-    if (err || !data) { setError(err?.message || 'Något gick fel. Försök igen.'); return }
+    if (err || !data) { setError(actingId && err?.code === 'PGRST202' ? 'Order åt kund är inte aktiverat i databasen ännu (migration 0032).' : err?.message || 'Något gick fel. Försök igen.'); return }
     setDone({ ...(data as Totals & { order_nr: number }), email: form.email })
     cart.clearCart()
+    if (cart.isStaff) cart.setActingFor(null)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -162,6 +186,11 @@ function CheckoutContent() {
   return (
     <div style={{ maxWidth: 1120, margin: '0 auto', padding: '110px 20px 80px' }}>
       <style>{`
+        .kassa-cust-list { display: grid; gap: 6px; margin-top: 10px; }
+        .kassa-cust-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--shop-line); background: transparent; color: var(--shop-text); font-family: inherit; font-size: 14.5px; font-weight: 600; text-align: left; cursor: pointer; }
+        .kassa-cust-list button:hover { border-color: rgba(232,184,75,.7); }
+        .kassa-cust-list small { font-size: 12.5px; font-weight: 500; color: var(--shop-text2); white-space: nowrap; }
+        .kassa-cust-change { min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--shop-line); background: transparent; color: var(--shop-text); font-family: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
         .kassa-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; align-items: start; }
         .kassa-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
         .kassa-sum { position: sticky; top: 96px; }
@@ -177,10 +206,37 @@ function CheckoutContent() {
       </Link>
       <h1 style={{ fontFamily: 'var(--shop-heading)', fontSize: 36, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 22px' }}>Kassa</h1>
 
-      {cart.authUser && !cart.canShop && (
-        <p style={{ margin: '0 0 18px', padding: '12px 16px', borderRadius: 10, border: '1px solid rgba(232,184,75,.45)', background: 'rgba(232,184,75,.08)', fontSize: 13.5, lineHeight: 1.55, color: 'var(--shop-text)' }}>
-          Du är inloggad som personal. Ordern läggs till listpris utan kopplad kund, och du kopplar kunden efteråt i Admin → Ordrar.
-        </p>
+      {cart.isStaff && (
+        <section style={{ ...card, marginBottom: 18, borderColor: 'rgba(232,184,75,.4)' }}>
+          <h2 style={{ fontSize: 16, fontWeight: 700, color: 'var(--shop-text)', margin: '0 0 4px' }}>Order åt kund</h2>
+          {cart.actingFor ? (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', marginTop: 10 }}>
+              <div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--shop-text)' }}>{cart.actingFor.company || cart.actingFor.contact_name}</div>
+                <div style={{ fontSize: 13, color: 'var(--shop-text2)', marginTop: 2 }}>
+                  {[cart.actingFor.contact_name, cart.actingFor.org_nr].filter(Boolean).join(' · ')}{' · '}Prislista {cart.actingFor.price_list_id || 'Standard'}
+                </div>
+              </div>
+              <button type="button" onClick={() => { cart.setActingFor(null); setCustQuery('') }} className="kassa-cust-change">Byt kund</button>
+            </div>
+          ) : (
+            <>
+              <p style={{ fontSize: 13.5, color: 'var(--shop-text2)', margin: '0 0 12px', lineHeight: 1.55 }}>Välj kund, så får ordern kundens priser och hamnar på kundkortet. Utan vald kund läggs den till listpris.</p>
+              <input type="search" value={custQuery} onChange={e => setCustQuery(e.target.value)} placeholder="Sök företag, kontakt eller org.nr" aria-label="Sök kund" style={input} />
+              {custHits.length > 0 && (
+                <div className="kassa-cust-list">
+                  {custHits.map(c => (
+                    <button key={c.id} type="button" onClick={() => { cart.setActingFor(c); setCustQuery('') }}>
+                      <span>{c.company || c.contact_name}</span>
+                      <small>{[c.city, `Prislista ${c.price_list_id || 'Standard'}`].filter(Boolean).join(' · ')}</small>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {custQuery.trim() && custHits.length === 0 && <p style={{ fontSize: 13, color: 'var(--shop-text2)', margin: '10px 0 0' }}>Ingen kund matchar. Nya kunder läggs upp i CRM.</p>}
+            </>
+          )}
+        </section>
       )}
       <form onSubmit={placeOrder} className="kassa-grid" noValidate>
         <div aria-hidden="true" style={{ position: 'absolute', left: -10000, top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>
