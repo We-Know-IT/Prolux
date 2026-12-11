@@ -486,8 +486,8 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLo
       {total > 1 && (
         <div className="hero-progress" role="tablist" aria-label="Bilder">
           {Array.from({ length: total }).map((_, i) => (
-            <button key={i} role="tab" aria-selected={i === current} onClick={() => setCurrent(i)} aria-label={`Bild ${i + 1}`} className="hero-bar">
-              <span key={`${i}-${current}`} className={i === current && !paused ? 'is-run' : i < current ? 'is-done' : ''} />
+            <button key={i} role="tab" aria-selected={i === current} onClick={() => setCurrent(i)} aria-label={`Bild ${i + 1}`} className="hero-num">
+              {String(i + 1).padStart(2, '0')}
             </button>
           ))}
         </div>
@@ -969,7 +969,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
             <div className="usp-grid" style={{ gridTemplateColumns: `repeat(${Math.max(trust.length, 1)}, minmax(0, 1fr))` }}>
               {trust.map(({ icon, title, sub, at }) => { const Icon = featureIcon(icon); return (
                 <div key={at} className="usp">
-                  <span className="usp-icon"><Icon size={19} color="#8A6410" strokeWidth={1.8} /></span>
+                  <span className="usp-icon"><Icon size={21} color="#E8B84B" strokeWidth={1.6} /></span>
                   <div>
                     <div className="usp-title"><EditableText doc="home" path={`trust.${at}.title`} value={title} /></div>
                     {(sub || editingSite) && <div className="usp-sub"><EditableText doc="home" path={`trust.${at}.sub`} value={sub} /></div>}
@@ -1309,13 +1309,14 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .hero-stats { display: flex; gap: clamp(20px, 4vw, 48px); margin-top: 40px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.14); max-width: 560px; }
         .hero-stats strong { display: block; font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; letter-spacing: -.02em; color: #fff; }
         .hero-stats span { font-size: 12.5px; color: rgba(237,237,234,.7); }
-        .hero-progress { position: absolute; left: 50%; transform: translateX(-50%); bottom: 30px; z-index: 4; display: flex; gap: 8px; width: min(360px, 60vw); }
-        .hero-bar { flex: 1; height: 3px; padding: 8px 0; background: none; border: none; cursor: pointer; position: relative; }
-        .hero-bar::before { content: ''; position: absolute; left: 0; right: 0; top: 8px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.25); }
-        .hero-bar span { position: absolute; left: 0; top: 8px; height: 3px; border-radius: 2px; background: #E8B84B; width: 0; }
-        .hero-bar span.is-run { animation: barfill 6.5s linear forwards; }
-        .hero-bar span.is-done { width: 100%; }
-        @keyframes barfill { to { width: 100%; } }
+        /* Slide counter: 01 02 03, the current one in white with a gold line. */
+        .hero-progress { position: absolute; left: 50%; transform: translateX(-50%); bottom: 22px; z-index: 4; display: flex; align-items: center; gap: 10px; }
+        .hero-num { display: inline-flex; align-items: center; gap: 0; min-height: 44px; padding: 0 8px; background: none; border: none; cursor: pointer; font-family: inherit;
+          font-size: 12px; font-weight: 600; letter-spacing: .18em; color: rgba(255,255,255,.6); transition: color .3s ease; }
+        .hero-num::after { content: ''; height: 1px; width: 0; margin-left: 0; background: #E8B84B; transition: width .5s cubic-bezier(.2,.7,.2,1), margin-left .5s cubic-bezier(.2,.7,.2,1); }
+        .hero-num:hover { color: #fff; }
+        .hero-num[aria-selected="true"] { color: #fff; }
+        .hero-num[aria-selected="true"]::after { width: 40px; margin-left: 12px; }
         .marquee { overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.07); background: var(--shop-deep); padding: 18px 0; }
         .marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
         .marquee-track > span { display: flex; }
@@ -1345,7 +1346,6 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         }
         @media (prefers-reduced-motion: reduce) {
           .hero-kb, .marquee-track { animation: none !important; }
-          .hero-bar span.is-run { animation: none; width: 100%; }
         }
         .hero-offer { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; padding: 6px 8px 6px 6px; border-radius: 999px; background: rgba(9,9,11,.55); border: 1px solid rgba(232,184,75,.45); color: #EDEDEA; font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); text-align: left; }
         .hero-offer:hover { border-color: #E8B84B; }
@@ -1364,7 +1364,9 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .usp-band { background: #FBFAF7; border-bottom: 1px solid rgba(22,23,27,.07); }
         .usp-grid { max-width: 1320px; margin: 0 auto; padding: 0 24px; display: grid; }
         .usp { display: flex; align-items: center; gap: 14px; padding: 24px 12px; }
-        .usp-icon { width: 44px; height: 44px; border-radius: 50%; background: rgba(232,184,75,.16); box-shadow: inset 0 0 0 1px rgba(164,119,18,.18); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .usp-icon { width: 48px; height: 48px; border-radius: 50%; background: radial-gradient(120% 120% at 30% 18%, #3A3D45 0%, #1B1D22 62%);
+          box-shadow: inset 0 0 0 1px rgba(232,184,75,.6), inset 0 1px 0 rgba(255,255,255,.14), 0 8px 16px rgba(30,32,37,.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        @media (min-width: 1001px) { .usp + .usp { border-left: 1px solid rgba(22,23,27,.08); padding-left: 28px; } }
         .usp-title { font-size: 14.5px; font-weight: 700; color: #16171B; }
         .usp-sub { font-size: 13px; color: #5E6168; margin-top: 2px; }
         .home-sec { max-width: 1320px; margin: 0 auto; padding: 104px 24px 0; }
