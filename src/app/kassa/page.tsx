@@ -59,7 +59,7 @@ function CheckoutContent() {
   // totals shown are exactly what the order will be.
   const itemsKey = JSON.stringify(cart.items.map(i => [i.id, i.qty]))
   useEffect(() => {
-    if (cart.items.length === 0 || !cart.canShop) return
+    if (cart.items.length === 0 || !cart.canAdd) return
     let cancelled = false
     const t = setTimeout(async () => {
       const { data, error: err } = await createClient().rpc('place_order', {
@@ -77,7 +77,7 @@ function CheckoutContent() {
       setTotals(data as Totals)
     }, 250)
     return () => { cancelled = true; clearTimeout(t) }
-  }, [itemsKey, code, cart.priceList, cart.canShop]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [itemsKey, code, cart.priceList, cart.canAdd]) // eslint-disable-line react-hooks/exhaustive-deps
 
   function applyCode() {
     setCodeError('')
@@ -128,9 +128,9 @@ function CheckoutContent() {
     </div>
   )
 
-  // Shopping needs an account (and a customer one: staff order from the CRM).
+  // Shopping needs an account. Staff can check out too: their order has no customer attached.
   if (cart.authLoading) return <div style={{ minHeight: '60vh' }} />
-  if (!cart.canShop) return (
+  if (!cart.canAdd) return (
     <div style={{ maxWidth: 560, margin: '0 auto', padding: '140px 20px 100px', textAlign: 'center' }}>
       <Lock size={44} color="#8A8A85" strokeWidth={1.5} style={{ margin: '0 auto 16px', display: 'block' }} />
       <h1 style={{ fontFamily: 'var(--shop-heading)', fontSize: 30, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 10px' }}>
@@ -177,6 +177,11 @@ function CheckoutContent() {
       </Link>
       <h1 style={{ fontFamily: 'var(--shop-heading)', fontSize: 36, fontWeight: 800, letterSpacing: '-.02em', color: 'var(--shop-text)', margin: '0 0 22px' }}>Kassa</h1>
 
+      {cart.authUser && !cart.canShop && (
+        <p style={{ margin: '0 0 18px', padding: '12px 16px', borderRadius: 10, border: '1px solid rgba(232,184,75,.45)', background: 'rgba(232,184,75,.08)', fontSize: 13.5, lineHeight: 1.55, color: 'var(--shop-text)' }}>
+          Du är inloggad som personal. Ordern läggs till listpris utan kopplad kund, och du kopplar kunden efteråt i Admin → Ordrar.
+        </p>
+      )}
       <form onSubmit={placeOrder} className="kassa-grid" noValidate>
         <div aria-hidden="true" style={{ position: 'absolute', left: -10000, top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>
           <label htmlFor="k-website">Lämna tomt</label>

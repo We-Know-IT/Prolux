@@ -55,7 +55,7 @@ function ProductDetailContent() {
     })
   }, [id])
 
-  const { priceList, canShop, canAdd, authUser, isPrivate } = cart
+  const { priceList, canAdd, authUser, isPrivate } = cart
   const stock     = stockStatus(product?.stock_qty)
   // Short intro next to the price: the description's first paragraph.
   const intro     = (product?.description || '').split(/\n\s*\n/)[0].trim()
@@ -91,8 +91,6 @@ function ProductDetailContent() {
         @media (max-width: 720px) { .rel-grid { grid-template-columns: repeat(2,1fr); } }
         .pd-buy { max-width: 540px; padding: 24px 24px 22px; border-radius: 14px; border: 1px solid rgba(232,184,75,.28); background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.015)); box-shadow: 0 18px 44px rgba(0,0,0,.25); }
         .pd-buy .pd-login { background: none; border: none; border-top: 1px solid var(--shop-line); border-radius: 0; padding: 20px 0 0; margin-bottom: 22px; }
-        .pd-staff { font-size: 13px; line-height: 1.55; color: var(--shop-text2); margin: -4px 0 20px; }
-        .pd-staff a { color: var(--shop-text); text-underline-offset: 3px; }
         .pd-trust { display: flex; gap: 10px 22px; flex-wrap: wrap; padding-top: 18px; border-top: 1px solid var(--shop-line); }
         .pd-trust > div { white-space: nowrap; }
         @media (max-width: 560px) { .pd-buy { padding: 18px 16px; } }
@@ -187,7 +185,6 @@ function ProductDetailContent() {
                 {added ? <><Check size={18} /> Tillagd i varukorgen</> : 'Lägg i varukorgen'}
               </button>
             </div>}
-            {authUser && !canShop && <p className="pd-staff">Du är inloggad som personal och ser det kunden ser. Skarpa ordrar lägger du i <Link href="/crm/orders">CRM</Link>.</p>}
             {!authUser && (
               <div className="pd-login">
                 <div className="pd-login-title">Se ditt pris och beställ direkt</div>
