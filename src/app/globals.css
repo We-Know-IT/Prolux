@@ -293,9 +293,17 @@ input, select, textarea, button { font-family: inherit; }
   padding: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.14); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
 .pcard:hover { transform: translateY(-4px); border-color: rgba(232,184,75,.7); box-shadow: 0 18px 40px rgba(0,0,0,.22), 0 0 0 1px rgba(232,184,75,.35); }
 .pcard-stage { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1;
-  background: radial-gradient(75% 75% at 50% 45%, #fff 0%, #F2EFE9 100%); border-radius: 8px; overflow: hidden; }
-.pcard-img { width: 84%; height: 84%; object-fit: contain; transition: transform .35s ease; filter: drop-shadow(0 12px 14px rgba(0,0,0,.14)); }
-.pcard:hover .pcard-img { transform: scale(1.05); }
+  background: radial-gradient(70% 60% at 50% 42%, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 100%), var(--shop-stage, #1A1C21);
+  border-radius: 8px; overflow: hidden; isolation: isolate; }
+/* The can stands free: a blurred copy of the picture glows in the liquid's colour,
+   and a soft shadow puts it on the floor. */
+.pcard-glow { position: absolute; z-index: -1; left: 12%; top: 14%; width: 76%; height: 76%; object-fit: contain; pointer-events: none;
+  filter: blur(34px) saturate(1.9) brightness(1.1); opacity: .62; transform: scale(1.12); transition: opacity .35s ease, transform .35s ease; }
+.pcard-floor { position: absolute; z-index: -1; left: 22%; right: 22%; bottom: 6.5%; height: 7%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,0)); }
+.pcard-img { width: 80%; height: 80%; object-fit: contain; transition: transform .35s ease; filter: drop-shadow(0 14px 16px rgba(0,0,0,.35)); }
+.pcard:hover .pcard-img { transform: scale(1.05) translateY(-2px); }
+.pcard:hover .pcard-glow { opacity: .85; transform: scale(1.22); }
 .pcard-badge { position: absolute; top: 10px; left: 10px; padding: 4px 9px; border-radius: 999px;
   font-size: 11px; font-weight: 800; letter-spacing: .02em; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
 .pcard-body { display: flex; flex-direction: column; flex: 1; padding: 14px 6px 6px; }
@@ -341,6 +349,12 @@ input, select, textarea, button { font-family: inherit; }
 .tone-light .eyebrow { color: #A47712 !important; }
 .tone-light .eyebrow::before { background: #A47712 !important; }
 .tone-light .sec-link:hover { color: #A47712 !important; }
+/* On the light band the glow is a soft haze of colour on warm white. */
+.tone-light .pcard-stage { background: radial-gradient(75% 75% at 50% 45%, #fff 0%, #F2EFE9 100%); }
+.tone-light .pcard-glow { opacity: .38; filter: blur(34px) saturate(2.1); }
+.tone-light .pcard:hover .pcard-glow { opacity: .55; }
+.tone-light .pcard-floor { background: radial-gradient(closest-side, rgba(30,32,37,.28), rgba(30,32,37,0)); }
+.tone-light .pcard-img { filter: drop-shadow(0 12px 14px rgba(0,0,0,.14)); }
 .tone-light .pcard { box-shadow: 0 6px 20px rgba(30,32,37,.07); }
 .tone-light .pcard:hover { box-shadow: 0 18px 40px rgba(30,32,37,.14), 0 0 0 1px rgba(232,184,75,.6); }
 

@@ -28,7 +28,8 @@ export function brandLabel(brand?: string | null) {
   return b
 }
 
-// Product card for the webshop (home page and Produkter): soft image stage,
+// Product card for the webshop (home page and Produkter): the can stands free
+// on a glow in the colour of its liquid,
 // brand and stock, two-line name, price, and an add-to-cart button for customers.
 export default function ProductCard({ p }: { p: CardProduct }) {
   const cart = usePublicCart()
@@ -62,7 +63,12 @@ export default function ProductCard({ p }: { p: CardProduct }) {
     <article className="pcard" onMouseMove={tilt} onMouseLeave={untilt}>
       <Link href={href} className="pcard-stage" aria-label={p.name}>
         {p.image_url
-          ? <img src={p.image_url} alt="" loading="lazy" className="pcard-img" />
+          ? <>
+              {/* The same picture, blurred: a glow in the colour of the liquid. */}
+              <img src={p.image_url} alt="" aria-hidden="true" loading="lazy" className="pcard-glow" />
+              <span className="pcard-floor" aria-hidden="true" />
+              <img src={p.image_url} alt="" loading="lazy" className="pcard-img" />
+            </>
           : <Package size={56} color="#C8C2B8" strokeWidth={1} />}
         {badge && <span className="pcard-badge" style={{ background: badge.bg, color: badge.color }}>{badge.label}</span>}
       </Link>
