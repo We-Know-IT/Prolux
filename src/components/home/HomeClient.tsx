@@ -1187,14 +1187,14 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
             </div>
             <div className="why">
               <h3 className="why-title"><EditableText doc="home" path={'why.heading'} value={siteHome.why.heading} /></h3>
-              <div className="why-grid">
-                {siteHome.why.features.map((f, i) => { const Icon = featureIcon(f.icon); return (
+              <div className="why-list">
+                {siteHome.why.features.map((f, i) => (
                   <Reveal key={i} delay={i * 80}><div className="why-item">
-                    <Icon size={24} color="#E8B84B" strokeWidth={1.6} />
+                    <span className="why-no">{String(i + 1).padStart(2, '0')}</span>
                     <div className="why-item-title"><EditableText doc="home" path={`why.features.${i}.title`} value={f.title} /></div>
                     <div className="why-item-desc"><EditableText doc="home" path={`why.features.${i}.desc`} value={f.desc} multiline /></div>
                   </div></Reveal>
-                ) })}
+                ))}
               </div>
             </div>
           </section>
@@ -1433,13 +1433,16 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .story-tabs { display: flex; gap: 28px; margin-top: 30px; }
         .story-tab { padding-bottom: 8px; border-bottom: 2px solid transparent; cursor: pointer; font-size: 14px; font-weight: 800; letter-spacing: .08em; color: var(--shop-text2); }
         .story-tab.is-on { color: var(--shop-text); border-color: #E8B84B; }
-        .why { margin-top: clamp(56px, 7vw, 96px); padding-top: 44px; border-top: 1px solid var(--shop-line); }
-        .why-title { margin: 0 0 32px; font-family: var(--shop-heading); font-size: clamp(22px, 2.2vw, 28px); font-weight: 800; letter-spacing: -.02em; color: var(--shop-text); }
-        .why-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; }
-        .why-item-title { margin: 16px 0 8px; font-size: 16px; font-weight: 700; color: var(--shop-text); }
-        .why-item-desc { font-size: 14.5px; line-height: 1.7; color: var(--shop-text2); }
-        @media (max-width: 900px) { .story { grid-template-columns: 1fr; } .why-grid { grid-template-columns: 1fr 1fr; gap: 32px 24px; } }
-        @media (max-width: 480px) { .why-grid { grid-template-columns: 1fr; } }
+        /* Why us: the heading stands on the left, the reasons are plain rows with hairlines (no icon grid). */
+        .why { margin-top: clamp(56px, 7vw, 96px); padding-top: 52px; border-top: 1px solid var(--shop-line); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
+        .why-title { margin: 0; font-family: var(--shop-heading); font-size: clamp(28px, 3.2vw, 44px); line-height: 1.08; font-weight: 800; letter-spacing: -.025em; color: var(--shop-text); }
+        .why-item { display: grid; grid-template-columns: 44px minmax(0, 5fr) minmax(0, 8fr); gap: 20px; align-items: baseline; padding: 22px 0; border-top: 1px solid var(--shop-line); }
+        .why-list > :first-child .why-item { border-top: 0; padding-top: 6px; }
+        .why-no { font-size: 13px; font-weight: 600; letter-spacing: .06em; color: var(--shop-text3); font-variant-numeric: tabular-nums; }
+        .why-item-title { font-size: 18px; font-weight: 700; letter-spacing: -.01em; color: var(--shop-text); }
+        .why-item-desc { font-size: 15px; line-height: 1.65; color: var(--shop-text2); }
+        @media (max-width: 900px) { .story { grid-template-columns: 1fr; } .why { grid-template-columns: 1fr; gap: 24px; } }
+        @media (max-width: 600px) { .why-item { grid-template-columns: 36px minmax(0, 1fr); gap: 4px 12px; padding: 18px 0; } .why-item-desc { grid-column: 2; } }
         .faq { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
         .faq-list { border-top: 1px solid var(--shop-line); }
         .faq-item { border-bottom: 1px solid var(--shop-line); }
