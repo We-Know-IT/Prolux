@@ -86,7 +86,7 @@ export function AdminShell({ children, email }: { children: ReactNode; email: st
   }, [pathname])
 
   async function logout() {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'local' })
     window.location.href = '/'
   }
 

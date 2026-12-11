@@ -72,7 +72,7 @@ export default function CrmShell({ children }: { children: ReactNode }) {
   }, [pathname])
 
   async function logout() {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'local' })
     window.location.href = '/'
   }
 

@@ -164,7 +164,7 @@ export default function ProductFinder({ open, onClose }: { open: boolean; onClos
           {step === 1 && (
             <>
               <p className="pf-kicker">Steg 2 av 2</p>
-              <h2 id="pf-title" className="pf-title">Vem tvättar vi för?</h2>
+              <h2 id="pf-title" className="pf-title">Vem ska använda produkterna?</h2>
               <div className="pf-grid pf-grid-2">
                 {USES.map(u => (
                   <button key={u.id} type="button" className={`pf-opt pf-opt-row${use === u.id ? ' is-on' : ''}`} onClick={() => { setUse(u.id); setStep(2) }}>

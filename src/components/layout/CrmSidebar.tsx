@@ -18,7 +18,7 @@ export function CrmSidebar({ email }: { email?: string }) {
   const supabase = createClient()
 
   async function logout() {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut({ scope: 'local' })
     router.push('/login')
   }
 

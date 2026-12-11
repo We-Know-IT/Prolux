@@ -39,7 +39,7 @@ export default function LoginPage() {
     const role = userRole(data.user)
     // On the CRM host a customer account would be sent to the webshop; say why instead.
     if (role === 'portal' && window.location.hostname.startsWith('crm.')) {
-      await supabase.auth.signOut()
+      await supabase.auth.signOut({ scope: 'local' })
       setError(`Inloggningen lyckades, men ${data.user.email} har ingen behörighet till CRM/admin. En administratör lägger till e-postadressen under Team (staff_members) — logga sedan in igen.`)
       setLoading(false); return
     }
