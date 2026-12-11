@@ -1261,7 +1261,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
                 </div>
               ))}
               <ListAdd path="team.people" list={team.people} item={{ name: 'Namn', role: 'Säljare', area: 'Område', image_url: '' }} label="Lägg till säljare" />
-              <a href="/om-oss#kontakta-oss" className="team-card team-contact">
+              <a href="/om-oss#kontakta-oss" className="team-card team-contact tone-dark">
                 <span className="team-contact-title"><SecText k="team" f="title" /></span>
                 <span className="team-contact-sub"><SecText k="team" f="lead" multiline /></span>
                 <span className="sec-link" style={{ marginTop: 'auto' }}><SecText k="team" f="cta" /></span>
@@ -1479,7 +1479,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .rv.is-in :is(.pcard, .cat-tile, .guide-card, .spot):nth-child(4) { animation-delay: .24s; }
         .rv.is-in :is(.pcard, .cat-tile, .guide-card, .spot):nth-child(n+5) { animation-delay: .32s; }
         .finder { display: grid; grid-template-columns: 1fr 1.05fr; gap: 48px; align-items: center; padding: clamp(32px, 5vw, 64px); border-radius: 14px; background: var(--shop-surface); border: 1px solid var(--shop-line); }
-        .finder-btn { margin-top: 28px; cursor: pointer; font-family: inherit; }
+        .finder-btn { margin-top: 28px; cursor: pointer; font-family: inherit; background: #1E2025; border-color: #1E2025; color: #F3F1EC; }
         .finder-art { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; }
         .finder-step { display: grid; justify-items: center; text-align: center; text-decoration: none; color: var(--shop-text); }
         .finder-can { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 210px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.14); }
@@ -1650,5 +1650,5 @@ function HomeContent() {
 }
 
 export default function HomeClient() {
-  return <PublicShell tone="dark"><HomeContent /></PublicShell>
+  return <PublicShell><HomeContent /></PublicShell>
 }

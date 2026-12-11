@@ -11,7 +11,7 @@ import { Package, Minus, Plus, Trash2, FileText, CheckCircle, ArrowLeft, Tag, X,
 // Matches the free-shipping promise on the site. The cost below it is not
 // set yet, so it is shown as added on top.
 
-interface Totals { subtotal: number; discount: number; vat: number; total: number }
+interface Totals { subtotal: number; discount: number; vat: number; total: number; welcome?: boolean }
 
 const EMPTY_FORM = {
   company: '', org_nr: '', contact_name: '', email: '', phone: '',
@@ -342,12 +342,12 @@ function CheckoutContent() {
                 {isPrivate ? (
                   <>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Varor inkl. moms</span><span style={{ color: 'var(--shop-text)' }}>{fmt(withVat(totals.subtotal))} kr</span></div>
-                    {totals.discount > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', color: '#5EC49A' }}><span>Kampanjrabatt</span><span>−{fmt(withVat(totals.subtotal) - totals.total)} kr</span></div>}
+                    {totals.discount > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', color: '#5EC49A' }}><span>{totals.welcome ? 'Välkomstrabatt på första ordern' : 'Kampanjrabatt'}</span><span>−{fmt(withVat(totals.subtotal) - totals.total)} kr</span></div>}
                   </>
                 ) : (
                   <>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Delsumma exkl. moms</span><span style={{ color: 'var(--shop-text)' }}>{fmt(totals.subtotal)} kr</span></div>
-                    {totals.discount > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', color: '#5EC49A' }}><span>Kampanjrabatt</span><span>−{fmt(totals.discount)} kr</span></div>}
+                    {totals.discount > 0 && <div style={{ display: 'flex', justifyContent: 'space-between', color: '#5EC49A' }}><span>{totals.welcome ? 'Välkomstrabatt på första ordern' : 'Kampanjrabatt'}</span><span>−{fmt(totals.discount)} kr</span></div>}
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 600, color: 'var(--shop-text)' }}><span>Totalt exkl. moms</span><span>{fmt(totals.subtotal - totals.discount)} kr</span></div>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}><span>Moms 25 %</span><span style={{ color: 'var(--shop-text)' }}>{fmt(totals.vat)} kr</span></div>
                   </>

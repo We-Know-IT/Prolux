@@ -168,7 +168,7 @@ function ProductsContent() {
 
       {/* Company customers */}
       {!cart.authLoading && !customer && (
-        <div className="shop-b2b">
+        <div className="shop-b2b tone-dark">
           <div>
             <p style={{ color: '#E8B84B', fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.12em', margin: '0 0 6px' }}><SiteText doc="shop" path="b2bKicker" fallback="För företag" /></p>
             <h3 style={{ color: 'var(--shop-text)', fontSize: 24, fontWeight: 800, margin: '0 0 6px', letterSpacing: '-.01em' }}><SiteText doc="shop" path="b2bTitle" fallback="Handla till företagspris" /></h3>
@@ -185,7 +185,7 @@ function ProductsContent() {
 
 export default function ProdukterPage() {
   return (
-    <PublicShell tone="dark">
+    <PublicShell>
       <Suspense fallback={null}><ProductsContent /></Suspense>
     </PublicShell>
   )

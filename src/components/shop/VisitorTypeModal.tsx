@@ -20,7 +20,8 @@ const PERKS: Record<CustomerType, { title: string; text: string; points: string[
 }
 
 // First visit: "Företag eller privat?", then a thank-you with log in / sign up.
-export default function VisitorTypeModal({ onChoose, onClose, onLogin, onSignup }: {
+export default function VisitorTypeModal({ onChoose, onClose, onLogin, onSignup, welcomePct = 0 }: {
+  welcomePct?: number
   onChoose: (t: CustomerType) => void
   onClose: () => void
   onLogin: () => void
@@ -39,7 +40,7 @@ export default function VisitorTypeModal({ onChoose, onClose, onLogin, onSignup 
           <X size={18} />
         </button>
         <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 18 }}>
-          <Image src="/logo-full-light.svg" alt="ProLux Shine" width={110} height={81} style={{ display: 'block', height: 72, width: 'auto' }} />
+          <Image src="/logo-full-dark.svg" alt="ProLux Shine" width={110} height={81} style={{ display: 'block', height: 72, width: 'auto' }} />
         </div>
 
         {!perks ? (
@@ -69,6 +70,12 @@ export default function VisitorTypeModal({ onChoose, onClose, onLogin, onSignup 
           <>
             <h2 id="visitor-type-title" style={{ fontFamily: 'var(--font-serif)', fontSize: 24, fontWeight: 700, color: 'var(--shop-text)', textAlign: 'center', margin: '0 0 8px' }}>{perks.title}</h2>
             <p style={{ fontSize: 14, color: 'var(--shop-text2)', textAlign: 'center', margin: '0 0 18px', lineHeight: 1.6 }}>{perks.text}</p>
+            {welcomePct > 0 && (
+              <div style={{ margin: '0 0 14px', padding: '16px 18px', borderRadius: 12, border: '1px solid rgba(232,184,75,.55)', background: 'rgba(232,184,75,.1)', display: 'flex', alignItems: 'center', gap: 14 }}>
+                <span style={{ fontSize: 34, fontWeight: 800, letterSpacing: '-.02em', color: '#E8B84B', lineHeight: 1, whiteSpace: 'nowrap' }}>{welcomePct} %</span>
+                <span style={{ fontSize: 13.5, lineHeight: 1.45, color: 'var(--shop-text)' }}><strong style={{ display: 'block', fontSize: 15 }}>på din första order</strong>Skapa ett konto i dag – rabatten dras automatiskt i kassan.</span>
+              </div>
+            )}
             <ul style={{ listStyle: 'none', margin: '0 0 22px', padding: '14px 16px', background: 'var(--shop-surface)', borderRadius: 12, display: 'grid', gap: 8 }}>
               {perks.points.map(p => (
                 <li key={p} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--shop-text)' }}>
@@ -77,9 +84,9 @@ export default function VisitorTypeModal({ onChoose, onClose, onLogin, onSignup 
               ))}
             </ul>
             <button onClick={() => onSignup(type!)} style={{ width: '100%', padding: '13px', borderRadius: 10, background: '#E8B84B', color: '#0D0900', border: 'none', fontSize: 15, fontWeight: 700, cursor: 'pointer', marginBottom: 8 }}>
-              {perks.cta}
+              {welcomePct > 0 ? `${perks.cta} och få ${welcomePct} %` : perks.cta}
             </button>
-            <button onClick={onLogin} style={{ width: '100%', padding: '12px', borderRadius: 10, background: '#E8B84B', color: '#111', border: 'none', fontSize: 14, fontWeight: 700, cursor: 'pointer', marginBottom: 8 }}>
+            <button onClick={onLogin} style={{ width: '100%', padding: '12px', borderRadius: 10, background: 'transparent', color: 'var(--shop-text)', border: '1.5px solid var(--shop-line)', fontSize: 14, fontWeight: 700, cursor: 'pointer', marginBottom: 8 }}>
               Logga in
             </button>
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>

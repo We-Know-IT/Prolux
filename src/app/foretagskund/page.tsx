@@ -32,7 +32,7 @@ function Content() {
   return (
     <div className="rs">
       {/* Hero */}
-      <section className="rs-hero">
+      <section className="rs-hero tone-dark">
         <div className="rs-wrap rs-hero-grid">
           <div>
             <p className="rs-eyebrow"><SiteText doc="reseller" path="eyebrow" fallback="Företag & proffs" /></p>

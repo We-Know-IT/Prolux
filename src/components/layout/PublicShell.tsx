@@ -93,7 +93,7 @@ const TONES = {
   // Graphite rather than near-black: warmer and lighter, so the white product
   // stages and the gold stand out without the page feeling like a black hole.
   dark:  { '--shop-bg': '#272A31', '--shop-surface': '#32353D', '--shop-surface2': '#3D4149', '--shop-deep': '#16171B', '--shop-line': 'rgba(255,255,255,.10)', '--shop-text': '#F3F1EC', '--shop-text2': '#B9BBC1', '--shop-accent': '#E8B84B', '--shop-sale': '#FF5C6B' },
-  light: { '--shop-bg': '#e8e4dc', '--shop-surface': '#ffffff', '--shop-surface2': '#F5F3EE', '--shop-deep': '#1E2025', '--shop-line': 'rgba(0,0,0,.08)', '--shop-text': '#111111', '--shop-text2': '#666666', '--shop-accent': '#C9971A', '--shop-sale': '#C0392B' },
+  light: { '--shop-bg': '#F1EEE7', '--shop-surface': '#FFFFFF', '--shop-surface2': '#F4F1EB', '--shop-deep': '#1E2025', '--shop-line': 'rgba(30,32,37,.09)', '--shop-text': '#16171B', '--shop-text2': '#5E6168', '--shop-accent': '#E8B84B', '--shop-sale': '#C0392B' },
 } as const
 
 // Admins can edit the page's texts in place (see components/site-edit).
@@ -110,7 +110,7 @@ function untiltCard(e: React.MouseEvent<HTMLElement>) {
   e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg')
 }
 
-export function PublicShell({ children, tone = 'dark' }: { children: ReactNode; tone?: 'dark' | 'light' }) {
+export function PublicShell({ children, tone = 'light' }: { children: ReactNode; tone?: 'dark' | 'light' }) {
   return <SiteEditProvider><PublicShellInner tone={tone}>{children}</PublicShellInner></SiteEditProvider>
 }
 
@@ -136,6 +136,11 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   const EMPTY_REG = { email: '', password: '', company: '', org_nr: '', contact_name: '', phone: '' }
   const [regForm, setRegForm] = useState(EMPTY_REG)
   const [regType, setRegType] = useState<CustomerType>('business')
+  // The first-order discount, read from the database so the offer only shows when checkout gives it.
+  const [welcomePct, setWelcomePct] = useState(0)
+  useEffect(() => {
+    createClient().rpc('welcome_discount_percent').then(({ data }) => { if (typeof data === 'number' && data > 0) setWelcomePct(data) })
+  }, [])
   const [visitorOpen, setVisitorOpen] = useState(false)
   const [regLoading, setRegLoading] = useState(false)
   const [regError, setRegError] = useState('')
@@ -470,7 +475,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
 
   return (
     <CartContext.Provider value={cartCtx}>
-    <div className={pathname === '/' ? 'pub-home' : undefined} style={{ minHeight: '100vh', background: 'var(--shop-bg)', display: 'flex', flexDirection: 'column', color: 'var(--shop-text)', position: 'relative', ...(TONES[tone] as unknown as React.CSSProperties),
+    <div className={[pathname === '/' ? 'pub-home' : '', dark ? '' : 'tone-light'].join(' ').trim() || undefined} style={{ minHeight: '100vh', background: 'var(--shop-bg)', display: 'flex', flexDirection: 'column', color: 'var(--shop-text)', position: 'relative', ...(TONES[tone] as unknown as React.CSSProperties),
       ['--shop-heading' as string]: headingFont.family, ['--font-sans' as string]: bodyFont.family, fontFamily: bodyFont.family,
       ['--shop-heading-case' as string]: headingFont.upper ? 'uppercase' : 'none', ['--shop-heading-track' as string]: headingFont.upper ? '.01em' : '-.03em' }}>
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
@@ -480,7 +485,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
       {(
       <div className={`pub-facets${dark ? ' is-dark' : ''}`} aria-hidden style={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden' }}>
         <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" style={{ width: '100%', height: '100%', position: 'absolute', inset: 0 }} xmlns="http://www.w3.org/2000/svg">
-          <rect width="1440" height="900" style={{ fill: dark ? 'transparent' : '#e8e4dc' }}/>
+          <rect width="1440" height="900" style={{ fill: dark ? 'transparent' : '#F1EEE7' }}/>
           <polygon points="0,0 320,0 180,200" fill="rgba(232,184,75,0.18)"/>
           <polygon points="320,0 600,0 500,180 180,200" fill="rgba(232,184,75,0.10)"/>
           <polygon points="600,0 900,0 820,220 500,180" fill="rgba(200,160,60,0.12)"/>
@@ -570,6 +575,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         )}
         {mega && (
           <div className="pub-mega" onMouseEnter={() => openMega(mega)} onMouseLeave={closeMegaSoon}>
+            <span className="facet-layer" aria-hidden="true" />
             {mega === 'products' ? (() => {
               // Headings that have categories; within one, the first category with products is shown.
               const groups = CATEGORY_GROUP_ORDER.map(id => CATEGORY_GROUPS.find(g => g.id === id)!).filter(g => navCats.some(c => groupOfCategory(c.name) === g.id))
@@ -860,6 +866,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
 
       {visitorOpen && !loginOpen && (
         <VisitorTypeModal
+          welcomePct={welcomePct}
           onChoose={t => rememberVisitorType(t)}
           onClose={() => { rememberVisitorType('unknown'); setVisitorOpen(false) }}
           onLogin={() => { setVisitorOpen(false); openLogin(false) }}
@@ -933,6 +940,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                 </div>
                 <p style={{ fontSize: 13, color: 'var(--shop-text2)', margin: '0 0 4px', textAlign: 'center' }}>
                   {regType === 'private' ? 'Skapa ditt konto – priser visas inkl. moms' : 'Skapa ditt företagskonto – priser visas exkl. moms'}
+                  {welcomePct > 0 && <strong style={{ display: 'block', marginTop: 4, color: '#8A6410' }}>{welcomePct} % rabatt på din första order</strong>}
                 </p>
                 {(regType === 'private' ? [
                   { key: 'contact_name', label: 'Namn *', placeholder: 'Erik Lindgren', type: 'text' },
@@ -1062,18 +1070,18 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-header.is-hidden { transform: translateY(-130%); }
         @media (prefers-reduced-motion: reduce) { .pub-header { transition: none; } }
         .pub-bar { margin: 0 -16px; }
-        .pub-header .pub-header-inner { max-width: 1800px; margin-top: 10px; height: 72px; padding: 0 12px 0 30px; gap: 20px; border-radius: 999px; background: linear-gradient(180deg, rgba(62,66,76,.8), rgba(30,33,40,.86)); backdrop-filter: blur(30px) saturate(180%) brightness(.7); -webkit-backdrop-filter: blur(30px) saturate(180%) brightness(.7); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 18px 44px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.07), inset 0 0 22px rgba(255,255,255,.05); transition: background .4s ease, margin-top .4s cubic-bezier(.2,.7,.2,1); }
+        .pub-header .pub-header-inner { max-width: 1800px; margin-top: 10px; height: 64px; padding: 0 10px 0 28px; gap: 20px; border-radius: 999px; background: linear-gradient(180deg, rgba(62,66,76,.8), rgba(30,33,40,.86)); backdrop-filter: blur(30px) saturate(180%) brightness(.7); -webkit-backdrop-filter: blur(30px) saturate(180%) brightness(.7); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 18px 44px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.07), inset 0 0 22px rgba(255,255,255,.05); transition: background .4s ease, margin-top .4s cubic-bezier(.2,.7,.2,1); }
         .pub-header.is-over .pub-header-inner { background: linear-gradient(180deg, rgba(62,66,76,.66), rgba(30,33,40,.72)); }
         /* Liquid glass: a soft highlight along the top edge and a faint sheen across the capsule. */
         .pub-header .pub-header-inner::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 42%), radial-gradient(60% 140% at 12% -40%, rgba(255,255,255,.16), rgba(255,255,255,0) 60%); }
         @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pub-header .pub-header-inner, .pub-header.is-over .pub-header-inner { background: rgba(38,41,48,.96); } }
-        .pub-header.is-scrolled .pub-header-inner { height: 68px; }
-        .pub-header .pub-logo img { height: 40px !important; }
-        .pub-header .pub-cat { font-size: 17px; font-weight: 600; padding: 0 14px; }
+        .pub-header.is-scrolled .pub-header-inner { height: 62px; }
+        .pub-header .pub-logo img { height: 32px !important; }
+        .pub-header .pub-cat { font-size: 15px; font-weight: 500; letter-spacing: .01em; padding: 0 13px; }
         .pub-header .pub-actions .pub-icon-btn { height: 46px; min-width: 46px; font-size: 15.5px; }
         .pub-header .pub-actions .pub-icon-btn svg { width: 22px; height: 22px; }
-        @media (max-width: 1700px) { .pub-header .pub-header-inner { height: 70px; } .pub-header .pub-cat { font-size: 16px; padding: 0 9px; } .pub-header .pub-logo img { height: 36px !important; } .pub-header .pub-login-label { display: none; } .pub-header .pub-cta, .pub-header.is-over .pub-cta { height: 48px; padding: 0 20px; font-size: 15px; } }
-        @media (max-width: 1400px) { .pub-header .pub-header-inner, .pub-header.is-scrolled .pub-header-inner { height: 66px; padding: 0 10px 0 22px; gap: 12px; } .pub-header .pub-cat { font-size: 15px; padding: 0 7px; } .pub-header .pub-logo img { height: 32px !important; } .pub-header .pub-cta, .pub-header.is-over .pub-cta { height: 44px; padding: 0 16px; font-size: 14.5px; } }
+        @media (max-width: 1700px) { .pub-header .pub-cat { padding: 0 10px; } .pub-header .pub-login-label { display: none; } .pub-header .pub-cta, .pub-header.is-over .pub-cta { padding: 0 18px; } }
+        @media (max-width: 1400px) { .pub-header .pub-header-inner, .pub-header.is-scrolled .pub-header-inner { height: 62px; padding: 0 9px 0 22px; gap: 12px; } .pub-header .pub-cat { font-size: 14.5px; padding: 0 7px; } .pub-header .pub-logo img { height: 30px !important; } .pub-header .pub-cta, .pub-header.is-over .pub-cta { height: 44px; padding: 0 16px; font-size: 14.5px; } }
         @media (max-width: 1260px) { .pub-header .pub-cta { display: none; } }
         @media (max-width: 1100px) { .pub-header .pub-cat { font-size: 14.5px; padding: 0 5px; } .pub-header .pub-header-inner { gap: 8px; } }
         .pub-header .pub-logo-dark { display: none !important; }
@@ -1085,9 +1093,9 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-header .pub-actions .pub-icon-btn { color: #F0EDE8; border-radius: 999px; }
         .pub-header .pub-actions .pub-icon-btn:hover, .pub-header .pub-actions .pub-icon-btn.is-on { background: rgba(255,255,255,.12); }
         .pub-header .pub-count { box-shadow: none; }
-        .pub-header .pub-cta, .pub-header.is-over .pub-cta { height: 48px; padding: 0 24px; font-size: 16px; font-weight: 700; margin-left: 8px; background: #E8B84B; color: #16171B; box-shadow: none; backdrop-filter: none; }
+        .pub-header .pub-cta, .pub-header.is-over .pub-cta { height: 44px; padding: 0 20px; font-size: 14.5px; font-weight: 700; margin-left: 8px; background: #E8B84B; color: #16171B; box-shadow: none; backdrop-filter: none; }
         .pub-header .pub-cta:hover { background: #F2C968; color: #16171B; }
-        .pub-header .pub-mega { top: calc(100% + 8px); left: 16px; right: 16px; max-width: 1800px; margin: 0 auto; border: 1px solid rgba(22,23,27,.08); border-radius: 24px; overflow: hidden; }
+        .pub-header .pub-mega { isolation: isolate; background: #F6F3EC; top: calc(100% + 8px); left: 16px; right: 16px; max-width: 1800px; margin: 0 auto; border: 1px solid rgba(22,23,27,.08); border-radius: 24px; overflow: hidden; }
         .pub-header .pub-mega::before { content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
         .pub-home .pub-main { padding-top: 36px !important; }
         @keyframes megaIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
@@ -1193,7 +1201,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-drop-item:hover { background: rgba(22,23,27,.05); }
         .pub-burger { display: none; }
         @media (max-width: 1180px) { .pub-hide-md { display: none !important; } .pub-mega-inner { grid-template-columns: 210px minmax(0, 1fr); gap: 32px; } .pub-mega-peek-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pub-mega-prod:nth-child(4) { display: none; } .pub-cat { padding: 0 8px; font-size: 14.5px; } }
-        .pub-main { padding-top: 120px; }
+        .pub-main { padding-top: 112px; }
         .pub-mobile-menu { position: fixed; top: 64px; left: 0; right: 0; bottom: 0; background: #FBFAF7; z-index: 199; padding: 16px 20px 40px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; animation: fadeIn .15s ease; }
         .pub-mm-title { font-size: 11px; font-weight: 800; color: #8A6410; text-transform: uppercase; letter-spacing: .12em; margin: 14px 4px 4px; }
         .pub-mm-link { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px; border-bottom: 1px solid rgba(22,23,27,.07); color: #16171B; font-size: 16px; font-weight: 500; text-decoration: none; }

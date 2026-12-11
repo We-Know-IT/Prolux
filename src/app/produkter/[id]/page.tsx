@@ -299,7 +299,7 @@ function ProductDetailContent() {
 
 export default function ProductDetailPage() {
   return (
-    <PublicShell tone="dark">
+    <PublicShell>
       <ProductDetailContent />
     </PublicShell>
   )
