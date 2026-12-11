@@ -780,6 +780,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
             <div className="pub-foot-brands">
               <Image src="/brands/frescura.svg" alt="Frescura" width={110} height={10} style={{ display: 'block', height: 12, width: 'auto' }} />
               <Image src="/brands/virtus.svg" alt="Virtus" width={34} height={36} style={{ display: 'block', height: 36, width: 'auto' }} />
+              <Image src="/branschvinnare-2025.png" alt="Branschvinnare 2025" width={728} height={726} style={{ display: 'block', height: 56, width: 'auto', marginLeft: 6 }} />
             </div>
           </div>
 
@@ -1010,6 +1011,26 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-header.is-over .pub-count { box-shadow: none; }
         .pub-header.is-over .pub-cta { background: rgba(255,255,255,.12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); backdrop-filter: blur(8px); }
         .pub-header.is-over .pub-cta:hover { background: #E8B84B; color: #111; box-shadow: none; }
+        /* Floating dark capsule: the menu sits in a rounded bar that hovers over the page */
+        .pub-header, .pub-header.is-over, .pub-header.is-scrolled { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: none; box-shadow: none; pointer-events: none; padding: 0 16px; }
+        .pub-header > * { pointer-events: auto; }
+        .pub-bar { margin: 0 -16px; }
+        .pub-header .pub-header-inner { margin-top: 10px; height: 60px; padding: 0 9px 0 24px; gap: 16px; border-radius: 999px; background: rgba(17,18,21,.9); backdrop-filter: saturate(150%) blur(16px); -webkit-backdrop-filter: saturate(150%) blur(16px); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 14px 40px rgba(0,0,0,.32); transition: background .4s ease, margin-top .4s cubic-bezier(.2,.7,.2,1); }
+        .pub-header.is-over .pub-header-inner { background: rgba(17,18,21,.5); }
+        .pub-header.is-scrolled .pub-header-inner { height: 60px; }
+        .pub-header .pub-logo-dark { display: none !important; }
+        .pub-header .pub-logo-light { display: block !important; }
+        .pub-header .pub-cat { color: rgba(240,237,232,.86); }
+        .pub-header .pub-cat:hover, .pub-header .pub-cat.is-open, .pub-header .pub-cat.is-active { color: #fff; }
+        .pub-header .pub-cat-sale { color: #FF9AA3; }
+        .pub-header .pub-cat-sale:hover { color: #FFC2C8; }
+        .pub-header .pub-actions > .pub-icon-btn, .pub-header .pub-actions > * > .pub-icon-btn { color: #F0EDE8; }
+        .pub-header .pub-actions .pub-icon-btn:hover, .pub-header .pub-actions .pub-icon-btn.is-on { background: rgba(255,255,255,.12); }
+        .pub-header .pub-count { box-shadow: none; }
+        .pub-header .pub-cta, .pub-header.is-over .pub-cta { height: 42px; margin-left: 8px; background: #E8B84B; color: #16171B; box-shadow: none; backdrop-filter: none; }
+        .pub-header .pub-cta:hover { background: #F2C968; color: #16171B; }
+        .pub-header .pub-mega { top: calc(100% + 8px); left: 16px; right: 16px; max-width: 1320px; margin: 0 auto; border: 1px solid rgba(22,23,27,.08); border-radius: 24px; overflow: hidden; }
+        .pub-header .pub-mega::before { content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
         .pub-home .pub-main { padding-top: 36px !important; }
         @keyframes megaIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
         .pub-mega { animation: megaIn .3s cubic-bezier(.2,.7,.2,1) both !important; transform-origin: top; }
@@ -1109,6 +1130,11 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
           .pub-mobile-menu { top: 96px !important; }
           .pub-home .pub-main { padding-top: 32px !important; }
           .pub-header.is-scrolled .pub-header-inner { height: 64px; }
+          .pub-header, .pub-header.is-over, .pub-header.is-scrolled { padding: 0 10px; }
+          .pub-bar { margin: 0 -10px; }
+          .pub-header .pub-header-inner, .pub-header.is-scrolled .pub-header-inner { margin-top: 8px; height: 54px; padding: 0 6px 0 16px; }
+          .pub-main { padding-top: 104px; }
+          .pub-mobile-menu { top: 100px !important; }
         }
         @media (max-width: 600px) {
           .pub-hide-xs { display: none !important; }

@@ -472,6 +472,7 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLo
       )}
 
       <div className="hero-inner" ref={textRef}>
+        <Image src="/branschvinnare-2025.png" alt="Branschvinnare 2025" width={728} height={726} className="hero-award" />
         <div key={current} style={{ animation: 'fadeUp .5s ease', maxWidth: 760 }}>
           <p className="hero-label"><EditableText doc="home" path={`hero.${current}.label`} value={slide.label} /></p>
           <h1 className="hero-title"><EditableText doc="home" path={`hero.${current}.heading`} value={slide.heading} multiline /></h1>
@@ -1327,6 +1328,8 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .gold-text { background: linear-gradient(100deg, #F7D98B 0%, #E8B84B 45%, #B8862A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .hero-kb { animation: kenburns 9s ease-out forwards; transform-origin: 70% 50%; }
         @keyframes kenburns { from { transform: scale(1.12); } to { transform: scale(1); } }
+        .hero-award { position: absolute; right: 24px; bottom: 56px; width: 116px; height: auto; filter: drop-shadow(0 10px 24px rgba(0,0,0,.45)); }
+        @media (max-width: 760px) { .hero-award { display: none; } }
         .hero-stats { display: flex; gap: clamp(20px, 4vw, 48px); margin-top: 30px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.14); max-width: 560px; }
         .hero-stats strong { display: block; font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; letter-spacing: -.02em; color: #fff; }
         .hero-stats span { font-size: 12.5px; color: rgba(237,237,234,.7); }
