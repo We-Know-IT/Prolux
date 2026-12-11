@@ -483,15 +483,6 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLo
         </div>
       </div>
 
-      {total > 1 && (
-        <div className="hero-progress" role="tablist" aria-label="Bilder">
-          {Array.from({ length: total }).map((_, i) => (
-            <button key={i} role="tab" aria-selected={i === current} onClick={() => setCurrent(i)} aria-label={`Bild ${i + 1}`} className="hero-num">
-              {String(i + 1).padStart(2, '0')}
-            </button>
-          ))}
-        </div>
-      )}
     </section>
   )
 }
@@ -1309,14 +1300,6 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .hero-stats { display: flex; gap: clamp(20px, 4vw, 48px); margin-top: 40px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.14); max-width: 560px; }
         .hero-stats strong { display: block; font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; letter-spacing: -.02em; color: #fff; }
         .hero-stats span { font-size: 12.5px; color: rgba(237,237,234,.7); }
-        /* Slide counter: 01 02 03, the current one in white with a gold line. */
-        .hero-progress { position: absolute; left: 50%; transform: translateX(-50%); bottom: 22px; z-index: 4; display: flex; align-items: center; gap: 10px; }
-        .hero-num { display: inline-flex; align-items: center; gap: 0; min-height: 44px; padding: 0 8px; background: none; border: none; cursor: pointer; font-family: inherit;
-          font-size: 12px; font-weight: 600; letter-spacing: .18em; color: rgba(255,255,255,.6); transition: color .3s ease; }
-        .hero-num::after { content: ''; height: 1px; width: 0; margin-left: 0; background: #E8B84B; transition: width .5s cubic-bezier(.2,.7,.2,1), margin-left .5s cubic-bezier(.2,.7,.2,1); }
-        .hero-num:hover { color: #fff; }
-        .hero-num[aria-selected="true"] { color: #fff; }
-        .hero-num[aria-selected="true"]::after { width: 40px; margin-left: 12px; }
         .marquee { overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.07); background: var(--shop-deep); padding: 18px 0; }
         .marquee-track { display: flex; width: max-content; animation: marquee 38s linear infinite; }
         .marquee-track > span { display: flex; }
