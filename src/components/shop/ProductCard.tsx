@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { brandLabel } from '@/lib/brand-label'
 import { EQUIPMENT_CAT, EQUIPMENT_PATH } from '@/lib/equipment'
 import { Package, ShoppingCart, ArrowRight, Minus, Plus } from 'lucide-react'
 import Price from '@/components/shop/Price'
@@ -22,14 +23,7 @@ export interface CardProduct {
   stock_qty?: number | null
 }
 
-// One spelling per brand, however it was typed in admin ("PROLUXSHINE", "Prolux Shine" …).
-export function brandLabel(brand?: string | null) {
-  const b = (brand || '').trim()
-  if (!b || /^pro\s*lux\s*shine$/i.test(b)) return 'ProLux Shine'
-  if (/^frescura$/i.test(b)) return 'Frescura'
-  if (/^virtus$/i.test(b)) return 'Virtus'
-  return b
-}
+export { brandLabel } from '@/lib/brand-label'
 
 // Product card for the webshop (home page and Produkter): the can stands free
 // on a glow in the colour of its liquid,
@@ -85,6 +79,7 @@ export default function ProductCard({ p }: { p: CardProduct }) {
           {stock && <span className="pcard-stock" style={{ color: stock.color }}><i style={{ background: stock.color }} />{stock.label}</span>}
         </div>
         <Link href={href} className="pcard-name">{p.name}</Link>
+        <Link href={href} className="pcard-more" aria-label={`Läs mer om ${p.name}`}>Läs mer <ArrowRight size={13} strokeWidth={2.2} /></Link>
 
         <div className="pcard-foot">
           {onQuote ? (
@@ -102,7 +97,7 @@ export default function ProductCard({ p }: { p: CardProduct }) {
             </div>
           ) : cart.canAdd ? (
             <button type="button" onClick={add} aria-label={`Lägg ${p.name} i varukorgen`} className="pcard-add">
-              <ShoppingCart size={16} strokeWidth={2.2} /><span className="pcard-add-label">Köp</span>
+              <ShoppingCart size={15} strokeWidth={2.2} /><span className="pcard-add-label">Köp</span>
             </button>
           ) : cart.authUser ? (
             <Link href={href} aria-label={`Visa ${p.name}`} className="pcard-view"><ArrowRight size={16} /></Link>

@@ -7,6 +7,8 @@ import { Menu, X, ChevronRight, ShoppingCart, User, LogOut, Package, ChevronDown
 import { createClient } from '@/lib/supabase/client'
 import { EQUIPMENT_CAT, EQUIPMENT_PATH } from '@/lib/equipment'
 import { cutoutSrc } from '@/lib/cutout-src'
+import { byPopularity } from '@/lib/product-order'
+import { brandLabel } from '@/lib/brand-label'
 import { fmt } from '@/lib/utils'
 import { DEFAULT_CONTACT, ContactContent } from '@/lib/site-content'
 import { STOCK } from '@/lib/stock-images'
@@ -138,8 +140,8 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   const [peekCat, setPeekCat] = useState<string | null>(null)
   useEffect(() => {
     if (mega !== 'products' || megaProducts) return
-    createClient().from('products').select('id,name,brand,image_url,category_id').eq('active', true).order('sort_order')
-      .then(({ data }) => setMegaProducts((data as any[]) ?? []))
+    createClient().from('products').select('id,name,brand,image_url,category_id,badge,sort_order').eq('active', true)
+      .then(({ data }) => setMegaProducts(((data as any[]) ?? []).sort(byPopularity)))
   }, [mega, megaProducts])
   const closeMegaSoon = () => { if (megaTimer.current) clearTimeout(megaTimer.current); megaTimer.current = setTimeout(() => setMega(null), 160) }
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -569,7 +571,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                         {list.slice(0, 4).map(p => (
                           <Link key={p.id} href={`/produkter/${p.id}`} className="pub-mega-prod">
                             <span className="pub-mega-prod-img">{p.image_url && <img src={cutoutSrc(p.image_url)} alt="" loading="lazy" />}</span>
-                            <small>{p.brand}</small><b>{p.name}</b>
+                            <small>{brandLabel(p.brand)}</small><b>{p.name}</b>
                           </Link>
                         ))}
                         {megaProducts && list.length === 0 && <p className="pub-mega-empty">Inga produkter i kategorin just nu.</p>}

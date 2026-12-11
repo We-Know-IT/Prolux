@@ -1,6 +1,7 @@
 'use client'
 export const dynamic = 'force-dynamic'
 import { Suspense, useEffect, useState } from 'react'
+import { byPopularity } from '@/lib/product-order'
 import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { PublicShell, useLoginModal, usePublicCart } from '@/components/layout/PublicShell'
@@ -68,6 +69,7 @@ function ProductsContent() {
   if (sort === 'Lägsta pris') filtered = [...filtered].sort((a, b) => a.list_price - b.list_price)
   else if (sort === 'Högsta pris') filtered = [...filtered].sort((a, b) => b.list_price - a.list_price)
   else if (sort === 'Namn A–Ö') filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name, 'sv'))
+  else filtered = [...filtered].sort(byPopularity)
 
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE)
   const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)

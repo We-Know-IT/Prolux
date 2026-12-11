@@ -1,12 +1,13 @@
 'use client'
 import { cutoutSrc } from '@/lib/cutout-src'
+import { EQUIPMENT_CAT, EQUIPMENT_PATH } from '@/lib/equipment'
 export const dynamic = 'force-dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { PublicShell, usePublicCart, useLoginModal } from '@/components/layout/PublicShell'
 import { stockStatus } from '@/lib/stock'
-import { ShoppingCart, Truck, ShieldCheck, ChevronRight, Minus, Plus, Package, Clock, Check } from 'lucide-react'
+import { ShoppingCart, Truck, ShieldCheck, ChevronRight, Minus, Plus, Package, Clock, Check  , ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { popElement } from '@/lib/pop'
 import { flyToCart } from '@/lib/fly-to-cart'
@@ -160,6 +161,17 @@ function ProductDetailContent() {
 
             {/* Buy panel: price, stock, quantity, button and the promises, gathered in one frame. */}
             <div className="pd-buy">
+            {product.category_id === EQUIPMENT_CAT ? (
+              /* Car-wash hall equipment is sold on quote: no price, no cart. */
+              <div style={{ marginBottom: 22 }}>
+                <div style={{ fontSize: 22, fontWeight: 800, letterSpacing: '-.01em', color: 'var(--shop-text)', marginBottom: 6 }}>Säljs på offert</div>
+                <p style={{ margin: '0 0 18px', fontSize: 15, lineHeight: 1.6, color: 'var(--shop-text2)' }}>Skicka en förfrågan, så återkommer en säljare inom en arbetsdag med pris och leveranstid.</p>
+                <Link href={`${EQUIPMENT_PATH}?produkt=${encodeURIComponent(product.name)}#offert`}
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10, height: 52, background: '#E8B84B', color: '#0F1115', borderRadius: 8, fontWeight: 800, fontSize: 16, textDecoration: 'none' }}>
+                  Begär offert <ArrowRight size={18} />
+                </Link>
+              </div>
+            ) : (<>
             {/* Price + stock */}
             <div style={{ marginBottom: 24, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               <Price listPrice={product.list_price} size="lg" showListPrice />
@@ -195,6 +207,7 @@ function ProductDetailContent() {
                 </div>
               </div>
             )}
+            </>)}
 
             {/* Trust badges */}
             <div className="pd-trust">
@@ -270,7 +283,7 @@ function ProductDetailContent() {
         )}
       </div>
 
-      {canAdd && (
+      {canAdd && product.category_id !== EQUIPMENT_CAT && (
         <div className={`pd-bar${showBar ? ' is-on' : ''}`} aria-hidden={!showBar}>
           <div className="pd-bar-img">{product.image_url ? <img src={product.image_url} alt="" /> : <Package size={20} color="#8A8A85" strokeWidth={1} />}</div>
           <div className="pd-bar-name">{product.name}</div>
