@@ -7,7 +7,7 @@ import { Menu, X, ChevronRight, ShoppingCart, User, LogOut, Package, ChevronDown
 import { createClient } from '@/lib/supabase/client'
 import { EQUIPMENT_CAT, EQUIPMENT_PATH } from '@/lib/equipment'
 import { cutoutSrc } from '@/lib/cutout-src'
-import { CATEGORY_GROUPS, groupOfCategory, type CategoryGroupId } from '@/lib/category-groups'
+import { CATEGORY_GROUPS, CATEGORY_GROUP_ORDER, groupOfCategory, type CategoryGroupId } from '@/lib/category-groups'
 import { byPopularity } from '@/lib/product-order'
 import { brandLabel } from '@/lib/brand-label'
 import { fmt } from '@/lib/utils'
@@ -76,7 +76,8 @@ const S = {
 const NAV_MORE = [
   { href: '/guider',         label: 'Guider' },
   { href: '/foretagskund', label: 'Bli företagskund' },
-  { href: '/om-oss',         label: 'Om oss & kontakt' },
+  { href: '/om-oss',         label: 'Om oss' },
+  { href: '/om-oss#kontakta-oss', label: 'Kontakt' },
 ]
 const BRANDS = [
   { q: 'Frescura', logo: '/brands/frescura.svg', w: 150, h: 14, text: 'Rengöring och tvätt – biologiskt nedbrytbart, pH-balanserat.' },
@@ -96,6 +97,19 @@ const TONES = {
 } as const
 
 // Admins can edit the page's texts in place (see components/site-edit).
+// The same mouse tilt and light sweep as the product cards.
+function tiltCard(e: React.MouseEvent<HTMLElement>) {
+  const el = e.currentTarget, r = el.getBoundingClientRect()
+  const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
+  el.style.setProperty('--rx', `${(0.5 - y) * 5}deg`)
+  el.style.setProperty('--ry', `${(x - 0.5) * 6}deg`)
+  el.style.setProperty('--mx', `${x * 100}%`)
+  el.style.setProperty('--my', `${y * 100}%`)
+}
+function untiltCard(e: React.MouseEvent<HTMLElement>) {
+  e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg')
+}
+
 export function PublicShell({ children, tone = 'dark' }: { children: ReactNode; tone?: 'dark' | 'light' }) {
   return <SiteEditProvider><PublicShellInner tone={tone}>{children}</PublicShellInner></SiteEditProvider>
 }
@@ -105,6 +119,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   const router = useRouter()
   const [menuOpen, setMenuOpen]   = useState(false)
   const [scrolled, setScrolled]   = useState(false)
+  const [navHidden, setNavHidden] = useState(false)
   const [loginOpen, setLoginOpen] = useState(false)
   const [userDropOpen, setUserDropOpen] = useState(false)
   const [cartOpen, setCartOpen]   = useState(false)
@@ -243,7 +258,16 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   useEffect(() => { const t = setTimeout(restInd, 50); return () => clearTimeout(t) }, [pathname, restInd])
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
+    // The header slides away on the way down and comes back on the way up.
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      setScrolled(y > 40)
+      if (y < 120) setNavHidden(false)
+      else if (y > last + 6) setNavHidden(true)
+      else if (y < last - 6) setNavHidden(false)
+      last = y
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
@@ -369,6 +393,8 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   // Prices and the cart are for logged-in customers only.
   const canShop = isCustomer
   const canAdd = !!authUser
+  // Someone who already is a business customer needs no invitation to become one.
+  const isBusinessCustomer = !!customer && !isPrivate
 
   const addItem = useCallback((p: { id: string; name: string; brand: string; list_price: number; image_url: string | null; unit: string }, pl: string) => {
     if (!canAdd) { openLogin(); return }
@@ -470,7 +496,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
 
       {/* ── Header: a thin info bar, then one clean row – logo, the menu in
              the middle, and search, account, cart and the reseller button ── */}
-      <header className={`pub-header${scrolled ? ' is-scrolled' : ''}${pathname === '/' && !scrolled && !mega && !searchOpen && !menuOpen ? ' is-over' : ''}`}>
+      <header className={`pub-header${navHidden && !mega && !searchOpen && !menuOpen ? ' is-hidden' : ''}${scrolled ? ' is-scrolled' : ''}${pathname === '/' && !scrolled && !mega && !searchOpen && !menuOpen ? ' is-over' : ''}`}>
         <div className="pub-bar">
           <div className="pub-bar-inner">
             <span className={`pub-bar-usp${authUser ? '' : ' pub-hide-xs'}`}><Check size={13} /> <SiteText doc="shell" path="bar1" fallback="Fri frakt över 2 000 kr" /></span>
@@ -546,7 +572,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
           <div className="pub-mega" onMouseEnter={() => openMega(mega)} onMouseLeave={closeMegaSoon}>
             {mega === 'products' ? (() => {
               // Headings that have categories; within one, the first category with products is shown.
-              const groups = CATEGORY_GROUPS.filter(g => navCats.some(c => groupOfCategory(c.name) === g.id))
+              const groups = CATEGORY_GROUP_ORDER.map(id => CATEGORY_GROUPS.find(g => g.id === id)!).filter(g => navCats.some(c => groupOfCategory(c.name) === g.id))
               const group = groups.find(g => g.id === megaGroup) ?? groups[0]
               const cats = group ? navCats.filter(c => groupOfCategory(c.name) === group.id) : navCats
               const has = (id: string) => (megaProducts ?? []).some(p => p.category_id === id)
@@ -579,7 +605,11 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                     <div className="pub-mega-peek-grid" key={cat?.id}>
                       {list.slice(0, 4).map(p => (
                         <Link key={p.id} href={`/produkter/${p.id}`} className="pub-mega-prod">
-                          <span className="pub-mega-prod-img">{p.image_url && <img src={cutoutSrc(p.image_url)} alt="" loading="lazy" />}</span>
+                          <span className="pub-mega-prod-img">{p.image_url && <>
+                            <img src={cutoutSrc(p.image_url)} alt="" aria-hidden="true" loading="lazy" className="pub-mega-prod-glow" />
+                            <i className="pub-mega-prod-floor" aria-hidden="true" />
+                            <img src={cutoutSrc(p.image_url)} alt="" loading="lazy" className="pub-mega-prod-pic" />
+                          </>}</span>
                           <small>{brandLabel(p.brand)}</small><b>{p.name}</b>
                         </Link>
                       ))}
@@ -593,13 +623,13 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
             })() : (
               <div className="pub-mega-inner pub-mega-brands">
                 {BRANDS.map(b => (
-                  <Link key={b.q} href={`/produkter?q=${b.q}`} className="pub-brand-card">
+                  <Link key={b.q} href={`/produkter?q=${b.q}`} className="pub-brand-card" onMouseMove={tiltCard} onMouseLeave={untiltCard}>
                     <Image src={b.logo} alt={b.q} width={b.w * 2} height={b.h * 2} style={{ height: b.h * 1.6, width: 'auto' }} />
                     <span>{b.text}</span>
                     <span className="pub-brand-more">Se alla {b.q}-produkter <ArrowRight size={14} /></span>
                   </Link>
                 ))}
-                <Link href="/om-oss" className="pub-brand-card">
+                <Link href="/om-oss" className="pub-brand-card" onMouseMove={tiltCard} onMouseLeave={untiltCard}>
                   <Image src="/logo-dark.svg" alt="ProLux Shine" width={166} height={30} style={{ height: 28, width: 'auto' }} />
                   <span>Officiell distributör i Norden – personlig service och snabba leveranser.</span>
                   <span className="pub-brand-more">Om ProLux Shine <ArrowRight size={14} /></span>
@@ -626,7 +656,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
           <div className="pub-mm-title">Varumärken</div>
           {BRANDS.map(b => <Link key={b.q} href={`/produkter?q=${b.q}`} onClick={() => setMenuOpen(false)} className="pub-mm-link">{b.q} <ChevronRight size={16} /></Link>)}
           <div className="pub-mm-title">ProLux Shine</div>
-          {NAV_MORE.map(n => <Link key={n.href} href={n.href} onClick={() => setMenuOpen(false)} className="pub-mm-link">{n.label} <ChevronRight size={16} /></Link>)}
+          {NAV_MORE.filter(n => !(isBusinessCustomer && n.href === '/foretagskund')).map(n => <Link key={n.href} href={n.href} onClick={() => setMenuOpen(false)} className="pub-mm-link">{n.label} <ChevronRight size={16} /></Link>)}
           <a href={phoneHref} className="pub-mm-link"><span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Phone size={15} /> {contact.phone}</span></a>
           <div style={{ height: 12 }} />
           {authUser ? (
@@ -776,7 +806,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
 
       {/* ── Footer ─────────────────────────────────────────── */}
       <footer id="kontakt" className="pub-foot">
-        <div className="pub-foot-cta">
+        {!isBusinessCustomer && <div className="pub-foot-cta">
           <div>
             <p className="pub-foot-kicker"><SiteText doc="shell" path="footKicker" fallback="För företag" /></p>
             <h2 className="pub-foot-title"><SiteText doc="shell" path="footTitle" fallback="Handla till företagspris – upp till 40 % rabatt" /></h2>
@@ -785,7 +815,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
             <Link href="/foretagskund" className="pub-foot-btn is-gold"><SiteText doc="shell" path="footCta" fallback="Bli företagskund" /> <ArrowRight size={16} /></Link>
             <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className="pub-foot-btn"><Phone size={15} /> Ring oss</a>
           </div>
-        </div>
+        </div>}
 
         <div className="pub-foot-grid">
           <div className="pub-foot-brand">
@@ -809,7 +839,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
           <nav aria-label="ProLux Shine">
             <div className="pub-foot-head">ProLux Shine</div>
             <Link href="/om-oss">Om oss</Link>
-            <Link href="/foretagskund">Bli företagskund</Link>
+            {!isBusinessCustomer && <Link href="/foretagskund">Bli företagskund</Link>}
             <Link href="/guider">Guider & bilvårdstips</Link>
             <Link href="/om-oss#kontakta-oss">Kontakta oss</Link>
           </nav>
@@ -1028,27 +1058,39 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         /* Floating dark capsule: the menu sits in a rounded bar that hovers over the page */
         .pub-header, .pub-header.is-over, .pub-header.is-scrolled { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: none; box-shadow: none; pointer-events: none; padding: 0 16px; }
         .pub-header > * { pointer-events: auto; }
+        .pub-header { transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+        .pub-header.is-hidden { transform: translateY(-130%); }
+        @media (prefers-reduced-motion: reduce) { .pub-header { transition: none; } }
         .pub-bar { margin: 0 -16px; }
-        .pub-header .pub-header-inner { margin-top: 10px; height: 60px; padding: 0 9px 0 24px; gap: 16px; border-radius: 999px; background: rgba(17,18,21,.9); backdrop-filter: saturate(150%) blur(16px); -webkit-backdrop-filter: saturate(150%) blur(16px); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 14px 40px rgba(0,0,0,.32); transition: background .4s ease, margin-top .4s cubic-bezier(.2,.7,.2,1); }
-        .pub-header.is-over .pub-header-inner { background: rgba(17,18,21,.5); }
-        .pub-header.is-scrolled .pub-header-inner { height: 60px; }
+        .pub-header .pub-header-inner { max-width: 1800px; margin-top: 10px; height: 84px; padding: 0 14px 0 32px; gap: 20px; border-radius: 999px; background: rgba(38,41,48,.96); backdrop-filter: saturate(150%) blur(16px); -webkit-backdrop-filter: saturate(150%) blur(16px); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 14px 40px rgba(0,0,0,.32); transition: background .4s ease, margin-top .4s cubic-bezier(.2,.7,.2,1); }
+        .pub-header.is-over .pub-header-inner { background: rgba(38,41,48,.8); }
+        .pub-header.is-scrolled .pub-header-inner { height: 76px; }
+        .pub-header .pub-logo img { height: 40px !important; }
+        .pub-header .pub-cat { font-size: 17px; font-weight: 600; padding: 0 14px; }
+        .pub-header .pub-actions .pub-icon-btn { height: 46px; min-width: 46px; font-size: 15.5px; }
+        .pub-header .pub-actions .pub-icon-btn svg { width: 22px; height: 22px; }
+        @media (max-width: 1700px) { .pub-header .pub-header-inner { height: 80px; } .pub-header .pub-cat { font-size: 16px; padding: 0 9px; } .pub-header .pub-logo img { height: 36px !important; } .pub-header .pub-login-label { display: none; } .pub-header .pub-cta, .pub-header.is-over .pub-cta { height: 48px; padding: 0 20px; font-size: 15px; } }
+        @media (max-width: 1400px) { .pub-header .pub-header-inner, .pub-header.is-scrolled .pub-header-inner { height: 74px; padding: 0 10px 0 22px; gap: 12px; } .pub-header .pub-cat { font-size: 15px; padding: 0 7px; } .pub-header .pub-logo img { height: 32px !important; } .pub-header .pub-cta, .pub-header.is-over .pub-cta { height: 44px; padding: 0 16px; font-size: 14.5px; } }
+        @media (max-width: 1260px) { .pub-header .pub-cta { display: none; } }
+        @media (max-width: 1100px) { .pub-header .pub-cat { font-size: 14.5px; padding: 0 5px; } .pub-header .pub-header-inner { gap: 8px; } }
         .pub-header .pub-logo-dark { display: none !important; }
         .pub-header .pub-logo-light { display: block !important; }
-        .pub-header .pub-cat { color: rgba(240,237,232,.86); }
+        .pub-header .pub-cat { color: #F5F2EC; }
         .pub-header .pub-cat:hover, .pub-header .pub-cat.is-open, .pub-header .pub-cat.is-active { color: #fff; }
         .pub-header .pub-cat-sale { color: #FF9AA3; }
         .pub-header .pub-cat-sale:hover { color: #FFC2C8; }
         .pub-header .pub-actions .pub-icon-btn { color: #F0EDE8; border-radius: 999px; }
         .pub-header .pub-actions .pub-icon-btn:hover, .pub-header .pub-actions .pub-icon-btn.is-on { background: rgba(255,255,255,.12); }
         .pub-header .pub-count { box-shadow: none; }
-        .pub-header .pub-cta, .pub-header.is-over .pub-cta { height: 42px; margin-left: 8px; background: #E8B84B; color: #16171B; box-shadow: none; backdrop-filter: none; }
+        .pub-header .pub-cta, .pub-header.is-over .pub-cta { height: 52px; padding: 0 24px; font-size: 16px; font-weight: 700; margin-left: 8px; background: #E8B84B; color: #16171B; box-shadow: none; backdrop-filter: none; }
         .pub-header .pub-cta:hover { background: #F2C968; color: #16171B; }
-        .pub-header .pub-mega { top: calc(100% + 8px); left: 16px; right: 16px; max-width: 1320px; margin: 0 auto; border: 1px solid rgba(22,23,27,.08); border-radius: 24px; overflow: hidden; }
+        .pub-header .pub-mega { top: calc(100% + 8px); left: 16px; right: 16px; max-width: 1800px; margin: 0 auto; border: 1px solid rgba(22,23,27,.08); border-radius: 24px; overflow: hidden; }
         .pub-header .pub-mega::before { content: ''; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
         .pub-home .pub-main { padding-top: 36px !important; }
         @keyframes megaIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
         .pub-mega { animation: megaIn .3s cubic-bezier(.2,.7,.2,1) both !important; transform-origin: top; }
         .pub-mega-inner > * { animation: megaIn .45s cubic-bezier(.2,.7,.2,1) both; }
+        .pub-mega-inner > .pub-brand-card { animation-fill-mode: backwards; }
         .pub-mega-inner > *:nth-child(2) { animation-delay: .06s; }
         .pub-mega-inner > *:nth-child(3) { animation-delay: .12s; }
         .pub-mega-grid > *, .pub-mega-side > a { animation: megaIn .4s cubic-bezier(.2,.7,.2,1) both; }
@@ -1109,9 +1151,12 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-mega-peek .pub-mega-title span { color: #8B8E95; font-weight: 600; letter-spacing: .06em; }
         .pub-mega-peek-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; min-height: 212px; animation: fadeIn .2s ease; }
         .pub-mega-prod { display: flex; flex-direction: column; text-decoration: none; color: #16171B; min-width: 0; }
-        .pub-mega-prod-img { display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; margin-bottom: 10px; padding: 14px; border-radius: 8px; background: #F1EEE7; box-sizing: border-box; overflow: hidden; }
-        .pub-mega-prod-img img { width: 100%; height: 100%; min-height: 0; object-fit: contain; transition: transform .3s ease; }
-        .pub-mega-prod:hover .pub-mega-prod-img img { transform: scale(1.05); }
+        .pub-mega-prod-img { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; margin-bottom: 10px; border-radius: 8px; background: radial-gradient(75% 75% at 50% 45%, #fff 0%, #F2EFE9 100%); box-sizing: border-box; overflow: hidden; }
+        .pub-mega-prod-glow { position: absolute; z-index: -1; left: 12%; top: 14%; width: 76%; height: 76%; object-fit: contain; pointer-events: none; filter: blur(30px) saturate(2.1); opacity: .38; transform: scale(1.12); transition: opacity .35s ease; }
+        .pub-mega-prod-floor { position: absolute; z-index: -1; left: 22%; right: 22%; bottom: 6.5%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, rgba(30,32,37,.28), rgba(30,32,37,0)); }
+        .pub-mega-prod-pic { width: 80%; height: 80%; min-height: 0; object-fit: contain; transition: transform .35s ease; filter: drop-shadow(0 12px 14px rgba(0,0,0,.14)); }
+        .pub-mega-prod:hover .pub-mega-prod-pic { transform: scale(1.05) translateY(-2px); }
+        .pub-mega-prod:hover .pub-mega-prod-glow { opacity: .55; }
         .pub-mega-prod small { font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #8B8E95; }
         .pub-mega-prod b { font-size: 14px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .pub-mega-prod:hover b { text-decoration: underline; text-underline-offset: 3px; }
@@ -1127,6 +1172,14 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-mega-brands { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .pub-brand-card { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 24px; border-radius: 10px; background: #fff; border: 1px solid rgba(22,23,27,.08); text-decoration: none; color: #5E6168; font-size: 14px; line-height: 1.55; min-height: 150px; }
         .pub-brand-card:hover { border-color: rgba(232,184,75,.45); }
+        .pub-brand-card { position: relative; overflow: hidden; }
+        .pub-brand-card > * { position: relative; z-index: 1; }
+        @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+          .pub-brand-card { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s cubic-bezier(.2,.7,.2,1), border-color .25s ease, box-shadow .25s ease; }
+          .pub-brand-card:hover { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px); transition: transform .12s linear, border-color .25s ease, box-shadow .25s ease; box-shadow: 0 18px 36px -22px rgba(22,23,27,.35); }
+          .pub-brand-card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(232,184,75,.2), rgba(232,184,75,0) 55%); }
+          .pub-brand-card:hover::after { opacity: 1; }
+        }
         .pub-brand-more { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; color: #8A6410; font-weight: 700; font-size: 13px; }
         .pub-pill { display: inline-flex; align-items: center; gap: 7px; margin-left: 8px; padding: 7px 16px; border-radius: 999px; background: linear-gradient(#2A2A2F, #1B1B1F); border: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); color: #EDEDEA; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; font-family: inherit; }
         .pub-pill:hover { border-color: rgba(255,255,255,.3); }
@@ -1137,7 +1190,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-drop-item:hover { background: rgba(22,23,27,.05); }
         .pub-burger { display: none; }
         @media (max-width: 1180px) { .pub-hide-md { display: none !important; } .pub-mega-inner { grid-template-columns: 210px minmax(0, 1fr); gap: 32px; } .pub-mega-peek-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pub-mega-prod:nth-child(4) { display: none; } .pub-cat { padding: 0 8px; font-size: 14.5px; } }
-        .pub-main { padding-top: 112px; }
+        .pub-main { padding-top: 130px; }
         .pub-mobile-menu { position: fixed; top: 64px; left: 0; right: 0; bottom: 0; background: #FBFAF7; z-index: 199; padding: 16px 20px 40px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; animation: fadeIn .15s ease; }
         .pub-mm-title { font-size: 11px; font-weight: 800; color: #8A6410; text-transform: uppercase; letter-spacing: .12em; margin: 14px 4px 4px; }
         .pub-mm-link { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px; border-bottom: 1px solid rgba(22,23,27,.07); color: #16171B; font-size: 16px; font-weight: 500; text-decoration: none; }
@@ -1155,7 +1208,8 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
           .pub-header.is-scrolled .pub-header-inner { height: 64px; }
           .pub-header, .pub-header.is-over, .pub-header.is-scrolled { padding: 0 10px; }
           .pub-bar { margin: 0 -10px; }
-          .pub-header .pub-header-inner, .pub-header.is-scrolled .pub-header-inner { margin-top: 8px; height: 54px; padding: 0 6px 0 16px; }
+          .pub-header .pub-header-inner, .pub-header.is-scrolled .pub-header-inner { margin-top: 8px; height: 58px; padding: 0 8px 0 18px; }
+          .pub-header .pub-logo img { height: 30px !important; }
           .pub-main { padding-top: 104px; }
           .pub-mobile-menu { top: 100px !important; }
         }
