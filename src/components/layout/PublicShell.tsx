@@ -947,8 +947,8 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-foot-cta-btns > * { white-space: nowrap; }
         .pub-foot-btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 20px; border-radius: 8px; border: 1px solid rgba(255,255,255,.22); color: #F3F1EC; font-size: 15px; font-weight: 700; text-decoration: none; transition: background .2s, border-color .2s; }
         .pub-foot-btn:hover { border-color: rgba(255,255,255,.5); background: rgba(255,255,255,.05); }
-        .pub-foot-btn.is-gold { background: #E8B84B; border-color: #E8B84B; color: #111; }
-        .pub-foot-btn.is-gold:hover { filter: brightness(1.06); background: #E8B84B; }
+        .pub-foot-btn.is-gold { background: none; border-color: #E8B84B; border-radius: 999px; padding: 14px 26px; color: #E8B84B; font-weight: 600; transition: background .25s, color .25s; }
+        .pub-foot-btn.is-gold:hover { background: #E8B84B; color: #16171B; }
         .pub-foot-grid { max-width: 1320px; margin: 0 auto; padding: 52px 0 44px; display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.2fr; gap: 40px; }
         .pub-foot-brand p { font-size: 14px; color: rgba(243,241,236,.72); line-height: 1.75; max-width: 320px; margin: 18px 0 22px; }
         .pub-foot-brands { display: flex; align-items: center; gap: 18px; }

@@ -152,6 +152,8 @@ function EquipmentContent() {
         .eq-head-cta { display: flex; gap: 12px; flex-wrap: wrap; }
         .eq-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 24px; border-radius: 8px; border: 1px solid #E8B84B; background: #E8B84B; color: #16171B; font: inherit; font-size: 16px; font-weight: 800; text-decoration: none; cursor: pointer; white-space: nowrap; }
         .eq-btn:hover { filter: brightness(1.06); }
+        .eq-head-cta .eq-btn:not(.eq-btn-ghost) { border-radius: 999px; background: none; color: #E8B84B; font-weight: 600; padding: 0 28px; transition: background .25s, color .25s; }
+        .eq-head-cta .eq-btn:not(.eq-btn-ghost):hover { filter: none; background: #E8B84B; color: #16171B; }
         .eq-btn-ghost { background: none; border-color: var(--shop-line); color: var(--shop-text); font-weight: 600; }
         .eq-groups { margin-top: clamp(40px, 6vw, 80px); border-top: 1px solid var(--shop-line); }
         .eq-group { display: grid; grid-template-columns: 44px minmax(0, 4fr) minmax(0, 6fr) auto; gap: 20px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--shop-line); }

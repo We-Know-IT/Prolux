@@ -476,7 +476,7 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLo
           <p className="hero-label"><EditableText doc="home" path={`hero.${current}.label`} value={slide.label} /></p>
           <h1 className="hero-title"><EditableText doc="home" path={`hero.${current}.heading`} value={slide.heading} multiline /></h1>
           <p className="hero-sub"><EditableText doc="home" path={`hero.${current}.sub`} value={slide.sub} multiline /></p>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
             <Link href="/produkter" className="btn-gold"><SecText k="hero" f="cta" /> <ArrowRight size={17} /></Link>
             {!loggedIn && <Link href="/foretagskund" className="btn-ghost"><SecText k="hero" f="cta2" /></Link>}
           </div>
@@ -1377,12 +1377,15 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .hero-edit button.is-on { background: #E8B84B; border-color: #E8B84B; color: #16171B; }
         .hero-edit label { display: inline-flex; align-items: center; gap: 8px; }
         .hero-edit select { min-height: 40px; max-width: 260px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.22); background: #2A2D34; color: #F4F1EA; font: inherit; }
-        .btn-gold { display: inline-flex; align-items: center; gap: 10px; padding: 16px 26px; border-radius: 8px; background: #E8B84B; color: #16171B; font-size: 16px; font-weight: 800; text-decoration: none; box-shadow: 0 10px 28px rgba(232,184,75,.28); transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
-        .btn-gold:hover { filter: brightness(1.07); transform: translateY(-2px); box-shadow: 0 14px 34px rgba(232,184,75,.4); }
+        .btn-gold { display: inline-flex; align-items: center; gap: 10px; padding: 15px 28px; border-radius: 999px; border: 1px solid #E8B84B; background: rgba(15,17,21,.28); box-shadow: none; color: #E8B84B; font-size: 16px; font-weight: 600; text-decoration: none; transition: background .25s ease, color .25s ease; }
+        .btn-gold svg { transition: transform .25s ease; }
+        .btn-gold:hover { background: #E8B84B; color: #16171B; box-shadow: none; transform: none; }
+        .btn-gold:hover svg { transform: translateX(4px); }
         .btn-white { display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border-radius: 8px; background: #fff; color: #111; font-size: 16px; font-weight: 700; text-decoration: none; }
         .btn-white:hover { background: #E8B84B; }
-        .btn-ghost { display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border-radius: 4px; border: 1px solid rgba(255,255,255,.35); color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; }
-        .btn-ghost:hover { border-color: #fff; }
+        .btn-ghost { display: inline-flex; align-items: center; gap: 10px; margin-left: 10px; padding: 6px 0 5px; border: none; border-bottom: 1px solid rgba(240,237,232,.5); border-radius: 0; background: none; backdrop-filter: none; color: #F0EDE8; font-size: 16px; font-weight: 600; text-decoration: none; transition: border-color .2s, color .2s; }
+        .btn-ghost:hover { border-color: #E8B84B; color: #E8B84B; background: none; }
+        @media (max-width: 560px) { .btn-ghost { margin-left: 4px; } }
         /* The benefits are a slim dark strip that reads as the foot of the hero, not a band of its own. */
         .usp-band { background: #16171B; border-top: 1px solid rgba(255,255,255,.1); border-bottom: 1px solid rgba(255,255,255,.06); }
         .usp-grid { max-width: 1320px; margin: 0 auto; padding: 0 24px; display: grid; }
@@ -1476,7 +1479,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .rv.is-in :is(.pcard, .cat-tile, .guide-card, .spot):nth-child(4) { animation-delay: .24s; }
         .rv.is-in :is(.pcard, .cat-tile, .guide-card, .spot):nth-child(n+5) { animation-delay: .32s; }
         .finder { display: grid; grid-template-columns: 1fr 1.05fr; gap: 48px; align-items: center; padding: clamp(32px, 5vw, 64px); border-radius: 14px; background: var(--shop-surface); border: 1px solid var(--shop-line); }
-        .finder-btn { margin-top: 28px; border: none; cursor: pointer; font-family: inherit; }
+        .finder-btn { margin-top: 28px; cursor: pointer; font-family: inherit; }
         .finder-art { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; }
         .finder-step { display: grid; justify-items: center; text-align: center; text-decoration: none; color: var(--shop-text); }
         .finder-can { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 210px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.14); }

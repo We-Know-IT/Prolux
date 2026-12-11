@@ -106,10 +106,12 @@ function Content() {
         .rs-eyebrow { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #E8B84B; }
         .rs-h1 { font-family: var(--shop-heading); font-weight: 900; letter-spacing: -.04em; font-size: clamp(34px, 4.6vw, 58px); line-height: 1.08; font-weight: 700; margin: 0 0 18px; letter-spacing: -.01em; }
         .rs-lead { font-size: 17px; line-height: 1.7; color: rgba(240,237,232,.82); margin: 0 0 32px; max-width: 580px; }
-        .rs-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+        .rs-ctas { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
         .rs-btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 26px; border-radius: 40px; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; border: none; }
-        .rs-btn-gold { background: #E8B84B; color: #0F1115; }
-        .rs-btn-ghost { background: rgba(255,255,255,.08); color: #F0EDE8; border: 1px solid rgba(255,255,255,.25); }
+        .rs-btn-gold { background: none; border: 1px solid #E8B84B; color: #E8B84B; font-weight: 600; font-family: inherit; transition: background .25s, color .25s; }
+        .rs-btn-gold:hover { background: #E8B84B; color: #16171B; }
+        .rs-btn-ghost { margin-left: 10px; padding: 6px 0 5px; border-radius: 0; border-bottom: 1px solid rgba(240,237,232,.5); color: #F0EDE8; font-weight: 600; }
+        .rs-btn-ghost:hover { border-color: #E8B84B; color: #E8B84B; }
         .rs-brands { display: flex; flex-direction: column; align-items: center; gap: 28px; padding: 40px 28px; border-radius: 20px;
           background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); }
         .rs-brands-label { font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: rgba(240,237,232,.7); }
