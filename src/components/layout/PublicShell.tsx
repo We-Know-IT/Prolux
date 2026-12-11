@@ -7,6 +7,7 @@ import { Menu, X, ChevronRight, ShoppingCart, User, LogOut, Package, ChevronDown
 import { createClient } from '@/lib/supabase/client'
 import { EQUIPMENT_CAT, EQUIPMENT_PATH } from '@/lib/equipment'
 import { cutoutSrc } from '@/lib/cutout-src'
+import { CATEGORY_GROUPS, groupOfCategory, type CategoryGroupId } from '@/lib/category-groups'
 import { byPopularity } from '@/lib/product-order'
 import { brandLabel } from '@/lib/brand-label'
 import { fmt } from '@/lib/utils'
@@ -137,6 +138,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
   // The big menu shows a few products of the category the pointer is on.
   const [megaProducts, setMegaProducts] = useState<{ id: string; name: string; brand: string; image_url: string | null; category_id: string }[] | null>(null)
   const [peekCat, setPeekCat] = useState<string | null>(null)
+  const [megaGroup, setMegaGroup] = useState<CategoryGroupId | null>(null)
   useEffect(() => {
     if (mega !== 'products' || megaProducts) return
     createClient().from('products').select('id,name,brand,image_url,category_id,badge,sort_order').eq('active', true)
@@ -542,40 +544,53 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         )}
         {mega && (
           <div className="pub-mega" onMouseEnter={() => openMega(mega)} onMouseLeave={closeMegaSoon}>
-            {mega === 'products' ? (
-              <div className="pub-mega-inner">
-                <div className="pub-mega-cats">
-                  <div className="pub-mega-title">Kategorier</div>
-                  <div className="pub-mega-grid">
-                    <Link href="/produkter" className="pub-mega-link pub-mega-all">Alla produkter <ArrowRight size={15} /></Link>
-                    {hasSale && <Link href="/produkter?kampanj=1" className="pub-mega-link pub-mega-all" style={{ color: '#C62F3E' }}>Kampanjer <ArrowRight size={15} /></Link>}
-                    {navCats.map(c => (
-                      <Link key={c.id} href={`/produkter?kategori=${c.id}`} onClick={() => setActiveCat(c.id)} onMouseEnter={() => setPeekCat(c.id)} onFocus={() => setPeekCat(c.id)}
-                        className={`pub-mega-link${(peekCat ?? navCats[0]?.id) === c.id ? ' is-peek' : ''}`}>{c.name} <ChevronRight size={15} /></Link>
-                    ))}
+            {mega === 'products' ? (() => {
+              // Headings that have categories; within one, the first category with products is shown.
+              const groups = CATEGORY_GROUPS.filter(g => navCats.some(c => groupOfCategory(c.name) === g.id))
+              const group = groups.find(g => g.id === megaGroup) ?? groups[0]
+              const cats = group ? navCats.filter(c => groupOfCategory(c.name) === group.id) : navCats
+              const has = (id: string) => (megaProducts ?? []).some(p => p.category_id === id)
+              const cat = cats.find(c => c.id === peekCat) ?? cats.find(c => has(c.id)) ?? cats[0]
+              const list = cat ? (megaProducts ?? []).filter(p => p.category_id === cat.id) : []
+              return (
+              <div className="pub-mega-wrap">
+                <div className="pub-mega-tabs" role="tablist" aria-label="Produktområden">
+                  {groups.map(g => (
+                    <button key={g.id} type="button" role="tab" aria-selected={g.id === group?.id} className={`pub-mega-tab${g.id === group?.id ? ' is-on' : ''}`}
+                      onMouseEnter={() => { setMegaGroup(g.id); setPeekCat(null) }} onFocus={() => { setMegaGroup(g.id); setPeekCat(null) }} onClick={() => { setMegaGroup(g.id); setPeekCat(null) }}>{g.label}</button>
+                  ))}
+                  <span className="pub-mega-tabs-more">
+                    {hasSale && <Link href="/produkter?kampanj=1" style={{ color: '#C62F3E' }}>Kampanjer</Link>}
+                    <Link href="/produkter">Alla produkter <ArrowRight size={14} /></Link>
+                  </span>
+                </div>
+                <div className="pub-mega-inner">
+                  <div className="pub-mega-cats">
+                    <div className="pub-mega-title">{group?.label ?? 'Kategorier'}</div>
+                    <div className="pub-mega-grid">
+                      {cats.map(c => (
+                        <Link key={c.id} href={`/produkter?kategori=${c.id}`} onClick={() => setActiveCat(c.id)} onMouseEnter={() => setPeekCat(c.id)} onFocus={() => setPeekCat(c.id)}
+                          className={`pub-mega-link${cat?.id === c.id ? ' is-peek' : ''}`}>{c.name} <ChevronRight size={15} /></Link>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="pub-mega-peek">
+                    <div className="pub-mega-title">{cat ? cat.name : 'Produkter'}{list.length > 0 && <span> · {list.length} {list.length === 1 ? 'produkt' : 'produkter'}</span>}</div>
+                    <div className="pub-mega-peek-grid" key={cat?.id}>
+                      {list.slice(0, 4).map(p => (
+                        <Link key={p.id} href={`/produkter/${p.id}`} className="pub-mega-prod">
+                          <span className="pub-mega-prod-img">{p.image_url && <img src={cutoutSrc(p.image_url)} alt="" loading="lazy" />}</span>
+                          <small>{brandLabel(p.brand)}</small><b>{p.name}</b>
+                        </Link>
+                      ))}
+                      {megaProducts && list.length === 0 && <p className="pub-mega-empty">Inga produkter i kategorin just nu.</p>}
+                    </div>
+                    {cat && list.length > 4 && <Link href={`/produkter?kategori=${cat.id}`} className="pub-brand-more">Se alla i {cat.name} <ArrowRight size={14} /></Link>}
                   </div>
                 </div>
-                {(() => {
-                  const cat = navCats.find(c => c.id === peekCat) ?? navCats[0]
-                  const list = cat ? (megaProducts ?? []).filter(p => p.category_id === cat.id) : []
-                  return (
-                    <div className="pub-mega-peek">
-                      <div className="pub-mega-title">{cat ? cat.name : 'Produkter'}{list.length > 0 && <span> · {list.length} {list.length === 1 ? 'produkt' : 'produkter'}</span>}</div>
-                      <div className="pub-mega-peek-grid" key={cat?.id}>
-                        {list.slice(0, 4).map(p => (
-                          <Link key={p.id} href={`/produkter/${p.id}`} className="pub-mega-prod">
-                            <span className="pub-mega-prod-img">{p.image_url && <img src={cutoutSrc(p.image_url)} alt="" loading="lazy" />}</span>
-                            <small>{brandLabel(p.brand)}</small><b>{p.name}</b>
-                          </Link>
-                        ))}
-                        {megaProducts && list.length === 0 && <p className="pub-mega-empty">Inga produkter i kategorin just nu.</p>}
-                      </div>
-                      {cat && list.length > 4 && <Link href={`/produkter?kategori=${cat.id}`} className="pub-brand-more">Se alla i {cat.name} <ArrowRight size={14} /></Link>}
-                    </div>
-                  )
-                })()}
               </div>
-            ) : (
+              )
+            })() : (
               <div className="pub-mega-inner pub-mega-brands">
                 {BRANDS.map(b => (
                   <Link key={b.q} href={`/produkter?q=${b.q}`} className="pub-brand-card">
@@ -1072,6 +1087,15 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-mega { position: absolute; left: 0; right: 0; top: 100%; background: #FBFAF7; border-top: 1px solid rgba(22,23,27,.07); border-bottom: 1px solid rgba(22,23,27,.08); box-shadow: 0 30px 60px rgba(22,23,27,.18); animation: fadeIn .15s ease; }
         .pub-mega-inner { max-width: 1320px; margin: 0 auto; padding: 30px 24px 34px; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px; }
         .pub-mega-link.pub-mega-all { font-weight: 700; color: #16171B; } .pub-mega-link.pub-mega-all svg { opacity: 1; }
+        .pub-mega-tabs { display: flex; align-items: center; gap: 4px; max-width: 1320px; margin: 0 auto; padding: 14px 24px 0; border-bottom: 1px solid rgba(22,23,27,.09); }
+        .pub-mega-tab { position: relative; padding: 12px 16px 15px; background: none; border: none; font-family: inherit; font-size: 16px; font-weight: 600; color: #5E6168; cursor: pointer; white-space: nowrap; }
+        .pub-mega-tab::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: -1px; height: 2px; background: #A47712; transform: scaleX(0); transition: transform .25s cubic-bezier(.2,.7,.2,1); }
+        .pub-mega-tab:hover, .pub-mega-tab.is-on { color: #16171B; }
+        .pub-mega-tab.is-on::after { transform: scaleX(1); }
+        .pub-mega-tabs-more { margin-left: auto; display: inline-flex; align-items: center; gap: 22px; }
+        .pub-mega-tabs-more a { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 700; color: #16171B; text-decoration: none; }
+        .pub-mega-tabs-more a:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .pub-mega-wrap .pub-mega-inner { padding-top: 24px; }
         .pub-mega-title { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8A6410; margin-bottom: 14px; }
         .pub-mega-side { display: flex; flex-direction: column; }
         .pub-mega-big { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; font-size: 18px; font-weight: 700; color: #16171B; text-decoration: none; border-bottom: 1px solid rgba(22,23,27,.08); }
