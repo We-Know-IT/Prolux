@@ -545,16 +545,11 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
           <div className="pub-mega" onMouseEnter={() => openMega(mega)} onMouseLeave={closeMegaSoon}>
             {mega === 'products' ? (
               <div className="pub-mega-inner">
-                <div className="pub-mega-side">
-                  <div className="pub-mega-title">Handla</div>
-                  <Link href="/produkter" className="pub-mega-big">Alla produkter <ArrowRight size={16} /></Link>
-                  {hasSale && <Link href="/produkter?kampanj=1" className="pub-mega-big" style={{ color: '#C62F3E' }}>Kampanjer <ArrowRight size={16} /></Link>}
-                  <Link href="/aterforsaljare" className="pub-mega-big">Företagspriser <ArrowRight size={16} /></Link>
-                  <button type="button" onClick={openFinder} className="pub-mega-big pub-mega-finder"><span>Produktguiden</span> <ArrowRight size={16} /></button>
-                </div>
                 <div className="pub-mega-cats">
                   <div className="pub-mega-title">Kategorier</div>
                   <div className="pub-mega-grid">
+                    <Link href="/produkter" className="pub-mega-link pub-mega-all">Alla produkter <ArrowRight size={15} /></Link>
+                    {hasSale && <Link href="/produkter?kampanj=1" className="pub-mega-link pub-mega-all" style={{ color: '#C62F3E' }}>Kampanjer <ArrowRight size={15} /></Link>}
                     {navCats.map(c => (
                       <Link key={c.id} href={`/produkter?kategori=${c.id}`} onClick={() => setActiveCat(c.id)} onMouseEnter={() => setPeekCat(c.id)} onFocus={() => setPeekCat(c.id)}
                         className={`pub-mega-link${(peekCat ?? navCats[0]?.id) === c.id ? ' is-peek' : ''}`}>{c.name} <ChevronRight size={15} /></Link>
@@ -1055,7 +1050,8 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-searchpanel-tags a { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(22,23,27,.14); background: #fff; color: #2A2C31; text-decoration: none; }
         .pub-searchpanel-tags a:hover { border-color: #E8B84B; color: #000; }
         .pub-mega { position: absolute; left: 0; right: 0; top: 100%; background: #FBFAF7; border-top: 1px solid rgba(22,23,27,.07); border-bottom: 1px solid rgba(22,23,27,.08); box-shadow: 0 30px 60px rgba(22,23,27,.18); animation: fadeIn .15s ease; }
-        .pub-mega-inner { max-width: 1320px; margin: 0 auto; padding: 30px 24px 34px; display: grid; grid-template-columns: 220px 230px minmax(0, 1fr); gap: 40px; }
+        .pub-mega-inner { max-width: 1320px; margin: 0 auto; padding: 30px 24px 34px; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 48px; }
+        .pub-mega-link.pub-mega-all { font-weight: 700; color: #16171B; } .pub-mega-link.pub-mega-all svg { opacity: 1; }
         .pub-mega-title { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #8A6410; margin-bottom: 14px; }
         .pub-mega-side { display: flex; flex-direction: column; }
         .pub-mega-big { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; font-size: 18px; font-weight: 700; color: #16171B; text-decoration: none; border-bottom: 1px solid rgba(22,23,27,.08); }
@@ -1065,7 +1061,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-mega-link svg { opacity: 0; transition: opacity .15s, transform .15s; }
         .pub-mega-link.is-peek { color: #000; font-weight: 700; }
         .pub-mega-link.is-peek svg { opacity: 1; transform: translateX(2px); color: #A47712; }
-        .pub-mega-peek { min-width: 0; }
+        .pub-mega-peek { min-width: 0; max-width: 880px; }
         .pub-mega-peek .pub-mega-title span { color: #8B8E95; font-weight: 600; letter-spacing: .06em; }
         .pub-mega-peek-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; min-height: 212px; animation: fadeIn .2s ease; }
         .pub-mega-prod { display: flex; flex-direction: column; text-decoration: none; color: #16171B; min-width: 0; }
@@ -1096,7 +1092,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-drop-item { display: flex; align-items: center; gap: 9px; width: 100%; padding: 12px 16px; background: transparent; border: none; font-size: 14px; color: #16171B; cursor: pointer; text-align: left; text-decoration: none; font-family: inherit; box-sizing: border-box; }
         .pub-drop-item:hover { background: rgba(22,23,27,.05); }
         .pub-burger { display: none; }
-        @media (max-width: 1180px) { .pub-hide-md { display: none !important; } .pub-mega-inner { grid-template-columns: 180px 200px minmax(0, 1fr); gap: 28px; } .pub-mega-peek-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pub-mega-prod:nth-child(4) { display: none; } .pub-cat { padding: 0 8px; font-size: 14.5px; } }
+        @media (max-width: 1180px) { .pub-hide-md { display: none !important; } .pub-mega-inner { grid-template-columns: 210px minmax(0, 1fr); gap: 32px; } .pub-mega-peek-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pub-mega-prod:nth-child(4) { display: none; } .pub-cat { padding: 0 8px; font-size: 14.5px; } }
         .pub-main { padding-top: 112px; }
         .pub-mobile-menu { position: fixed; top: 64px; left: 0; right: 0; bottom: 0; background: #FBFAF7; z-index: 199; padding: 16px 20px 40px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; animation: fadeIn .15s ease; }
         .pub-mm-title { font-size: 11px; font-weight: 800; color: #8A6410; text-transform: uppercase; letter-spacing: .12em; margin: 14px 4px 4px; }
