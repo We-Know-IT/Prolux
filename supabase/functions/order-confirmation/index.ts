@@ -80,7 +80,7 @@ Deno.serve(async req => {
   const c = order.customers ?? {}
   if (!c.email) return json({ error: 'kunden saknar e-postadress' }, 400)
 
-  const { data: items } = await sb.from('order_items').select('product_name,qty,unit_price,total_price,delivery').eq('order_id', orderId)
+  const { data: items } = await sb.from('order_items').select('product_id,product_name,qty,unit_price,total_price,delivery').eq('order_id', orderId)
   const { data: config } = await sb.from('email_config').select('*').eq('id', 'default').maybeSingle()
   // The seller's name and e-mail, for questions.
   const { data: staff } = await sb.from('staff_members').select('email,full_name')
@@ -97,7 +97,22 @@ Deno.serve(async req => {
 
   const lines = items ?? []
   const fromCar = lines.some(l => l.delivery === 'car'), toShip = lines.some(l => l.delivery !== 'car')
+  // A small product picture on each row. Only absolute https pictures are used;
+  // a row without one gets an empty cell so the columns still line up.
+  const ids = [...new Set(lines.map(i => i.product_id).filter(Boolean))]
+  const pics = new Map<string, string>()
+  if (ids.length) {
+    const { data: prods } = await sb.from('products').select('id,image_url').in('id', ids)
+    for (const p of prods ?? []) if (/^https:\/\//i.test(p.image_url || '')) pics.set(String(p.id), p.image_url)
+  }
+  const pic = (i: any) => {
+    const src = pics.get(String(i.product_id))
+    return `<td width="64" style="padding:8px 12px 8px 0;border-bottom:1px solid #eee;width:64px">${src
+      ? `<img src="${esc(src)}" width="56" height="56" alt="" style="display:block;width:56px;height:56px;object-fit:contain;border-radius:8px;background:#F4F1EB">`
+      : ''}</td>`
+  }
   const rows = lines.map(i => `<tr>
+      ${pic(i)}
       <td style="padding:8px 0;border-bottom:1px solid #eee">${esc(i.product_name)}${i.delivery === 'car' ? '<br><span style="font-size:12px;color:#1F7A4D">Levererad på plats</span>' : ''}</td>
       <td style="padding:8px 12px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${i.qty} st</td>
       <td style="padding:8px 0;border-bottom:1px solid #eee;text-align:right;white-space:nowrap">${kr(i.total_price)}</td></tr>`).join('')

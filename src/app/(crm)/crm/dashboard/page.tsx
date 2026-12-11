@@ -185,15 +185,6 @@ export default function CrmDashboardPage() {
         </p>
       </div>
 
-      {/* My budget this month: what each salesperson sees first. Admins
-          without a budget of their own see the company's. */}
-      {meLoaded && (!isAdmin || myBudget > 0) && (
-        <BudgetCard title="Din budget" budget={myBudget} sold={soldAll[myKey] || 0} ym={{ year, month }} company={companyTotal} />
-      )}
-      {meLoaded && isAdmin && myBudget <= 0 && (
-        <BudgetCard title="Bolagets budget" budget={companyTotal.budget} sold={companyTotal.sold} ym={{ year, month }} setupHref="/admin/budget" />
-      )}
-
       {/* Primary CTA */}
       <Link href="/crm/orders" style={{ width: '100%', padding: '20px 24px', background: 'linear-gradient(135deg, #E8B84B 0%, #F5CC6A 50%, #D4A33C 100%)', borderRadius: 12, marginBottom: 12, display: 'flex', alignItems: 'center', gap: 16, textDecoration: 'none', boxShadow: '0 2px 20px rgba(232,184,75,.28), 0 1px 0 rgba(255,255,255,.2) inset' }}>
         <div style={{ width: 44, height: 44, background: 'rgba(0,0,0,.15)', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
@@ -349,7 +340,17 @@ export default function CrmDashboardPage() {
         </div>
       </div>
 
-      {/* Team budget (admins); each salesperson sees their own card at the top */}
+      {/* My budget this month: placed below the day's work (order,
+          to do, customers) so the overview does not open with budget. Admins
+          without a budget of their own see the company's. */}
+      {meLoaded && (!isAdmin || myBudget > 0) && (
+        <BudgetCard title="Din budget" budget={myBudget} sold={soldAll[myKey] || 0} ym={{ year, month }} company={companyTotal} />
+      )}
+      {meLoaded && isAdmin && myBudget <= 0 && (
+        <BudgetCard title="Bolagets budget" budget={companyTotal.budget} sold={companyTotal.sold} ym={{ year, month }} setupHref="/admin/budget" />
+      )}
+
+      {/* Team budget (admins); each salesperson sees their own card just above */}
       {isAdmin && <div style={{ ...glass, padding: '20px 24px', marginBottom: 24 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

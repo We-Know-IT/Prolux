@@ -45,6 +45,9 @@ export default function AdminDashboard() {
   const [activities, setActivities] = useState<any[]>([])
   const [chartPeriod, setChartPeriod] = useState<'week' | 'month'>('week')
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  // Won deals from the last month, for the revenue chart (sales without an order).
+  const [chartDeals, setChartDeals] = useState<{ id: string; value: number | null; updated_at: string }[]>([])
+  const [chartEmpty, setChartEmpty] = useState(false)
 
   const now   = new Date()
   const year  = now.getFullYear()
@@ -60,6 +63,8 @@ export default function AdminDashboard() {
       .then(({ data }) => setCompanyBudget(Number(data?.budget) || 0))
     sb.from('manual_sales').select('salesperson,year,month,amount').eq('year', year).eq('month', month)
       .then(({ data }) => setManualSold(manualFor(data ?? [], { year, month })))
+    sb.from('deals').select('id,value,updated_at').eq('stage', 'Vunnen').gte('updated_at', new Date(Date.now() - 31 * 864e5).toISOString())
+      .then(({ data }) => setChartDeals((data as any[]) ?? []))
     Promise.all([
       sb.from('orders').select('*,customers(company,contact_name)').order('created_at', { ascending: false }),
       sb.from('products').select('*').order('sort_order'),
@@ -89,7 +94,7 @@ export default function AdminDashboard() {
   useEffect(() => { loadData() }, [])
   useLiveRefresh(['orders', 'products', 'customers', 'deals', 'sales_budgets', 'company_budgets', 'manual_sales', 'reminders', 'activities'], loadData)
 
-  useEffect(() => { drawChart() }, [orders, chartPeriod])
+  useEffect(() => { drawChart() }, [orders, chartDeals, chartPeriod])
 
   function drawChart() {
     const canvas = canvasRef.current
@@ -110,6 +115,14 @@ export default function AdminDashboard() {
       const d = o.created_at?.slice(0, 10)
       if (d && d in buckets) buckets[d] += o.subtotal || 0
     })
+    // Won deals count as sales too, on the day they were won, unless an order
+    // is linked to them (then the order already carries the amount).
+    const linked = new Set(orders.filter(o => isLiveOrder(o.status)).map(o => (o as any).deal_id).filter(Boolean))
+    chartDeals.filter(d => !linked.has(d.id)).forEach(d => {
+      const day = d.updated_at?.slice(0, 10)
+      if (day && day in buckets) buckets[day] += d.value || 0
+    })
+    setChartEmpty(Object.values(buckets).every(v => !v))
 
     const vals = Object.values(buckets)
     const max  = Math.max(...vals, 1)
@@ -126,7 +139,7 @@ export default function AdminDashboard() {
       ctx.fillStyle = 'rgba(78,85,102,.8)'
       ctx.font = '10px Inter'
       ctx.textAlign = 'right'
-      ctx.fillText(fmt(max - (max / 4) * i), padL - 6, y + 4)
+      if (max > 1) ctx.fillText(fmt(max - (max / 4) * i), padL - 6, y + 4)
     }
     vals.forEach((v, i) => {
       const x  = padL + i * ((W - padL - 10) / days)
@@ -277,7 +290,14 @@ export default function AdminDashboard() {
               ))}
             </div>
           </div>
-          <canvas ref={canvasRef} style={{ display: 'block', width: '100%' }} />
+          <div style={{ position: 'relative' }}>
+            <canvas ref={canvasRef} style={{ display: 'block', width: '100%' }} />
+            {chartEmpty && (
+              <div style={{ position: 'absolute', inset: '0 0 30px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, color: 'var(--text2)', pointerEvents: 'none', textAlign: 'center', padding: '0 20px' }}>
+                Inga ordrar eller vunna affärer de senaste {chartPeriod === 'week' ? '7' : '30'} dagarna
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Team budget widget */}
