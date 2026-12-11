@@ -54,6 +54,6 @@ export async function cutout(input: Buffer): Promise<Buffer> {
       }
     }
   }
-  return sharp(px, { raw: { width: w, height: h, channels: 4 } }).trim({ threshold: 1 }).png({ compressionLevel: 9, palette: false }).toBuffer()
-    .catch(() => sharp(px, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer())
+  return sharp(px, { raw: { width: w, height: h, channels: 4 } }).trim({ threshold: 1 }).webp({ quality: 84, alphaQuality: 92, effort: 4 }).toBuffer()
+    .catch(() => sharp(px, { raw: { width: w, height: h, channels: 4 } }).webp({ quality: 84 }).toBuffer())
 }

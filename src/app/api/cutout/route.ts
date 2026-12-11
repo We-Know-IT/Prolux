@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
     if (src.length > 12 * 1024 * 1024) return NextResponse.redirect(u, 302)
     const png = await cutout(src)
     return new NextResponse(new Uint8Array(png), {
-      headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400, s-maxage=2592000, stale-while-revalidate=604800' },
+      headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=604800, s-maxage=2592000, stale-while-revalidate=604800' },
     })
   } catch {
     return NextResponse.redirect(u, 302)   // show the original rather than nothing

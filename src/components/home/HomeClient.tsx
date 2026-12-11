@@ -12,7 +12,7 @@ import { fmt, formatDate } from '@/lib/utils'
 import { DEFAULT_FAQ, DEFAULT_HERO_STATS, DEFAULT_SECTIONS, DEFAULT_HOME, DEFAULT_TRUST, DEFAULT_PROMO, DEFAULT_TEAM, DEFAULT_GUIDES, TAG_COLORS, HomeContent as SiteHomeContent, GuidesContent } from '@/lib/site-content'
 import { useSiteContent, useIsEditingSite, useSiteUpdater, EditableText, EditableImage } from '@/components/site-edit/SiteEdit'
 import {
-  ArrowRight, ChevronRight, Package, Sparkles, Droplets, CircleDot, Gem, Plus, X,
+  ArrowRight, ChevronRight, Package, Plus, X,
   ShoppingCart, ShoppingBag, ExternalLink, User, Lock, Save, Check, ClipboardList, RefreshCw
 } from 'lucide-react'
 import type { User as SupaUser } from '@supabase/supabase-js'
@@ -430,6 +430,11 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
   const picked = pickedId ? allProducts.find(p => String(p.id) === pickedId && p.image_url) : null
   const withImage = featured.filter(p => p?.image_url)
   const hp = picked || (withImage.length ? withImage[current % withImage.length] : null)
+  // Fetch every slide's product picture up front, so the change of slide never waits for one.
+  const heroPics = [...withImage.slice(0, 3), ...(picked ? [picked] : [])].map(p => cutoutSrc(p.image_url)).join('|')
+  useEffect(() => {
+    heroPics.split('|').filter(Boolean).forEach(src => { const im = new window.Image(); im.src = src })
+  }, [heroPics])
 
   // Parallax: the picture moves at a third of the scroll speed and the text
   // fades out a little as the hero leaves the screen.
@@ -986,6 +991,11 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
   // items are hidden from visitors but stay editable in edit mode.
   const trust = (siteHome.trust ?? DEFAULT_TRUST).map((t, at) => ({ ...t, at })).filter(t => editingSite || t.title.trim())
   const promo = siteHome.promo ?? DEFAULT_PROMO
+  // Produktguiden shows a real routine: the best product with a picture from each step's category.
+  const routine = ([['tvatt', 'Tvätta'], ['falg', 'Fälgar'], ['polish', 'Skydda']] as const).map(([cat, step]) => {
+    const p = products.filter(x => x.category_id === cat && x.image_url).sort((x, y) => Number(y.badge === 'top') - Number(x.badge === 'top'))[0]
+    return p ? { step, p } : null
+  }).filter((r): r is { step: 'Tvätta' | 'Fälgar' | 'Skydda'; p: any } => !!r)
   const team = siteHome.team ?? DEFAULT_TEAM
   const faq = (siteHome.faq ?? DEFAULT_FAQ).map((f, at) => ({ ...f, at })).filter(f => editingSite || f.q.trim())
   const [openFaq, setOpenFaq] = useState<number | null>(0)
@@ -1118,18 +1128,21 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
                 <p className="eyebrow"><SecText k="finder" f="eyebrow" /></p>
                 <h2 className="sec-title"><SecText k="finder" f="title" /></h2>
                 <p className="sec-lead" style={{ marginTop: 18 }}><SecText k="finder" f="lead" multiline /></p>
-                <button type="button" onClick={openFinder} className="finder-btn"><Sparkles size={18} /> <SecText k="finder" f="cta" /> <ArrowRight size={17} /></button>
+                <button type="button" onClick={openFinder} className="btn-gold finder-btn"><SecText k="finder" f="cta" /> <ArrowRight size={17} /></button>
               </div>
-              <div className="finder-art" aria-hidden>
-                <div className="finder-chip c1"><span><Droplets size={18} /></span>Tvätta bilen</div>
-                <div className="finder-chip c2"><span><CircleDot size={18} /></span>Fälgar & däck</div>
-                <div className="finder-chip c3"><span><Gem size={18} /></span>Polera & skydda</div>
-                <div className="finder-card">
-                  <small>Din rutin</small>
-                  <b>1 · Förtvätt</b><b>2 · Schampo</b><b>3 · Glans & skydd</b>
-                  <i>Lägg hela rutinen i varukorgen</i>
+              {/* A real routine from the range: one product per step, standing on the floor. */}
+              {routine.length > 0 && (
+                <div className="finder-art">
+                  {routine.map((r, i) => (
+                    <Link key={r.p.id} href={`/produkter/${r.p.id}`} className="finder-step">
+                      <span className="finder-can"><img src={cutoutSrc(r.p.image_url)} alt="" loading="lazy" /></span>
+                      <span className="finder-no">{i + 1}</span>
+                      <span className="finder-what">{r.step}</span>
+                      <span className="finder-name">{r.p.name}</span>
+                    </Link>
+                  ))}
                 </div>
-              </div>
+              )}
             </div>
           </section>
       </>
@@ -1533,26 +1546,20 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .rv.is-in :is(.pcard, .cat-tile, .guide-card, .spot):nth-child(3) { animation-delay: .16s; }
         .rv.is-in :is(.pcard, .cat-tile, .guide-card, .spot):nth-child(4) { animation-delay: .24s; }
         .rv.is-in :is(.pcard, .cat-tile, .guide-card, .spot):nth-child(n+5) { animation-delay: .32s; }
-        .finder { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; padding: clamp(36px, 5vw, 64px); border-radius: 24px; overflow: hidden; background: radial-gradient(120% 140% at 100% 0%, #3A3020 0%, #24262B 45%, #1E2025 100%); border: 1px solid rgba(232,184,75,.22); }
-        .finder::before { content: ''; position: absolute; width: 520px; height: 520px; right: -140px; top: -200px; background: radial-gradient(circle, rgba(232,184,75,.28), rgba(232,184,75,0) 65%); pointer-events: none; animation: finderGlow 7s ease-in-out infinite alternate; }
-        @keyframes finderGlow { to { transform: translate(-60px, 60px) scale(1.15); } }
-        .finder-text { position: relative; z-index: 1; }
-        .finder-btn { margin-top: 28px; display: inline-flex; align-items: center; gap: 10px; padding: 17px 26px; border-radius: 999px; border: none; background: linear-gradient(135deg, #F7D98B, #E8B84B 55%, #C99628); color: #111; font-size: 16px; font-weight: 800; cursor: pointer; font-family: inherit; box-shadow: 0 14px 34px rgba(232,184,75,.28); transition: transform .2s ease, box-shadow .2s ease; }
-        .finder-btn:hover { transform: translateY(-2px); box-shadow: 0 20px 44px rgba(232,184,75,.38); }
-        .finder-art { position: relative; height: 320px; z-index: 1; }
-        .finder-chip { position: absolute; display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px 10px 10px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(10px); color: #F3F1EC; font-size: 14.5px; font-weight: 600; white-space: nowrap; animation: finderFloat 6s ease-in-out infinite; }
-        .finder-chip span { width: 34px; height: 34px; border-radius: 50%; background: rgba(232,184,75,.2); color: #E8B84B; display: flex; align-items: center; justify-content: center; }
-        .finder-chip.c1 { left: 0; top: 18px; }
-        .finder-chip.c2 { left: 22%; top: 112px; animation-delay: -2s; }
-        .finder-chip.c3 { left: 4%; top: 210px; animation-delay: -4s; }
-        @keyframes finderFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        .finder-card { position: absolute; right: 0; top: 40px; width: 250px; padding: 22px; border-radius: 18px; background: #FBFAF7; color: #16171B; box-shadow: 0 30px 70px rgba(0,0,0,.45); display: flex; flex-direction: column; gap: 10px; transform: rotate(3deg); animation: finderFloat 7s ease-in-out infinite; animation-delay: -1s; }
-        .finder-card small { font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #8A6410; }
-        .finder-card b { font-size: 15px; font-weight: 700; padding: 10px 12px; border-radius: 10px; background: #F1EDE5; }
-        .finder-card i { font-style: normal; margin-top: 4px; padding: 11px 12px; border-radius: 999px; background: #16171B; color: #fff; font-size: 13px; font-weight: 700; text-align: center; }
-        @media (max-width: 900px) { .finder { grid-template-columns: 1fr; } .finder-art { height: 290px; } .finder-card { width: 220px; } }
-        @media (max-width: 480px) { .finder-chip.c2 { left: 8%; } .finder-card { right: -10px; top: 70px; width: 200px; } }
-        @media (prefers-reduced-motion: reduce) { .finder::before, .finder-chip, .finder-card { animation: none; } }
+        .finder { display: grid; grid-template-columns: 1fr 1.05fr; gap: 48px; align-items: center; padding: clamp(32px, 5vw, 64px); border-radius: 14px; background: var(--shop-surface); border: 1px solid var(--shop-line); }
+        .finder-btn { margin-top: 28px; border: none; cursor: pointer; font-family: inherit; }
+        .finder-art { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; }
+        .finder-step { display: grid; justify-items: center; text-align: center; text-decoration: none; color: var(--shop-text); }
+        .finder-can { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 210px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.14); }
+        .finder-can img { max-width: 78%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 16px 14px rgba(0,0,0,.45)); transition: transform .3s ease; }
+        .finder-step:hover .finder-can img { transform: translateY(-6px); }
+        .finder-no { margin-top: 16px; font-size: 12px; font-weight: 700; letter-spacing: .14em; color: var(--shop-text2); font-variant-numeric: tabular-nums; }
+        .finder-no::before { content: '0'; }
+        .finder-what { margin-top: 2px; font-size: 17px; font-weight: 700; }
+        .finder-name { margin-top: 4px; font-size: 12.5px; line-height: 1.4; color: var(--shop-text2); max-width: 16ch; }
+        @media (max-width: 900px) { .finder { grid-template-columns: 1fr; gap: 36px; } }
+        @media (max-width: 480px) { .finder-can { height: 130px; } .finder-what { font-size: 14.5px; } .finder-name { font-size: 11.5px; } }
+        @media (prefers-reduced-motion: reduce) { .finder-can img { transition: none; } }
         .le-x { position: absolute; top: 8px; right: 8px; z-index: 25; width: 28px; height: 28px; border-radius: 50%; border: none; background: #E05252; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
         .le-add { align-self: center; justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; margin: 8px; border-radius: 999px; border: 1px dashed rgba(232,184,75,.9); background: rgba(17,20,24,.85); color: #E8B84B; font-size: 13px; font-weight: 700; cursor: pointer; font-family: system-ui, sans-serif; white-space: nowrap; }
         .le-add:hover { background: #E8B84B; color: #111; }
