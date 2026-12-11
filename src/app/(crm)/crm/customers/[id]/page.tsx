@@ -246,6 +246,12 @@ export default function CustomerDetailPage() {
   // Derived stats
   const sold           = orders.filter(o => !NOT_SOLD.includes(o.status))
   const openCarts      = orders.filter(o => o.status === 'draft' || o.status === 'quote')
+  // Kundens påbörjade varukorg: nya produkter läggs i den i stället för i en ny.
+  const openCart       = orders.filter(o => o.status === 'draft').sort((a, b) => (a.created_at < b.created_at ? 1 : -1))[0]
+  const sellHref = (productName?: string) => {
+    const prod = productName ? `&product=${encodeURIComponent(productName)}` : ''
+    return openCart ? `/crm/orders?edit=${openCart.id}${prod}` : `/crm/orders?customer=${customer.id}${prod}`
+  }
   // Orders (placed or cancelled) and quotes, shown apart. A quote that became
   // an order is listed under both (migration 0026 remembers it was a quote).
   const placed         = orders.filter(o => o.status !== 'draft' && o.status !== 'quote')
@@ -423,8 +429,8 @@ export default function CustomerDetailPage() {
                 <RefreshCw size={13} /> Sälj igen
               </button>
             )}
-            <button onClick={() => router.push(`/crm/orders?customer=${customer.id}`)} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', background: 'var(--gold)', border: 'none', borderRadius: 7, color: '#111', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
-              <Plus size={13} /> Ny order
+            <button onClick={() => router.push(sellHref())} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', background: 'var(--gold)', border: 'none', borderRadius: 7, color: '#111', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}>
+              {openCart ? <><ShoppingCart size={13} /> Fortsätt varukorg #{openCart.order_nr}</> : <><Plus size={13} /> Ny order</>}
             </button>
           </div>
         </div>
@@ -573,12 +579,12 @@ export default function CustomerDetailPage() {
             {/* Recent orders */}
             <div>
               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginBottom: 12 }}>Senaste ordrar</div>
-              {orders.length > 0 ? (
+              {placed.length > 0 ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {orders.slice(0, 4).map(o => orderRow(o))}
-                  {orders.length > 4 && (
+                  {placed.slice(0, 4).map(o => orderRow(o))}
+                  {placed.length > 4 && (
                     <button onClick={() => setTab('orders')} style={{ padding: '9px 0', background: 'transparent', border: '1px solid var(--line)', borderRadius: 8, color: 'var(--text2)', fontSize: 12, cursor: 'pointer' }}>
-                      Visa alla {orders.length} ordrar →
+                      Visa alla {placed.length} ordrar →
                     </button>
                   )}
                 </div>
@@ -602,12 +608,12 @@ export default function CustomerDetailPage() {
               <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--text)', marginBottom: 12 }}>Senaste köp</div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 10, marginBottom: recommendations.length > 0 ? 16 : 0 }}>
                 {recentBuys.slice(0, 8).map(p => (
-                  <Link key={p.id} href={`/crm/orders?customer=${customer.id}&product=${encodeURIComponent(p.name)}`} title={`Sälj ${p.name} igen`}
+                  <Link key={p.id} href={sellHref(p.name)} title={openCart ? `Lägg ${p.name} i varukorg #${openCart.order_nr}` : `Sälj ${p.name} igen`}
                     style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: 10, background: 'var(--bg4)', border: '1px solid var(--line)', borderRadius: 12, textDecoration: 'none' }}>
                     <ProductPic src={productImages[p.id]} size={96} />
                     <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)', textAlign: 'center', lineHeight: 1.3 }}>{p.name}</span>
                     <span style={{ fontSize: 11, color: 'var(--text2)' }}>{p.qty} st · {formatDate(p.last)}</span>
-                    <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--gold)' }}>+ Sälj igen</span>
+                    <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--gold)' }}>{openCart ? '+ Lägg i varukorgen' : '+ Sälj igen'}</span>
                   </Link>
                 ))}
               </div>
@@ -618,11 +624,11 @@ export default function CustomerDetailPage() {
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 10 }}>
                     {recommendations.map(rec => (
-                      <Link key={rec} href={`/crm/orders?customer=${customer.id}&product=${encodeURIComponent(rec)}`} title={`Sälj ${rec}`}
+                      <Link key={rec} href={sellHref(rec)} title={openCart ? `Lägg ${rec} i varukorg #${openCart.order_nr}` : `Sälj ${rec}`}
                         style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: 10, background: 'rgba(232,184,75,.05)', border: '1px solid rgba(232,184,75,.18)', borderRadius: 12, textDecoration: 'none' }}>
                         <ProductPic src={imageByName[rec]} size={96} />
                         <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text)', textAlign: 'center', lineHeight: 1.3 }}>{rec}</span>
-                        <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--gold)' }}>+ Sälj</span>
+                        <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--gold)' }}>{openCart ? '+ Lägg i varukorgen' : '+ Sälj'}</span>
                       </Link>
                     ))}
                   </div>

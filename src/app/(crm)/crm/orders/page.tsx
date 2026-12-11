@@ -1,5 +1,5 @@
 'use client'
-import { Fragment, useEffect, useState, useRef } from 'react'
+import React, { Fragment, useEffect, useState, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { Product, Customer, Category, CartItem, Order, OrderItem, OrderStatus, ORDER_STATUS_LABEL, DISCOUNT } from '@/types'
@@ -28,6 +28,10 @@ const supabase = createClient()
 type View = 'new' | 'confirm' | 'history'
 
 // Stand-in product for a line typed in by hand; saved with product_id null.
+// Kryssrutor i kassan: 44 px träffyta för iPad.
+const pickBox: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'center', width: 44, height: 44, cursor: 'pointer' }
+const pickInput: React.CSSProperties = { width: 20, height: 20, accentColor: '#E8B84B', cursor: 'pointer' }
+
 function manualProduct(name: string, price: number): Product {
   return { id: `manual-${crypto.randomUUID()}`, name, sku: '', brand: '', unit: 'st', list_price: price, image_url: null, stock_qty: null, active: true } as unknown as Product
 }
@@ -70,7 +74,7 @@ export default function CrmOrdersPage() {
   // Per cart line: handed over from the car, or shipped from the warehouse.
   // Units per line handed over from the car (-1 = all of them); the rest is shipped.
   const [carQty, setCarQty]               = useState<Record<string, number>>({})
-  const fromCar = (i: CartItem) => { const v = carQty[i.product.id] ?? 0; return v < 0 ? i.qty : Math.min(i.qty, v) }
+  const fromCar = (i: CartItem) => { const v = carQty[i.product.id] ?? -1; return v < 0 ? i.qty : Math.min(i.qty, v) }
   const toShip  = (i: CartItem) => i.qty - fromCar(i)
   // A draft or quote being edited; saving updates it instead of creating a new order.
   const [editingOrder, setEditingOrder]   = useState<{ id: string; order_nr: number; status: string } | null>(null)
@@ -186,7 +190,17 @@ export default function CrmOrdersPage() {
       if (!data) { showToast('Ordern hittades inte'); return }
       if (reorderId) { openForEdit(data, true); return }
       if (data.status !== 'draft' && data.status !== 'quote') { setView('history'); showToast(`#${data.order_nr} är redan en order`); return }
-      openForEdit(data)
+      openForEdit(data).then(() => {
+        // ?product= (från kundkortet): lägg produkten i den öppnade varukorgen.
+        const name = searchParams.get('product')
+        const prod = name && data.status === 'draft' ? products.find(p => p.name.toLowerCase() === name.toLowerCase()) : null
+        if (!prod) return
+        const pl = customers.find(c => c.id === data.customer_id)?.price_list_id || 'Standard'
+        setCart(items => items.some(i => i.product.id === prod.id)
+          ? items.map(i => i.product.id === prod.id ? { ...i, qty: i.qty + 1 } : i)
+          : [...items, { product: prod, qty: 1, unitPrice: custPrice(prod.list_price, pl) }])
+        showToast(`${prod.name} tillagd i varukorg #${data.order_nr}`)
+      })
     })
   }, [loading, customers, editKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -301,6 +315,19 @@ export default function CrmOrdersPage() {
   function setManualPrice(id: string, v: string) {
     const price = Math.max(0, Math.round(Number(v.replace(/\s/g, '').replace(',', '.')) || 0))
     setCart(items => items.map(i => i.product.id === id ? { ...i, unitPrice: price, product: { ...i.product, list_price: price } } : i))
+  }
+
+  // Kassan: markera flera rader och ta bort dem på en gång.
+  const [picked, setPicked] = useState<string[]>([])
+  const pickedInCart = picked.filter(id => cart.some(i => i.product.id === id))
+  function togglePicked(id: string) { setPicked(p => p.includes(id) ? p.filter(x => x !== id) : [...p, id]) }
+  function removePicked() {
+    const ids = pickedInCart
+    if (ids.length === 0) return
+    if (!confirm(`Ta bort ${ids.length} ${ids.length === 1 ? 'rad' : 'rader'} från varukorgen?`)) return
+    setCart(items => items.filter(i => !ids.includes(i.product.id)))
+    setLineDisc(d => { const n = { ...d }; ids.forEach(id => delete n[id]); return n })
+    setPicked([])
   }
 
   function removeLine(productId: string) {
@@ -611,7 +638,7 @@ export default function CrmOrdersPage() {
         const price = Number(it.unit_price)
         const line: CartItem = { product: manualProduct(it.product_name, price), qty: it.qty, unitPrice: price, manual: true }
         lines.push(line)
-        if (it.delivery === 'car') from[line.product.id] = it.qty
+        from[line.product.id] = it.delivery === 'car' ? it.qty : 0
         continue
       }
       const product = products.find(p => p.id === it.product_id)
@@ -626,7 +653,7 @@ export default function CrmOrdersPage() {
       const same = lines.find(l => l.product.id === product.id)
       if (same) same.qty += it.qty
       else lines.push({ product, qty: it.qty, unitPrice })
-      if (it.delivery === 'car') from[product.id] = (from[product.id] ?? 0) + it.qty
+      from[product.id] = (from[product.id] ?? 0) + (it.delivery === 'car' ? it.qty : 0)
     }
     if (copy && lines.length === 0) { showToast('Produkterna i ordern finns inte längre'); return }
     setSelectedCustomer(customer)
@@ -965,10 +992,29 @@ export default function CrmOrdersPage() {
 
       {/* Kassan: lines, discounts and totals first */}
       <div style={{ ...card, padding: 0, overflow: 'hidden' }}>
+        {pickedInCart.length > 0 && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '10px 14px', borderBottom: '1px solid var(--border)', background: 'rgba(224,82,82,.08)' }}>
+            <span style={{ fontSize: 14, color: 'var(--text)', fontWeight: 600 }}>{pickedInCart.length} {pickedInCart.length === 1 ? 'rad vald' : 'rader valda'}</span>
+            <button type="button" onClick={removePicked}
+              style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 40, padding: '0 16px', borderRadius: 8, border: 'none', background: 'var(--red)', color: '#fff', fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
+              <Trash2 size={15} /> Ta bort valda
+            </button>
+            <button type="button" onClick={() => setPicked([])}
+              style={{ minHeight: 40, padding: '0 14px', borderRadius: 8, border: '1px solid var(--border)', background: 'transparent', color: 'var(--text)', fontSize: 14, cursor: 'pointer' }}>
+              Avmarkera
+            </button>
+          </div>
+        )}
         <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', minWidth: 720, borderCollapse: 'collapse', fontSize: 13 }}>
+        <table style={{ width: '100%', minWidth: 760, borderCollapse: 'collapse', fontSize: 13 }}>
           <thead>
             <tr style={{ borderBottom: '1px solid var(--border)' }}>
+              <th style={{ padding: '6px 0 6px 8px', width: 44 }}>
+                <label style={pickBox} title="Markera alla">
+                  <input type="checkbox" aria-label="Markera alla rader" checked={cart.length > 0 && pickedInCart.length === cart.length}
+                    onChange={e => setPicked(e.target.checked ? cart.map(i => i.product.id) : [])} style={pickInput} />
+                </label>
+              </th>
               {['Produkt', 'Leverans', 'Antal', 'Rabatt', 'À-pris', 'Summa', ''].map((h, i) => (
                 <th key={i} style={{ padding: '12px 14px', textAlign: 'left', color: 'var(--text2)', fontWeight: 600, fontSize: 11, textTransform: 'uppercase', letterSpacing: '.05em' }}>{h}</th>
               ))}
@@ -979,7 +1025,12 @@ export default function CrmOrdersPage() {
               const price = linePrice(i)
               const hasDiscount = price < i.product.list_price
               return (
-                <tr key={i.product.id} style={{ borderBottom: '1px solid var(--border2)' }}>
+                <tr key={i.product.id} style={{ borderBottom: '1px solid var(--border2)', background: picked.includes(i.product.id) ? 'rgba(224,82,82,.06)' : undefined }}>
+                  <td style={{ padding: '6px 0 6px 8px' }}>
+                    <label style={pickBox}>
+                      <input type="checkbox" aria-label={`Markera ${i.product.name}`} checked={picked.includes(i.product.id)} onChange={() => togglePicked(i.product.id)} style={pickInput} />
+                    </label>
+                  </td>
                   <td style={{ padding: '12px 14px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                       {i.manual ? <Thumb p={i.product} size={60} /> : (
@@ -1067,7 +1118,7 @@ export default function CrmOrdersPage() {
               )
             })}
             {cart.length === 0 && (
-              <tr><td colSpan={7} style={{ padding: 30, textAlign: 'center', color: 'var(--text2)' }}>Varukorgen är tom. <button onClick={() => setView('new')} style={{ background: 'none', border: 'none', color: 'var(--gold)', cursor: 'pointer', fontSize: 13 }}>Lägg till produkter</button></td></tr>
+              <tr><td colSpan={8} style={{ padding: 30, textAlign: 'center', color: 'var(--text2)' }}>Varukorgen är tom. <button onClick={() => setView('new')} style={{ background: 'none', border: 'none', color: 'var(--gold)', cursor: 'pointer', fontSize: 13 }}>Lägg till produkter</button></td></tr>
             )}
           </tbody>
         </table>
