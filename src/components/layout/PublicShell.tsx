@@ -92,7 +92,7 @@ export const FREE_SHIPPING_FROM = 2000
 const TONES = {
   // Graphite rather than near-black: warmer and lighter, so the white product
   // stages and the gold stand out without the page feeling like a black hole.
-  dark:  { '--shop-bg': '#1E2025', '--shop-surface': '#282B31', '--shop-surface2': '#33363D', '--shop-deep': '#16171B', '--shop-line': 'rgba(255,255,255,.10)', '--shop-text': '#F3F1EC', '--shop-text2': '#B9BBC1', '--shop-accent': '#E8B84B', '--shop-sale': '#FF5C6B' },
+  dark:  { '--shop-bg': '#272A31', '--shop-surface': '#32353D', '--shop-surface2': '#3D4149', '--shop-deep': '#16171B', '--shop-line': 'rgba(255,255,255,.10)', '--shop-text': '#F3F1EC', '--shop-text2': '#B9BBC1', '--shop-accent': '#E8B84B', '--shop-sale': '#FF5C6B' },
   light: { '--shop-bg': '#e8e4dc', '--shop-surface': '#ffffff', '--shop-surface2': '#F5F3EE', '--shop-deep': '#1E2025', '--shop-line': 'rgba(0,0,0,.08)', '--shop-text': '#111111', '--shop-text2': '#666666', '--shop-accent': '#C9971A', '--shop-sale': '#C0392B' },
 } as const
 

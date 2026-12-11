@@ -293,7 +293,7 @@ input, select, textarea, button { font-family: inherit; }
   padding: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.14); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
 .pcard:hover { transform: translateY(-4px); border-color: rgba(232,184,75,.7); box-shadow: 0 18px 40px rgba(0,0,0,.22), 0 0 0 1px rgba(232,184,75,.35); }
 .pcard-stage { position: relative; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1;
-  background: radial-gradient(70% 60% at 50% 42%, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 100%), var(--shop-stage, #1A1C21);
+  background: radial-gradient(70% 60% at 50% 42%, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 100%), var(--shop-stage, #24272D);
   border-radius: 8px; overflow: hidden; isolation: isolate; }
 /* The can stands free: a blurred copy of the picture glows in the liquid's colour,
    and a soft shadow puts it on the floor. */
