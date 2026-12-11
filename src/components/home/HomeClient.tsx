@@ -942,6 +942,8 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
   // items are hidden from visitors but stay editable in edit mode.
   const trust = (siteHome.trust ?? DEFAULT_TRUST).map((t, at) => ({ ...t, at })).filter(t => editingSite || t.title.trim())
   const promo = siteHome.promo ?? DEFAULT_PROMO
+  // The campaign block names the products that are on campaign right now.
+  const saleProducts = products.filter(p => p.badge === 'sale' && p.image_url).slice(0, 3)
   // Produktguiden shows a real routine: the best product with a picture from each step's category.
   const routine = ([['tvatt', 'Tvätta'], ['falg', 'Fälgar'], ['polish', 'Skydda']] as const).map(([cat, step]) => {
     const p = products.filter(x => x.category_id === cat && x.image_url).sort((x, y) => Number(y.badge === 'top') - Number(x.badge === 'top'))[0]
@@ -1108,13 +1110,22 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
                 {promo.image_url
                   ? <img src={promo.image_url} alt="" />
                   : <div className="promo-graphic"><Image src="/brands/virtus.svg" alt="" width={120} height={124} style={{ height: '46%', width: 'auto', opacity: .9 }} /></div>}
-                <span className="promo-tape">{promo.label} · {promo.label} · {promo.label} · {promo.label} · {promo.label}</span>
                 <EditableImage doc="home" path="promo.image_url" bucket="hero-images" />
               </div>
               <div className="promo-text">
                 <p className="hero-label"><EditableText doc="home" path="promo.label" value={promo.label} /></p>
                 <h2 className="sec-title"><EditableText doc="home" path="promo.heading" value={promo.heading} /></h2>
-                <p className="sec-lead" style={{ margin: '16px 0 26px' }}><EditableText doc="home" path="promo.sub" value={promo.sub} multiline /></p>
+                <p className="sec-lead" style={{ margin: '16px 0 24px' }}><EditableText doc="home" path="promo.sub" value={promo.sub} multiline /></p>
+                {saleProducts.length > 0 && (
+                  <div className="promo-items">
+                    {saleProducts.map(p => (
+                      <Link key={p.id} href={`/produkter/${p.id}`} className="promo-item">
+                        <span className="promo-item-img"><img src={cutoutSrc(p.image_url)} alt="" loading="lazy" /></span>
+                        <span><small>{brandLabel(p.brand)}</small><b>{p.name}</b></span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
                 <Link href={promo.ctaHref || '/produkter?kampanj=1'} className="btn-white"><EditableText doc="home" path="promo.ctaLabel" value={promo.ctaLabel} /> <ArrowRight size={17} /></Link>
               </div>
             </div>
@@ -1502,8 +1513,13 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .promo-img { position: relative; min-height: 380px; overflow: hidden; background: var(--shop-bg); }
         .promo-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
         .promo-graphic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(70% 80% at 40% 40%, rgba(232,184,75,.28) 0%, rgba(232,184,75,.06) 45%, var(--shop-bg) 80%), repeating-linear-gradient(135deg, rgba(255,255,255,.025) 0 2px, transparent 2px 14px); }
-        .promo-tape { position: absolute; left: -12%; right: -12%; bottom: 34px; transform: rotate(-6deg); background: repeating-linear-gradient(90deg, #E8B84B 0 34px, #111 34px 40px); color: #111; font-size: 13px; font-weight: 900; letter-spacing: .3em; text-transform: uppercase; white-space: nowrap; overflow: hidden; padding: 9px 0; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,.4); }
-        .promo-tape { background: #E8B84B; }
+        .promo-items { display: grid; gap: 0; width: 100%; margin: 0 0 28px; border-top: 1px solid var(--shop-line); }
+        .promo-item { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid var(--shop-line); text-decoration: none; color: var(--shop-text); }
+        .promo-item-img { flex: 0 0 44px; height: 48px; display: flex; align-items: center; justify-content: center; }
+        .promo-item-img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .promo-item small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--shop-text3); }
+        .promo-item b { display: block; font-size: 15px; font-weight: 600; }
+        .promo-item:hover b { text-decoration: underline; text-underline-offset: 3px; }
         .promo-text { padding: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
         .guide-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
         .guide-card { display: flex; flex-direction: column; background: var(--shop-surface); border: 1px solid rgba(255,255,255,.08); border-radius: 8px; overflow: hidden; text-decoration: none; transition: border-color .2s, transform .2s; }
