@@ -406,7 +406,7 @@ const HERO_TEXT = [
   { label: 'Fälg & Exteriör', heading: 'Rena fälgar.\nKlara resultat.', sub: 'Starka rengöringsmedel formulerade för professionella biltvättar och detailingföretag.' },
 ]
 
-function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured = [], allProducts = [] }: { openLogin: () => void; loggedIn?: boolean; heroImages: string[]; heroText: typeof HERO_TEXT; paused?: boolean; featured?: any[]; allProducts?: any[] }) {
+function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLogin: () => void; loggedIn?: boolean; heroImages: string[]; heroText: typeof HERO_TEXT; paused?: boolean }) {
   // The figures under the text are edited with the page; empty ones are hidden from visitors.
   const editing = useIsEditingSite()
   const stats = (useSiteContent<SiteHomeContent>('home', DEFAULT_HOME).heroStats ?? DEFAULT_HERO_STATS).map((st, at) => ({ ...st, at })).filter(st => editing || st.value.trim())
@@ -423,31 +423,10 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
   }, [total, paused])
 
   const slide = heroText[current]
-  // One best seller per slide stands on the right, glowing in its liquid's colour.
-  // An admin can pick the product per slide in Redigera sida; otherwise a best seller is shown.
-  const update = useSiteUpdater()
-  const pickedId = String((slide as { product_id?: string })?.product_id || '')
-  const picked = pickedId ? allProducts.find(p => String(p.id) === pickedId && p.image_url) : null
-  const withImage = featured.filter(p => p?.image_url)
-  const hp = picked || (withImage.length ? withImage[current % withImage.length] : null)
-  // Until the products have arrived the hero already stands as the dark scene, so the
-  // page does not jump from the full photo to the scene a moment after it opens.
-  const [waited, setWaited] = useState(false)
-  useEffect(() => { const t = setTimeout(() => setWaited(true), 4000); return () => clearTimeout(t) }, [])
-  const scene = !!hp || (allProducts.length === 0 && !waited)
-  // The product steps in whole, once its picture is there (not the name tag first and the can later).
-  const [readyId, setReadyId] = useState<string | null>(null)
-  // Fetch every slide's product picture up front, so the change of slide never waits for one.
-  const heroPics = [...withImage.slice(0, 3), ...(picked ? [picked] : [])].map(p => cutoutSrc(p.image_url)).join('|')
-  useEffect(() => {
-    heroPics.split('|').filter(Boolean).forEach(src => { const im = new window.Image(); im.src = src })
-  }, [heroPics])
-
   // Parallax: the picture moves at a third of the scroll speed and the text
   // fades out a little as the hero leaves the screen.
   const layerRef = useRef<HTMLDivElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
-  const canRef = useRef<HTMLSpanElement>(null)
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let raf = 0
@@ -459,21 +438,12 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
         if (textRef.current) { textRef.current.style.transform = `translate3d(0, ${y * 0.12}px, 0)`; textRef.current.style.opacity = String(Math.max(0, 1 - y / 700)) }
       })
     }
-    // The product leans a few pixels towards the mouse (pointer devices only).
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    const onMove = (e: MouseEvent) => {
-      const el = canRef.current; if (!el) return
-      const x = e.clientX / window.innerWidth - 0.5, y = e.clientY / window.innerHeight - 0.5
-      el.style.setProperty('--px', `${(x * 18).toFixed(1)}px`); el.style.setProperty('--py', `${(y * 12).toFixed(1)}px`)
-      el.style.setProperty('--ry', `${(x * 7).toFixed(2)}deg`); el.style.setProperty('--rx', `${(-y * 5).toFixed(2)}deg`)
-    }
-    if (fine) window.addEventListener('mousemove', onMove, { passive: true })
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('mousemove', onMove); cancelAnimationFrame(raf) }
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf) }
   }, [])
 
   return (
-    <section className={`hero${scene ? ' hero--prod' : ''}`}>
+    <section className="hero">
       {/* Background images – smooth crossfade, all always mounted; the layer
           drifts slower than the page when scrolling (parallax). */}
       <div ref={layerRef} className="hero-layer">
@@ -492,23 +462,14 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
       <div style={{ position: 'absolute', inset: 0, zIndex: 2, background: 'linear-gradient(90deg, rgba(24,26,30,.88) 0%, rgba(24,26,30,.62) 40%, rgba(24,26,30,.12) 72%, rgba(24,26,30,0) 100%)' }} />
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 160, zIndex: 2, background: 'linear-gradient(to top, rgba(22,23,27,.55), transparent)' }} />
 
-      {/* Redigera sida: choose which slide to edit and which product stands in it. */}
-      {editing && (
+      {/* Redigera sida: choose which slide to edit. */}
+      {editing && total > 1 && (
         <div className="hero-edit">
-          {total > 1 && <span className="hero-edit-tabs">{Array.from({ length: total }).map((_, i) => (
+          <span className="hero-edit-tabs">{Array.from({ length: total }).map((_, i) => (
             <button key={i} type="button" className={i === current ? 'is-on' : ''} onClick={() => setCurrent(i)}>Bild {i + 1}</button>
-          ))}</span>}
-          <label>Produkt i bilden
-            <select value={pickedId} onChange={e => update?.('home', `hero.${current}.product_id`, e.target.value)}>
-              <option value="">Automatiskt (storsäljare)</option>
-              {allProducts.filter(p => p.image_url).map(p => <option key={p.id} value={String(p.id)}>{p.name}</option>)}
-            </select>
-          </label>
+          ))}</span>
         </div>
       )}
-
-      {/* Desktop, with a product: a clean dark showroom on the right for the can to stand in. */}
-      {scene && <div className="hero-stage" aria-hidden="true" />}
 
       <div className="hero-inner" ref={textRef}>
         <div key={current} style={{ animation: 'fadeUp .5s ease', maxWidth: 760 }}>
@@ -530,26 +491,6 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
             </div>
           )}
         </div>
-        {/* Holds the product's place while it is on its way, so the text does not move. */}
-        {scene && !hp && <div className="hero-prod" aria-hidden="true" />}
-        {hp && (
-          <Link key={hp.id} href={`/produkter/${hp.id}`} className={`hero-prod${readyId === String(hp.id) ? ' is-ready' : ''}`} aria-label={hp.name}>
-            <span className="hero-prod-can" ref={canRef}>
-              <span className="hero-prod-float">
-                <img src={cutoutSrc(hp.image_url)} alt="" aria-hidden="true" className="hero-prod-glow" />
-                <img src={cutoutSrc(hp.image_url)} alt="" className="hero-prod-img" onLoad={() => setReadyId(String(hp.id))} onError={() => setReadyId(String(hp.id))}
-                  ref={el => { if (el?.complete && readyId !== String(hp.id)) setReadyId(String(hp.id)) }} />
-                {/* A band of light that passes over the product, cut to its shape. */}
-                <span className="hero-prod-shine" aria-hidden="true" style={{ WebkitMaskImage: `url("${cutoutSrc(hp.image_url)}")`, maskImage: `url("${cutoutSrc(hp.image_url)}")` }} />
-                <img src={cutoutSrc(hp.image_url)} alt="" aria-hidden="true" className="hero-prod-mirror" />
-              </span>
-            </span>
-            <span className="hero-prod-tag">
-              <span><small>{brandLabel(hp.brand)}</small><b>{hp.name}</b></span>
-              <i><ArrowRight size={16} /></i>
-            </span>
-          </Link>
-        )}
       </div>
 
     </section>
@@ -1356,7 +1297,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
   return (
     <>
       {/* ── HERO – image slider ── */}
-      <HeroSlider openLogin={openLogin} loggedIn={!!authUser} heroImages={siteHome.hero.map(h => h.image_url)} heroText={siteHome.hero} paused={editingSite} allProducts={products} featured={[...products].sort((a, b) => Number(b.badge === 'top') - Number(a.badge === 'top') || (a.sort_order ?? 0) - (b.sort_order ?? 0)).slice(0, 3)} />
+      <HeroSlider openLogin={openLogin} loggedIn={!!authUser} heroImages={siteHome.hero.map(h => h.image_url)} heroText={siteHome.hero} paused={editingSite} />
 
       <PageBuilder blocks={blocks} labels={SECTION_LABELS} products={products} />
 
@@ -1427,46 +1368,6 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .hero-edit select { min-height: 40px; max-width: 260px; padding: 0 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.22); background: #2A2D34; color: #F4F1EA; font: inherit; }
         .btn-gold { display: inline-flex; align-items: center; gap: 10px; padding: 16px 26px; border-radius: 8px; background: #E8B84B; color: #16171B; font-size: 16px; font-weight: 800; text-decoration: none; box-shadow: 0 10px 28px rgba(232,184,75,.28); transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
         .btn-gold:hover { filter: brightness(1.07); transform: translateY(-2px); box-shadow: 0 14px 34px rgba(232,184,75,.4); }
-        /* The hero's product: a best seller on the right, glowing in its liquid's colour. Desktop only. */
-        .hero-prod { display: none; }
-        @media (min-width: 1100px) {
-          .hero-inner { justify-content: space-between; gap: 40px; }
-          .hero-prod { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 clamp(300px, 27vw, 400px); margin-right: 3%; text-decoration: none; }
-          .hero-prod-can { position: relative; display: block; width: 100%; isolation: isolate; transform: perspective(1100px) translate3d(var(--px, 0px), var(--py, 0px), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
-          .hero-prod-float { position: relative; display: block; }
-          .hero-prod-shine { position: absolute; inset: 0; pointer-events: none; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;
-            background: linear-gradient(108deg, rgba(255,255,255,0) 42%, rgba(255,255,255,.5) 50%, rgba(255,255,255,0) 58%) no-repeat; background-size: 260% 100%; background-position: 130% 0; mix-blend-mode: soft-light; opacity: 0; }
-          .hero-prod-img { position: relative; display: block; width: 100%; max-height: 52vh; object-fit: contain; filter: drop-shadow(0 30px 34px rgba(0,0,0,.6)); }
-          .hero-prod-glow { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: blur(70px) saturate(2.2) brightness(1.2); opacity: .75; transform: scale(1.45); }
-          .hero-prod-mirror { position: absolute; z-index: -1; left: 0; top: 100%; width: 100%; max-height: 52vh; object-fit: contain; margin-top: -3%; pointer-events: none; transform: scaleY(-1); opacity: .3; filter: blur(1.5px);
-            -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), rgba(0,0,0,0) 34%); mask-image: linear-gradient(to top, rgba(0,0,0,.9), rgba(0,0,0,0) 34%); }
-          /* Clean scene: the photo is only a faint texture behind the text; the right half is a dark showroom with a floor. */
-          /* See-through, so the page's faceted pattern carries on behind the scene. */
-          .hero--prod { background: transparent; }
-          /* The slide's photo stays in view behind the text and fades out into the scene on the right. */
-          .hero--prod .hero-layer { opacity: .62; filter: grayscale(.15); -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 40%, rgba(0,0,0,0) 68%); mask-image: linear-gradient(90deg, #000 0%, #000 40%, rgba(0,0,0,0) 68%); }
-          .hero-stage { position: absolute; z-index: 2; top: 0; bottom: 0; right: 0; width: 62%; pointer-events: none;
-            background: radial-gradient(46% 42% at 64% 42%, rgba(255,255,255,.1) 0%, rgba(255,255,255,0) 100%), linear-gradient(180deg, rgba(21,23,27,0) 0%, rgba(21,23,27,0) 71%, #24272D 71.2%, #17191D 100%);
-            -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 42%); mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 42%); }
-          .hero-prod:hover .hero-prod-img { filter: drop-shadow(0 30px 34px rgba(0,0,0,.6)) brightness(1.05); }
-          .hero-prod-tag { display: inline-flex; align-items: center; gap: 16px; margin-top: 64px; padding: 10px 10px 10px 18px; border-radius: 999px; background: rgba(20,21,25,.72); border: 1px solid rgba(232,184,75,.4); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; transition: border-color .25s ease; }
-          .hero-prod-tag small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #E8B84B; }
-          .hero-prod-tag b { display: block; font-size: 14.5px; font-weight: 700; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-          .hero-prod-tag i { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #E8B84B; color: #16171B; flex-shrink: 0; transition: transform .25s ease; }
-          .hero-prod:hover .hero-prod-tag { border-color: #E8B84B; }
-          .hero-prod:hover .hero-prod-tag i { transform: translateX(3px); }
-        }
-        @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
-          .hero-prod-glow { animation: spotGlow 7s ease-in-out infinite; }
-          .hero-prod-float { animation: heroFloat 7s ease-in-out infinite; }
-          .hero-prod-shine { opacity: 1; animation: heroShine 7s cubic-bezier(.4,0,.2,1) 1.2s infinite; }
-          .hero-prod:not(.is-ready) { visibility: hidden; }
-          .hero-prod.is-ready .hero-prod-can { animation: heroCanIn 1.1s cubic-bezier(.2,.7,.2,1) backwards; }
-          .hero-prod.is-ready .hero-prod-tag { animation: fadeUp .7s ease .45s backwards; }
-          @keyframes heroFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-          @keyframes heroShine { 0% { background-position: 130% 0; } 38%, 100% { background-position: -30% 0; } }
-          @keyframes heroCanIn { from { opacity: 0; transform: perspective(1100px) translate3d(0, 34px, 0) scale(.94); } }
-        }
         .btn-white { display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border-radius: 8px; background: #fff; color: #111; font-size: 16px; font-weight: 700; text-decoration: none; }
         .btn-white:hover { background: #E8B84B; }
         .btn-ghost { display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border-radius: 4px; border: 1px solid rgba(255,255,255,.35); color: #fff; font-size: 16px; font-weight: 600; text-decoration: none; }
