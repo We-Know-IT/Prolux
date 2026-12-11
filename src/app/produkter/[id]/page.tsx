@@ -1,4 +1,5 @@
 'use client'
+import { cutoutSrc } from '@/lib/cutout-src'
 export const dynamic = 'force-dynamic'
 import { useEffect, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
@@ -126,9 +127,9 @@ function ProductDetailContent() {
             <div className="pd-stage">
               {product.image_url ? (
                 <span className="pd-prod">
-                  <img src={product.image_url} alt="" aria-hidden="true" className="pd-glow" />
-                  <img src={product.image_url} alt={product.name} className="pd-img" />
-                  <img src={product.image_url} alt="" aria-hidden="true" className="pd-mirror" />
+                  <img src={cutoutSrc(product.image_url)} alt="" aria-hidden="true" className="pd-glow" />
+                  <img src={cutoutSrc(product.image_url)} alt={product.name} className="pd-img" />
+                  <img src={cutoutSrc(product.image_url)} alt="" aria-hidden="true" className="pd-mirror" />
                 </span>
               ) : (
                 <Package size={72} strokeWidth={1} color="#6B6F78" />

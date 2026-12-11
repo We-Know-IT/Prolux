@@ -151,6 +151,13 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
     setActiveCat(pathname === '/produkter' ? new URLSearchParams(window.location.search).get('kategori') || '' : null)
   }, [pathname])
 
+  // "Kampanj" is only in the menus while some product is marked as campaign.
+  const [hasSale, setHasSale] = useState(false)
+  useEffect(() => {
+    createClient().from('products').select('id').eq('active', true).eq('badge', 'sale').limit(1)
+      .then(({ data }) => setHasSale(!!data && data.length > 0))
+  }, [])
+
   // The product categories make up the main menu.
   useEffect(() => {
     createClient().from('categories').select('*').then(({ data }) => {
@@ -463,7 +470,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
               onMouseEnter={() => openMega('brands')} onClick={() => setMega(m => m === 'brands' ? null : 'brands')}>
               Varumärken <ChevronDown size={14} className="pub-chev" />
             </button>
-            <Link href="/produkter?kampanj=1" className="pub-cat pub-cat-sale" onMouseEnter={closeMegaSoon}>Kampanj</Link>
+            {hasSale && <Link href="/produkter?kampanj=1" className="pub-cat pub-cat-sale" onMouseEnter={closeMegaSoon}>Kampanj</Link>}
             {NAV_MORE.filter(n => n.href !== '/aterforsaljare').map(n => (
               <Link key={n.href} href={n.href} onMouseEnter={closeMegaSoon}
                 className={`pub-cat${!n.href.includes('#') && pathname.startsWith(n.href) ? ' is-active' : ''}`}>{n.label}</Link>
@@ -512,7 +519,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                 <div className="pub-mega-side">
                   <div className="pub-mega-title">Handla</div>
                   <Link href="/produkter" className="pub-mega-big">Alla produkter <ArrowRight size={16} /></Link>
-                  <Link href="/produkter?kampanj=1" className="pub-mega-big" style={{ color: '#C62F3E' }}>Kampanjer <ArrowRight size={16} /></Link>
+                  {hasSale && <Link href="/produkter?kampanj=1" className="pub-mega-big" style={{ color: '#C62F3E' }}>Kampanjer <ArrowRight size={16} /></Link>}
                   <Link href="/aterforsaljare" className="pub-mega-big">Företagspriser <ArrowRight size={16} /></Link>
                   <button type="button" onClick={openFinder} className="pub-mega-big pub-mega-finder"><span><Sparkles size={16} /> Produktguiden</span> <ArrowRight size={16} /></button>
                 </div>
@@ -560,7 +567,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
           <button type="button" onClick={openFinder} className="pub-mm-link pub-mm-finder"><span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}><Sparkles size={16} /> Hitta rätt produkt</span> <ChevronRight size={16} /></button>
           <Link href="/produkter" onClick={() => setMenuOpen(false)} className="pub-mm-link">Alla produkter <ChevronRight size={16} /></Link>
           {navCats.map(c => <Link key={c.id} href={`/produkter?kategori=${c.id}`} onClick={() => setMenuOpen(false)} className="pub-mm-link">{c.name} <ChevronRight size={16} /></Link>)}
-          <Link href="/produkter?kampanj=1" onClick={() => setMenuOpen(false)} className="pub-mm-link" style={{ color: '#C62F3E' }}>Kampanj <ChevronRight size={16} /></Link>
+          {hasSale && <Link href="/produkter?kampanj=1" onClick={() => setMenuOpen(false)} className="pub-mm-link" style={{ color: '#C62F3E' }}>Kampanj <ChevronRight size={16} /></Link>}
           <div className="pub-mm-title">Varumärken</div>
           {BRANDS.map(b => <Link key={b.q} href={`/produkter?q=${b.q}`} onClick={() => setMenuOpen(false)} className="pub-mm-link">{b.q} <ChevronRight size={16} /></Link>)}
           <div className="pub-mm-title">ProLux Shine</div>
@@ -740,7 +747,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
             {['Tvätt', 'Fälg', 'Vax & Polish', 'Exteriör', 'Interiör', 'Avfettning', 'Tillbehör'].map(c => (
               <Link key={c} href={`/produkter?kat=${encodeURIComponent(c)}`}>{c}</Link>
             ))}
-            <Link href="/produkter?kampanj=1" className="is-sale">Kampanjer</Link>
+            {hasSale && <Link href="/produkter?kampanj=1" className="is-sale">Kampanjer</Link>}
           </nav>
 
           <nav aria-label="ProLux Shine">

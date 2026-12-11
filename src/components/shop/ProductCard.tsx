@@ -7,6 +7,7 @@ import { usePublicCart } from '@/components/layout/PublicShell'
 import { PRODUCT_BADGE } from '@/lib/product-badge'
 import { stockStatus } from '@/lib/stock'
 import { popElement } from '@/lib/pop'
+import { cutoutSrc } from '@/lib/cutout-src'
 
 export interface CardProduct {
   id: string
@@ -37,6 +38,7 @@ export default function ProductCard({ p }: { p: CardProduct }) {
   const badge = p.badge ? PRODUCT_BADGE[p.badge] : undefined
   const stock = p.stock_qty === undefined ? null : stockStatus(p.stock_qty)
   const href = `/produkter/${p.id}`
+  const img = cutoutSrc(p.image_url)   // standing free, so it works on the dark stage
 
   function add(e: React.MouseEvent<HTMLButtonElement>) {
     popElement(e.currentTarget)
@@ -65,9 +67,9 @@ export default function ProductCard({ p }: { p: CardProduct }) {
         {p.image_url
           ? <>
               {/* The same picture, blurred: a glow in the colour of the liquid. */}
-              <img src={p.image_url} alt="" aria-hidden="true" loading="lazy" className="pcard-glow" />
+              <img src={img} alt="" aria-hidden="true" loading="lazy" className="pcard-glow" />
               <span className="pcard-floor" aria-hidden="true" />
-              <img src={p.image_url} alt="" loading="lazy" className="pcard-img" />
+              <img src={img} alt="" loading="lazy" className="pcard-img" />
             </>
           : <Package size={56} color="#C8C2B8" strokeWidth={1} />}
         {badge && <span className="pcard-badge" style={{ background: badge.bg, color: badge.color }}>{badge.label}</span>}

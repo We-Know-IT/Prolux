@@ -94,7 +94,7 @@ function ProductsContent() {
         .shop-crumbs a { color: var(--shop-text2); text-decoration: none; }
         .shop-crumbs a:hover { color: var(--shop-text); }
         .shop-title { margin: 0; font-size: clamp(34px, 5vw, 60px); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; color: var(--shop-text); }
-        .shop-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 26px 0 18px; padding-bottom: 2px; }
+        .shop-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 26px 0 18px; padding: 0 44px 2px 0; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), rgba(0,0,0,0)); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), rgba(0,0,0,0)); }
         .shop-chips::-webkit-scrollbar { display: none; }
         .shop-chip { flex-shrink: 0; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--shop-line); background: var(--shop-surface); color: var(--shop-text); font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; font-family: inherit; }
         .shop-chip:hover { border-color: rgba(255,255,255,.3); }
@@ -123,7 +123,7 @@ function ProductsContent() {
         {categories.map(cat => (
           <button key={cat.id} role="tab" aria-selected={selectedCat === cat.id} className={`shop-chip${selectedCat === cat.id ? ' is-on' : ''}`} onClick={() => selectCat(cat.id)}>{cat.name}</button>
         ))}
-        <button role="tab" aria-selected={onlySale} className={`shop-chip is-sale${onlySale ? ' is-on' : ''}`} onClick={() => { setOnlySale(o => !o); setPage(1) }}>Kampanj</button>
+        {(onlySale || products.some((p: any) => p.badge === 'sale')) && <button role="tab" aria-selected={onlySale} className={`shop-chip is-sale${onlySale ? ' is-on' : ''}`} onClick={() => { setOnlySale(o => !o); setPage(1) }}>Kampanj</button>}
       </div>
 
       {/* Count, search and sorting */}

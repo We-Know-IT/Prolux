@@ -18,6 +18,7 @@ import type { User as SupaUser } from '@supabase/supabase-js'
 import OrderTracking from '@/components/portal/OrderTracking'
 import { userRole } from '@/lib/roles'
 import { featureIcon } from '@/lib/feature-icons'
+import { cutoutSrc } from '@/lib/cutout-src'
 import { popElement } from '@/lib/pop'
 import { STOCK, guideStockImage } from '@/lib/stock-images'
 import { PRODUCT_BADGE } from '@/lib/product-badge'
@@ -429,6 +430,7 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
   // fades out a little as the hero leaves the screen.
   const layerRef = useRef<HTMLDivElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
+  const canRef = useRef<HTMLSpanElement>(null)
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let raf = 0
@@ -440,8 +442,17 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
         if (textRef.current) { textRef.current.style.transform = `translate3d(0, ${y * 0.12}px, 0)`; textRef.current.style.opacity = String(Math.max(0, 1 - y / 700)) }
       })
     }
+    // The product leans a few pixels towards the mouse (pointer devices only).
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    const onMove = (e: MouseEvent) => {
+      const el = canRef.current; if (!el) return
+      const x = e.clientX / window.innerWidth - 0.5, y = e.clientY / window.innerHeight - 0.5
+      el.style.setProperty('--px', `${(x * 18).toFixed(1)}px`); el.style.setProperty('--py', `${(y * 12).toFixed(1)}px`)
+      el.style.setProperty('--ry', `${(x * 7).toFixed(2)}deg`); el.style.setProperty('--rx', `${(-y * 5).toFixed(2)}deg`)
+    }
+    if (fine) window.addEventListener('mousemove', onMove, { passive: true })
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf) }
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('mousemove', onMove); cancelAnimationFrame(raf) }
   }, [])
 
   return (
@@ -489,10 +500,14 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
         </div>
         {hp && (
           <Link key={hp.id} href={`/produkter/${hp.id}`} className="hero-prod" aria-label={hp.name}>
-            <span className="hero-prod-can">
-              <img src={hp.image_url} alt="" aria-hidden="true" className="hero-prod-glow" />
-              <img src={hp.image_url} alt="" className="hero-prod-img" />
-              <img src={hp.image_url} alt="" aria-hidden="true" className="hero-prod-mirror" />
+            <span className="hero-prod-can" ref={canRef}>
+              <span className="hero-prod-float">
+                <img src={cutoutSrc(hp.image_url)} alt="" aria-hidden="true" className="hero-prod-glow" />
+                <img src={cutoutSrc(hp.image_url)} alt="" className="hero-prod-img" />
+                {/* A band of light that passes over the product, cut to its shape. */}
+                <span className="hero-prod-shine" aria-hidden="true" style={{ WebkitMaskImage: `url("${cutoutSrc(hp.image_url)}")`, maskImage: `url("${cutoutSrc(hp.image_url)}")` }} />
+                <img src={cutoutSrc(hp.image_url)} alt="" aria-hidden="true" className="hero-prod-mirror" />
+              </span>
             </span>
             <span className="hero-prod-tag">
               <span><small>{brandLabel(hp.brand)}</small><b>{hp.name}</b></span>
@@ -917,9 +932,9 @@ function FeaturedProduct({ p }: { p: any }) {
         {p.image_url ? (
           <span className="spot-prod">
             {/* Blurred copy = glow in the liquid's colour; flipped copy = reflection in the floor. */}
-            <img src={p.image_url} alt="" aria-hidden="true" className="spot-glow" />
-            <img src={p.image_url} alt="" className="spot-img" />
-            <img src={p.image_url} alt="" aria-hidden="true" className="spot-mirror" />
+            <img src={cutoutSrc(p.image_url)} alt="" aria-hidden="true" className="spot-glow" />
+            <img src={cutoutSrc(p.image_url)} alt="" className="spot-img" />
+            <img src={cutoutSrc(p.image_url)} alt="" aria-hidden="true" className="spot-mirror" />
           </span>
         ) : <Package size={96} color="#C8C2B8" strokeWidth={1} />}
         <span className="spot-flag">{badge?.label === 'Storsäljare' || !badge ? <SecText k="best" f="flag" /> : badge.label}</span>
@@ -1365,8 +1380,11 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .hero-prod { display: none; }
         @media (min-width: 1100px) {
           .hero-inner { justify-content: space-between; gap: 40px; }
-          .hero-prod { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 clamp(300px, 27vw, 400px); margin-right: 3%; text-decoration: none; animation: fadeUp .7s ease backwards; }
-          .hero-prod-can { position: relative; display: block; width: 100%; isolation: isolate; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+          .hero-prod { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 clamp(300px, 27vw, 400px); margin-right: 3%; text-decoration: none; }
+          .hero-prod-can { position: relative; display: block; width: 100%; isolation: isolate; transform: perspective(1100px) translate3d(var(--px, 0px), var(--py, 0px), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+          .hero-prod-float { position: relative; display: block; }
+          .hero-prod-shine { position: absolute; inset: 0; pointer-events: none; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;
+            background: linear-gradient(108deg, rgba(255,255,255,0) 42%, rgba(255,255,255,.5) 50%, rgba(255,255,255,0) 58%) no-repeat; background-size: 260% 100%; background-position: 130% 0; mix-blend-mode: soft-light; opacity: 0; }
           .hero-prod-img { position: relative; display: block; width: 100%; max-height: 52vh; object-fit: contain; filter: drop-shadow(0 30px 34px rgba(0,0,0,.6)); }
           .hero-prod-glow { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: blur(70px) saturate(2.2) brightness(1.2); opacity: .75; transform: scale(1.45); }
           .hero-prod-mirror { position: absolute; z-index: -1; left: 0; top: 100%; width: 100%; max-height: 52vh; object-fit: contain; margin-top: -3%; pointer-events: none; transform: scaleY(-1); opacity: .3; filter: blur(1.5px);
@@ -1377,7 +1395,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           .hero-stage { position: absolute; z-index: 2; top: 0; bottom: 0; right: 0; width: 62%; pointer-events: none;
             background: radial-gradient(46% 42% at 64% 42%, rgba(255,255,255,.1) 0%, rgba(255,255,255,0) 100%), linear-gradient(180deg, rgba(21,23,27,0) 0%, rgba(21,23,27,0) 71%, #24272D 71.2%, #17191D 100%);
             -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 42%); mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 42%); }
-          .hero-prod:hover .hero-prod-can { transform: translateY(-8px) scale(1.03); }
+          .hero-prod:hover .hero-prod-img { filter: drop-shadow(0 30px 34px rgba(0,0,0,.6)) brightness(1.05); }
           .hero-prod-tag { display: inline-flex; align-items: center; gap: 16px; margin-top: 64px; padding: 10px 10px 10px 18px; border-radius: 999px; background: rgba(20,21,25,.72); border: 1px solid rgba(232,184,75,.4); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; transition: border-color .25s ease; }
           .hero-prod-tag small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #E8B84B; }
           .hero-prod-tag b { display: block; font-size: 14.5px; font-weight: 700; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1387,6 +1405,13 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         }
         @media (min-width: 1100px) and (prefers-reduced-motion: no-preference) {
           .hero-prod-glow { animation: spotGlow 7s ease-in-out infinite; }
+          .hero-prod-float { animation: heroFloat 7s ease-in-out infinite; }
+          .hero-prod-shine { opacity: 1; animation: heroShine 7s cubic-bezier(.4,0,.2,1) 1.2s infinite; }
+          .hero-prod-can { animation: heroCanIn 1.1s cubic-bezier(.2,.7,.2,1) backwards; }
+          .hero-prod-tag { animation: fadeUp .7s ease .45s backwards; }
+          @keyframes heroFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+          @keyframes heroShine { 0% { background-position: 130% 0; } 38%, 100% { background-position: -30% 0; } }
+          @keyframes heroCanIn { from { opacity: 0; transform: perspective(1100px) translate3d(0, 34px, 0) scale(.94); } }
         }
         .btn-white { display: inline-flex; align-items: center; gap: 10px; padding: 16px 24px; border-radius: 8px; background: #fff; color: #111; font-size: 16px; font-weight: 700; text-decoration: none; }
         .btn-white:hover { background: #E8B84B; }
