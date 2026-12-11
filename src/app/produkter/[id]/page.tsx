@@ -88,6 +88,11 @@ function ProductDetailContent() {
         @media (max-width: 860px) { .pd-grid { grid-template-columns: 1fr; gap: 32px; } }
         @media (max-width: 1200px) { .pd-card { margin: 24px 16px !important; padding: 28px 20px !important; } }
         @media (max-width: 720px) { .rel-grid { grid-template-columns: repeat(2,1fr); } }
+        .pd-buy { max-width: 540px; padding: 24px 24px 22px; border-radius: 14px; border: 1px solid rgba(232,184,75,.28); background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.015)); box-shadow: 0 18px 44px rgba(0,0,0,.25); }
+        .pd-buy .pd-login { background: none; border: none; border-top: 1px solid var(--shop-line); border-radius: 0; padding: 20px 0 0; margin-bottom: 22px; }
+        .pd-trust { display: flex; gap: 10px 22px; flex-wrap: wrap; padding-top: 18px; border-top: 1px solid var(--shop-line); }
+        .pd-trust > div { white-space: nowrap; }
+        @media (max-width: 560px) { .pd-buy { padding: 18px 16px; } }
         .pd-login { margin: 0 0 24px; padding: 20px 22px; border-radius: 12px; border: 1px solid rgba(232,184,75,.35); background: linear-gradient(135deg, rgba(232,184,75,.12), rgba(232,184,75,.02)); max-width: 520px; }
         .pd-login-title { font-size: 17px; font-weight: 800; color: var(--shop-text); }
         .pd-login p { margin: 6px 0 16px; font-size: 14px; line-height: 1.6; color: var(--shop-text2); }
@@ -152,6 +157,8 @@ function ProductDetailContent() {
               <p style={{ fontSize: 15.5, color: 'var(--shop-text2)', lineHeight: 1.7, marginBottom: 28, maxWidth: 480 }}>{intro}</p>
             )}
 
+            {/* Buy panel: price, stock, quantity, button and the promises, gathered in one frame. */}
+            <div className="pd-buy">
             {/* Price + stock */}
             <div style={{ marginBottom: 24, display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
               <Price listPrice={product.list_price} size="lg" showListPrice />
@@ -177,6 +184,15 @@ function ProductDetailContent() {
                 {added ? <><Check size={18} /> Tillagd i varukorgen</> : 'Lägg i varukorgen'}
               </button>
             </div>}
+            {authUser && !canShop && (
+              <div className="pd-login">
+                <div className="pd-login-title">Du är inloggad som personal</div>
+                <p>Kunder ser här antal och knappen Lägg i varukorgen. Som personal lägger du order åt kunden i CRM.</p>
+                <div className="pd-login-btns">
+                  <Link href="/crm/orders" className="pd-login-main" style={{ textDecoration: 'none' }}>Lägg order i CRM</Link>
+                </div>
+              </div>
+            )}
             {!authUser && (
               <div className="pd-login">
                 <div className="pd-login-title">Se ditt pris och beställ direkt</div>
@@ -189,7 +205,7 @@ function ProductDetailContent() {
             )}
 
             {/* Trust badges */}
-            <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap' }}>
+            <div className="pd-trust">
               {[
                 { icon: Clock, text: '1–2 dagars leverans' },
                 { icon: Truck, text: 'Fri frakt över 2 000 kr' },
@@ -200,6 +216,7 @@ function ProductDetailContent() {
                   {text}
                 </div>
               ))}
+            </div>
             </div>
           </div>
         </div>
