@@ -1062,8 +1062,11 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-header.is-hidden { transform: translateY(-130%); }
         @media (prefers-reduced-motion: reduce) { .pub-header { transition: none; } }
         .pub-bar { margin: 0 -16px; }
-        .pub-header .pub-header-inner { max-width: 1800px; margin-top: 10px; height: 84px; padding: 0 14px 0 32px; gap: 20px; border-radius: 999px; background: rgba(38,41,48,.96); backdrop-filter: saturate(150%) blur(16px); -webkit-backdrop-filter: saturate(150%) blur(16px); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 14px 40px rgba(0,0,0,.32); transition: background .4s ease, margin-top .4s cubic-bezier(.2,.7,.2,1); }
-        .pub-header.is-over .pub-header-inner { background: rgba(38,41,48,.8); }
+        .pub-header .pub-header-inner { max-width: 1800px; margin-top: 10px; height: 84px; padding: 0 14px 0 32px; gap: 20px; border-radius: 999px; background: linear-gradient(180deg, rgba(74,79,90,.5), rgba(30,33,40,.56)); backdrop-filter: blur(26px) saturate(190%) brightness(.72); -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(.72); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 18px 44px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.34), inset 0 -1px 0 rgba(255,255,255,.07), inset 0 0 22px rgba(255,255,255,.05); transition: background .4s ease, margin-top .4s cubic-bezier(.2,.7,.2,1); }
+        .pub-header.is-over .pub-header-inner { background: linear-gradient(180deg, rgba(74,79,90,.34), rgba(30,33,40,.4)); }
+        /* Liquid glass: a soft highlight along the top edge and a faint sheen across the capsule. */
+        .pub-header .pub-header-inner::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,.16) 0%, rgba(255,255,255,0) 42%), radial-gradient(60% 140% at 12% -40%, rgba(255,255,255,.16), rgba(255,255,255,0) 60%); }
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pub-header .pub-header-inner, .pub-header.is-over .pub-header-inner { background: rgba(38,41,48,.96); } }
         .pub-header.is-scrolled .pub-header-inner { height: 76px; }
         .pub-header .pub-logo img { height: 40px !important; }
         .pub-header .pub-cat { font-size: 17px; font-weight: 600; padding: 0 14px; }
