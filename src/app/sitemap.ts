@@ -9,7 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: SITE_URL,                       lastModified: now, changeFrequency: 'weekly',  priority: 1 },
     { url: `${SITE_URL}/produkter`,        lastModified: now, changeFrequency: 'daily',   priority: 0.9 },
     { url: `${SITE_URL}/tvatthallsutrustning`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
-    { url: `${SITE_URL}/aterforsaljare`,   lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${SITE_URL}/foretagskund`,   lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${SITE_URL}/guider`,           lastModified: now, changeFrequency: 'weekly',  priority: 0.7 },
     { url: `${SITE_URL}/om-oss`,           lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
   ]

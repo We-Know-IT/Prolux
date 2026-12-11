@@ -21,7 +21,7 @@ const STEPS = [
   { icon: ShoppingBag, title: 'Beställ', text: 'Handla i webbshoppen med era priser eller via er säljare. Faktura och snabb leverans.' },
 ]
 
-export default function AterforsaljarePage() {
+export default function ForetagskundPage() {
   return <PublicShell><Content /></PublicShell>
 }
 
@@ -35,8 +35,8 @@ function Content() {
       <section className="rs-hero">
         <div className="rs-wrap rs-hero-grid">
           <div>
-            <p className="rs-eyebrow"><SiteText doc="reseller" path="eyebrow" fallback="Återförsäljare & proffs" /></p>
-            <h1 className="rs-h1"><SiteText doc="reseller" path="title" fallback="Bli återförsäljare av Frescura och Virtus" /></h1>
+            <p className="rs-eyebrow"><SiteText doc="reseller" path="eyebrow" fallback="Företag & proffs" /></p>
+            <h1 className="rs-h1"><SiteText doc="reseller" path="title" fallback="Bli företagskund" /></h1>
 <p className="rs-lead"><SiteText doc="reseller" path="lead" fallback="ProLux Shine är officiell distributör av två av Italiens ledande varumärken inom bilvård. För biltvättar, detailers, verkstäder och butiker – med B2B-priser, personlig service och snabba leveranser." multiline /></p>
             <div className="rs-ctas">
               <button type="button" onClick={toForm} className="rs-btn rs-btn-gold"><SiteText doc="reseller" path="cta" fallback="Ansök om B2B-konto" /> <ArrowRight size={16} /></button>

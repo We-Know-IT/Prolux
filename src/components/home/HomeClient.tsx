@@ -478,7 +478,7 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false }: { openLo
           <p className="hero-sub"><EditableText doc="home" path={`hero.${current}.sub`} value={slide.sub} multiline /></p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <Link href="/produkter" className="btn-gold"><SecText k="hero" f="cta" /> <ArrowRight size={17} /></Link>
-            {!loggedIn && <Link href="/aterforsaljare" className="btn-ghost"><SecText k="hero" f="cta2" /></Link>}
+            {!loggedIn && <Link href="/foretagskund" className="btn-ghost"><SecText k="hero" f="cta2" /></Link>}
           </div>
           {stats.length > 0 && (
             <div className="hero-stats">

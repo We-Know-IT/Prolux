@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   // pages; old links and bookmarks land on the new ones.
   async redirects() {
     return [
+      { source: '/aterforsaljare', destination: '/foretagskund', permanent: true },
       { source: '/portal/dashboard', destination: '/portal', permanent: false },
       { source: '/portal/catalog', destination: '/produkter', permanent: false },
       { source: '/portal/checkout', destination: '/kassa', permanent: false },

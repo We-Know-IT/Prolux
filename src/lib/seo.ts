@@ -61,7 +61,7 @@ export const ORGANIZATION_LD = {
   legalName: 'Prolux Shine AB',
   url: SITE_URL,
   logo: `${SITE_URL}/logo-full-dark.svg`,
-  description: 'Officiell distributör av de italienska bilvårdsvarumärkena Frescura och Virtus i Norden. Professionella bilvårdsprodukter för verkstäder, biltvättar, detailers och återförsäljare.',
+  description: 'Officiell distributör av de italienska bilvårdsvarumärkena Frescura och Virtus i Norden. Professionella bilvårdsprodukter för verkstäder, biltvättar, detailers och andra företag.',
   areaServed: ['SE', 'NO', 'DK', 'FI'],
   brand: [{ '@type': 'Brand', name: 'Frescura' }, { '@type': 'Brand', name: 'Virtus' }],
   contactPoint: [{ '@type': 'ContactPoint', contactType: 'sales', areaServed: 'SE', availableLanguage: ['sv', 'en'] }],

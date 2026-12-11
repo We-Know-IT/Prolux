@@ -98,7 +98,7 @@ export default function LoginPage() {
             {forgotMode ? 'Återställ lösenord' : 'Logga in'}
           </h1>
           <p style={{ fontSize: 13, color: 'var(--text3)', marginBottom: 28 }}>
-            {forgotMode ? 'Ange din e-post för att få en återställningslänk' : 'B2B-portal för återförsäljare'}
+            {forgotMode ? 'Ange din e-post för att få en återställningslänk' : 'B2B-portal för företagskunder'}
           </p>
 
           {forgotMode ? (

@@ -74,7 +74,7 @@ const S = {
 // The site's pages, in the main menu after Produkter and Kampanj.
 const NAV_MORE = [
   { href: '/guider',         label: 'Guider' },
-  { href: '/aterforsaljare', label: 'Bli återförsäljare' },
+  { href: '/foretagskund', label: 'Bli företagskund' },
   { href: '/om-oss',         label: 'Om oss' },
   { href: '/om-oss#kontakta-oss', label: 'Kontakt' },
 ]
@@ -500,7 +500,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
             </button>
             <Link href={EQUIPMENT_PATH} onMouseEnter={closeMegaSoon} className={`pub-cat${pathname.startsWith(EQUIPMENT_PATH) ? ' is-active' : ''}`}>Tvätthallsutrustning</Link>
             {hasSale && <Link href="/produkter?kampanj=1" className="pub-cat pub-cat-sale" onMouseEnter={closeMegaSoon}>Kampanj</Link>}
-            {NAV_MORE.filter(n => n.href !== '/aterforsaljare').map(n => (
+            {NAV_MORE.filter(n => n.href !== '/foretagskund').map(n => (
               <Link key={n.href} href={n.href} onMouseEnter={closeMegaSoon}
                 className={`pub-cat${!n.href.includes('#') && pathname.startsWith(n.href) ? ' is-active' : ''}`}>{n.label}</Link>
             ))}
@@ -519,7 +519,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
                 {count > 0 && <span className="pub-count">{count}</span>}
               </button>
             )}
-            {!authUser && <Link href="/aterforsaljare" className="pub-cta pub-hide-md">Bli återförsäljare <ArrowRight size={15} /></Link>}
+            {!authUser && <Link href="/foretagskund" className="pub-cta pub-hide-md">Bli företagskund <ArrowRight size={15} /></Link>}
             <button onClick={() => setMenuOpen(o => !o)} className="pub-icon-btn pub-burger" aria-label="Meny" aria-expanded={menuOpen}>
               {menuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
@@ -768,7 +768,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
             <h2 className="pub-foot-title"><SiteText doc="shell" path="footTitle" fallback="Handla till företagspris – upp till 40 % rabatt" /></h2>
           </div>
           <div className="pub-foot-cta-btns">
-            <Link href="/aterforsaljare" className="pub-foot-btn is-gold"><SiteText doc="shell" path="footCta" fallback="Bli återförsäljare" /> <ArrowRight size={16} /></Link>
+            <Link href="/foretagskund" className="pub-foot-btn is-gold"><SiteText doc="shell" path="footCta" fallback="Bli företagskund" /> <ArrowRight size={16} /></Link>
             <a href={`tel:${contact.phone.replace(/[^+\d]/g, '')}`} className="pub-foot-btn"><Phone size={15} /> Ring oss</a>
           </div>
         </div>
@@ -794,7 +794,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
           <nav aria-label="ProLux Shine">
             <div className="pub-foot-head">ProLux Shine</div>
             <Link href="/om-oss">Om oss</Link>
-            <Link href="/aterforsaljare">Bli återförsäljare</Link>
+            <Link href="/foretagskund">Bli företagskund</Link>
             <Link href="/guider">Guider & bilvårdstips</Link>
             <Link href="/om-oss#kontakta-oss">Kontakta oss</Link>
           </nav>
@@ -978,7 +978,7 @@ function PublicShellInner({ children, tone }: { children: ReactNode; tone: 'dark
         .pub-logo { display: flex; align-items: center; justify-self: start; flex-shrink: 0; }
         .pub-logo img { min-width: 150px; }
         .pub-cats { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; height: 100%; }
-        .pub-cat { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 100%; padding: 0 12px; font-size: 15px; font-weight: 500; color: #2A2C31; text-decoration: none; white-space: nowrap; background: none; border: none; cursor: pointer; font-family: inherit; transition: color .2s; }
+        .pub-cat { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 100%; padding: 0 8px; font-size: 14.5px; font-weight: 500; color: #2A2C31; text-decoration: none; white-space: nowrap; background: none; border: none; cursor: pointer; font-family: inherit; transition: color .2s; }
                 .pub-cat:hover, .pub-cat.is-open, .pub-cat.is-active { color: #000; }
                 .pub-chev { opacity: .55; transition: transform .2s; }
         .pub-cat-btn[aria-expanded="true"] .pub-chev { transform: rotate(180deg); }

@@ -66,7 +66,7 @@ export interface CustomSection { type: CustomSectionType; eyebrow?: string; titl
 // Heading texts of the start page's sections, edited in "Redigera sida".
 // `gold` is shown after the title in gold; `cta` is the section's button/link.
 export const DEFAULT_SECTIONS: Record<string, Record<string, string>> = {
-  hero:      { cta: 'Se alla produkter', cta2: 'Bli återförsäljare' },
+  hero:      { cta: 'Se alla produkter', cta2: 'Bli företagskund' },
   brands:    { left: 'Officiell distributör i Norden', right: 'Italiensk kvalitet sedan 1957' },
   marquee:   { w1: 'Professionell bilvård', w2: 'Tillverkat i Italien', w3: 'pH-balanserat', w4: 'För proffs & entusiaster' },
   story:     { frescura: 'For car loving people', virtus: 'Italiensk nanoteknologi sedan 1957' },
@@ -92,7 +92,7 @@ export interface FaqItem { q: string; a: string }
 // Answers the questions buyers ask before their first order. Also published as
 // FAQPage data, so Google and AI assistants can quote the answers.
 export const DEFAULT_FAQ: FaqItem[] = [
-  { q: 'Hur blir jag företagskund?', a: 'Skapa ett företagskonto eller skicka en förfrågan under Bli återförsäljare. En säljare återkommer inom en arbetsdag och ger er en egen prislista med upp till 40 % rabatt på listpris.' },
+  { q: 'Hur blir jag företagskund?', a: 'Skapa ett företagskonto eller skicka en förfrågan under Bli företagskund. En säljare återkommer inom en arbetsdag och ger er en egen prislista med upp till 40 % rabatt på listpris.' },
   { q: 'Hur snabbt får jag min order?', a: 'Vi levererar inom 1–2 dagar i hela Sverige. Beställningar över 2 000 kr exkl. moms skickas med fri frakt.' },
   { q: 'Hur betalar jag?', a: 'Företag handlar mot faktura. Fakturan skickas när vi har bekräftat ordern.' },
   { q: 'Varför ser jag inga priser?', a: 'Varje företag har en egen prislista, så priserna visas när du har loggat in. Det tar en minut att skapa ett konto.' },
@@ -165,7 +165,7 @@ export const DEFAULT_HOME: HomeContent = {
   proCenter: {
     eyebrow: 'B2B-portal',
     heading: 'Pro Center – för företag & proffs',
-    sub: 'Vi erbjuder förmånliga priser, snabba leveranser och personlig service för verkstäder, bilvårdare och återförsäljare.',
+    sub: 'Vi erbjuder förmånliga priser, snabba leveranser och personlig service för verkstäder, bilvårdare och andra företag.',
     bullets: ['Förmånliga villkor', 'Snabba leveranser', 'Personlig support', 'Prover och testprodukter'],
     ctaLabel: 'Bli företagskund',
     badge: 'ProLuxShine',
