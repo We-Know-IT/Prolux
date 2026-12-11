@@ -87,10 +87,11 @@ Produktbilderna är transparenta PNG:er av 25-liters dunkar från proluxshine.co
 
 ## Väntar på användaren
 
-- [ ] Kör migration `supabase/migrations/0031_site_text_fixes.sql` (språkrättningar i sparade texter).
-- [ ] Deploya edge function `web-form` (Verify JWT av) och sätt `WEB_FORM_SECRET`. Lägg sedan
-      in webhook-adressen i WordPress-formulären.
-- [ ] Visma: Bashar ansluter (steg 6) och provkör (steg 7).
+- [x] Migration 0031 körd.
+- [ ] Deploya edge function `web-form`: klistra in `supabase/functions/web-form/klistra-in.ts`
+      (index.ts + lib.ts i en fil) i Supabase → Edge Functions, Verify JWT av, sätt
+      `WEB_FORM_SECRET`, och lägg in webhook-adressen i WordPress-formulären.
+- [x] Visma aktiverat.
 - [ ] Sätt upp e-post i Admin → Integrationer och SMTP i Supabase Auth (order@ och noreply@).
 - [ ] Bekräfta siffrorna på Om oss ("240+ kunder", "50+ produkter"). I dag finns 12 produkter.
 
