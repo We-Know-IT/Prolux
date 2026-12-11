@@ -1327,7 +1327,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .gold-text { background: linear-gradient(100deg, #F7D98B 0%, #E8B84B 45%, #B8862A 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
         .hero-kb { animation: kenburns 9s ease-out forwards; transform-origin: 70% 50%; }
         @keyframes kenburns { from { transform: scale(1.12); } to { transform: scale(1); } }
-        .hero-stats { display: flex; gap: clamp(20px, 4vw, 48px); margin-top: 40px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.14); max-width: 560px; }
+        .hero-stats { display: flex; gap: clamp(20px, 4vw, 48px); margin-top: 30px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.14); max-width: 560px; }
         .hero-stats strong { display: block; font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; letter-spacing: -.02em; color: #fff; }
         .hero-stats span { font-size: 12.5px; color: rgba(237,237,234,.7); }
         .marquee { overflow: hidden; border-bottom: 1px solid rgba(255,255,255,.07); background: var(--shop-deep); padding: 18px 0; }
@@ -1365,11 +1365,11 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
         .hero-offer:hover { border-color: #E8B84B; }
         .hero-offer-tag { padding: 4px 10px; border-radius: 999px; background: #E8B84B; color: #111; font-size: 12px; font-weight: 800; }
         .hero-offer-cta { display: inline-flex; align-items: center; gap: 4px; color: #E8B84B; font-weight: 700; }
-        .hero { position: relative; min-height: clamp(620px, 92vh, 940px); display: flex; overflow: hidden; background: var(--shop-bg); }
-        .hero-inner { position: relative; z-index: 3; display: flex; align-items: center; width: 100%; max-width: 1320px; margin: 0 auto; padding: 140px 24px 104px; box-sizing: border-box; }
+        .hero { position: relative; min-height: clamp(520px, 72vh, 720px); display: flex; overflow: hidden; background: var(--shop-bg); }
+        .hero-inner { position: relative; z-index: 3; display: flex; align-items: center; width: 100%; max-width: 1320px; margin: 0 auto; padding: 128px 24px 64px; box-sizing: border-box; }
         .hero-label { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: #E8B84B; text-transform: uppercase; letter-spacing: .2em; }
-        .hero-title { margin: 0 0 18px; font-family: var(--shop-heading); font-size: clamp(42px, 6.4vw, 100px); font-weight: 900; line-height: .95; letter-spacing: -.035em; color: #fff; white-space: pre-line; }
-        .hero-sub { margin: 0 0 32px; max-width: 560px; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.55; color: rgba(237,237,234,.88); }
+        .hero-title { margin: 0 0 18px; font-family: var(--shop-heading); font-size: clamp(38px, 5vw, 76px); font-weight: 900; line-height: .95; letter-spacing: -.035em; color: #fff; white-space: pre-line; }
+        .hero-sub { margin: 0 0 26px; max-width: 560px; font-size: clamp(16px, 1.6vw, 20px); line-height: 1.55; color: rgba(237,237,234,.88); }
         .hero-dots { position: absolute; bottom: 32px; right: 32px; z-index: 4; display: flex; gap: 8px; }
         .hero-edit { position: absolute; z-index: 6; left: 50%; top: 128px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; padding: 10px 14px; border-radius: 12px; background: rgba(20,21,25,.92); border: 1px solid rgba(232,184,75,.5); color: #F4F1EA; font-size: 13px; font-weight: 600; }
         .hero-edit-tabs { display: inline-flex; gap: 6px; }
@@ -1551,7 +1551,7 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           .sec-head-split { flex-direction: column; align-items: flex-start; }
           .cat-row { grid-auto-columns: 46%; }
           .home-sec { padding-top: 64px; }
-          .hero-inner { align-items: flex-end; padding: 110px 18px 72px; }
+          .hero-inner { align-items: flex-end; padding: 104px 18px 40px; }
           .hero-offer { font-size: 13px; }
           .hero-offer-cta { display: none; }
         }
