@@ -445,7 +445,7 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
   }, [])
 
   return (
-    <section className="hero">
+    <section className={`hero${hp ? ' hero--prod' : ''}`}>
       {/* Background images – smooth crossfade, all always mounted; the layer
           drifts slower than the page when scrolling (parallax). */}
       <div ref={layerRef} className="hero-layer">
@@ -463,6 +463,9 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
       {/* Dark on the left, where the text is */}
       <div style={{ position: 'absolute', inset: 0, zIndex: 2, background: 'linear-gradient(90deg, rgba(24,26,30,.88) 0%, rgba(24,26,30,.62) 40%, rgba(24,26,30,.12) 72%, rgba(24,26,30,0) 100%)' }} />
       <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 160, zIndex: 2, background: 'linear-gradient(to top, rgba(22,23,27,.55), transparent)' }} />
+
+      {/* Desktop, with a product: a clean dark showroom on the right for the can to stand in. */}
+      {hp && <div className="hero-stage" aria-hidden="true" />}
 
       <div className="hero-inner" ref={textRef}>
         <div key={current} style={{ animation: 'fadeUp .5s ease', maxWidth: 760 }}>
@@ -489,7 +492,7 @@ function HeroSlider({ loggedIn, heroImages, heroText, paused = false, featured =
             <span className="hero-prod-can">
               <img src={hp.image_url} alt="" aria-hidden="true" className="hero-prod-glow" />
               <img src={hp.image_url} alt="" className="hero-prod-img" />
-              <span className="hero-prod-floor" aria-hidden="true" />
+              <img src={hp.image_url} alt="" aria-hidden="true" className="hero-prod-mirror" />
             </span>
             <span className="hero-prod-tag">
               <span><small>{brandLabel(hp.brand)}</small><b>{hp.name}</b></span>
@@ -1366,9 +1369,16 @@ function MarketingHome({ products, allImages, openLogin, authUser, customer, onP
           .hero-prod-can { position: relative; display: block; width: 100%; isolation: isolate; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
           .hero-prod-img { position: relative; display: block; width: 100%; max-height: 52vh; object-fit: contain; filter: drop-shadow(0 30px 34px rgba(0,0,0,.6)); }
           .hero-prod-glow { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: blur(70px) saturate(2.2) brightness(1.2); opacity: .75; transform: scale(1.45); }
-          .hero-prod-floor { position: absolute; z-index: -1; left: 12%; right: 12%; bottom: -3%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.7), rgba(0,0,0,0)); }
+          .hero-prod-mirror { position: absolute; z-index: -1; left: 0; top: 100%; width: 100%; max-height: 52vh; object-fit: contain; margin-top: -3%; pointer-events: none; transform: scaleY(-1); opacity: .3; filter: blur(1.5px);
+            -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.9), rgba(0,0,0,0) 34%); mask-image: linear-gradient(to top, rgba(0,0,0,.9), rgba(0,0,0,0) 34%); }
+          /* Clean scene: the photo is only a faint texture behind the text; the right half is a dark showroom with a floor. */
+          .hero--prod { background: #15171B; }
+          .hero--prod .hero-layer { opacity: .2; filter: grayscale(.7); -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 30%, rgba(0,0,0,0) 58%); mask-image: linear-gradient(90deg, #000 0%, #000 30%, rgba(0,0,0,0) 58%); }
+          .hero-stage { position: absolute; z-index: 2; top: 0; bottom: 0; right: 0; width: 62%; pointer-events: none;
+            background: radial-gradient(46% 42% at 64% 42%, rgba(255,255,255,.1) 0%, rgba(255,255,255,0) 100%), linear-gradient(180deg, rgba(21,23,27,0) 0%, rgba(21,23,27,0) 71%, #24272D 71.2%, #17191D 100%);
+            -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 42%); mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 42%); }
           .hero-prod:hover .hero-prod-can { transform: translateY(-8px) scale(1.03); }
-          .hero-prod-tag { display: inline-flex; align-items: center; gap: 16px; margin-top: 18px; padding: 10px 10px 10px 18px; border-radius: 999px; background: rgba(20,21,25,.62); border: 1px solid rgba(232,184,75,.4); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; transition: border-color .25s ease; }
+          .hero-prod-tag { display: inline-flex; align-items: center; gap: 16px; margin-top: 64px; padding: 10px 10px 10px 18px; border-radius: 999px; background: rgba(20,21,25,.72); border: 1px solid rgba(232,184,75,.4); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; transition: border-color .25s ease; }
           .hero-prod-tag small { display: block; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #E8B84B; }
           .hero-prod-tag b { display: block; font-size: 14.5px; font-weight: 700; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
           .hero-prod-tag i { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #E8B84B; color: #16171B; flex-shrink: 0; transition: transform .25s ease; }
